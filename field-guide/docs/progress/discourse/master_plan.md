@@ -19,19 +19,18 @@ How does discourse about a survivor distort the documented record into a paralle
 
 Distortion is judged against base rates of power and violence, gathered on a base-rate card. This case is the control: its facts are documented, so an inversion cannot be explained as uncertainty. Her account is the documented account; before and after the verdict is a time contrast (γ), not a question of what is true (CB-D25 to CB-D31).
 
-## What exists on 2026-11-20
+## What exists after discourse Sprint 01 (2026-11-20, commit cc46fac)
 
-- Codebook v1.0, unchanged since the pilot, now at `seeds/codebooks/power_inversion_v1_0.yml` (moved byte-for-byte in discourse Sprint 01; its prompt hash is held by a test).
-- The pilot: 83 comments from one case-explainer video, masked; two Nemotron runs (`small_run1`, `small_run2`); Kalli's labels on the same 83 under v1.0.
-- The disagreement read: all 9 accused-advocacy flips are denial comments.
-- `codebook_v1_1_decisions.md`: CB-D01 to CB-D16.
-- `power_inversion_v1_1.yml`: a full draft, 30 items, with seven proposed items waiting for Kalli's rulings.
-- Two known pipeline defects: the duplicated `uncertain` column, and masking that misses name variants (MTS, Meaghan, toreys, Kelcy, Kylie).
+- Codebook v1.0, unchanged since the pilot, at `seeds/codebooks/power_inversion_v1_0.yml` (a 100% rename; a test holds its prompt hash).
+- Codebook v1.1, a full draft at `seeds/codebooks/power_inversion_v1_1.yml`: base-rate card as anchor, the case as control, four axes, 30 items, the cascade. Seven items wait for Kalli's rulings. Decisions CB-D01 to CB-D32 in `codebook_v1_1_decisions.md`.
+- The comment chain, registered and typed: `normalize_yt_comments`, `window_comments`, `stratify_comments`, `mask_comments`, over the tiers in `seeds/schemas/domains/discourse.yml`. Masking reads `seeds/crosswalks/names/megan_2022_masking.yml`.
+- The plot manifest, `plots/internet/megan_2022/manifest.yml`, with a nominal city and crs (PLOT-1).
+- The pilot: 83 comments, two Nemotron runs, Kalli's labels under v1.0. `tests/llm_pilot.py disagree` rebuilds its 9 advocacy flips, all on denial comments.
 
 ## What gets built
 
 1. The codebook v1.1 seed, with every section marked by audience (model, code, human) and every removable piece numbered as an ablation component.
-2. Pipeline fixes: unique columns, masking variants for every person, parent IDs carried to the annotator.
+2. Pipeline fixes: unique columns, masking variants for every person, parent IDs carried to the annotator. Done in Sprint 01.
 3. The unit tests: about 60 minimal pairs, with labels known by construction.
 4. A prompt builder that assembles the prompt from chosen codebook sections, so an ablation drops a key instead of editing text.
 5. The cascade: rules from items to axes, run in code after the model answers.
@@ -81,8 +80,8 @@ So O1 (where the annotator runs) is decided mostly by arithmetic. Gated model we
 
 | Sprint | Dates | Title | Done when |
 | --- | --- | --- | --- |
-| 01 | Nov 20 to 22 | the disagreement read and the pipeline fixes | the disagreement table rebuilds from one command, and the masked sheet leaks no name variant |
-| 02 | Nov 22 to 25 | codebook v1.1: rulings and freeze | every proposed item ruled on, the codebook validates against its schema, frozen with its hash recorded |
+| 01 | Nov 20 | the disagreement read and the pipeline fixes | **closed, cc46fac** |
+| 02 | Nov 21 to 25 | codebook v1.1: rulings and freeze; the corpus acquired | every proposed item ruled on, the codebook validates against its schema and is frozen with its hash; the selected sections pulled, normalized, windowed and sampled |
 | rest | Nov 26 to 29 | Thanksgiving | nothing is scheduled |
 | 03 | Nov 30 to Dec 3 | the unit tests, the reference set, and the annotator | 60 minimal pairs written, 50 reference comments coded blind, one comment answered by each model |
 | 04 | Dec 3 to 7 | the experiments | E1 to E8 each have a results table with intervals, and the decision rule has been applied |
@@ -106,10 +105,13 @@ On Dec 3, at the start of Sprint 04, we decide together how large Sprint 05's θ
 - **O4.** New names for items carried over from v1.0.
 - **O5.** Is the power value set right (agent, threat, victim)?
 - **O6.** What replaces the `uncertain` flag?
+- **O8 to O11.** Kalli's rulings on the proposed items, the anchors, the base-rate card's sources, and the names kept unmasked; see the decisions log.
+- **PLOT-1.** Make `crs` optional for case plots, and rename `city` to `plot` across the repo.
+- **MASK-1.** The pilot's masked sheet stays as produced; new sheets come from `prepare` and the crosswalk.
 - **O7.** Closed by CB-D17: sprint docs in `field-guide/docs/progress/discourse/`, the codebook and its decisions log in `seeds/codebooks/`.
-- **ID-1.** Closed: codebook decisions keep the CB- prefix. Any other decision in this project takes the ledger's next D-number, found by a grep before minting (the last seen on 2026-11-20 was D-355).
+- **ID-1.** Closed: codebook decisions keep the CB- prefix. Any other decision in this project takes the ledger's next D-number, found by a grep before minting (the last minted on 2026-11-20 was D-405).
 - **SCHEMA-4.** How experiments are declared: read `seeds/schemas/experiment.schema.yml` before Sprint 03 writes any.
-- **CORPUS-1.** The 40 to 60 comment sections for θ are not yet acquired.
+- **CORPUS-1.** The 40 to 60 comment sections for θ are not yet acquired. Scheduled in Sprint 02, beside the rulings, so the reference set in Sprint 03 can be drawn from them.
 
 ## Risks
 
