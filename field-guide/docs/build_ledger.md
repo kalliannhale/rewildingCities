@@ -2385,3 +2385,24 @@ Kalli named it, and the build went ahead here.
 - Wrong hypotheses: that a dot for orientation would not read as data; that
   equal steps serve every value (they fail on a rate with tiny denominators).
 - Predicted: 1,551 passed (1,548 plus 3 in test_lenses.py).
+
+## Discourse Sprint 01 (2026-11-20): the comment chain enters the system
+
+Commits: f271ced (codebook: her account is the control, CB-D31), cc46fac (this sprint). Tests: 1,593 passed. Codebook decisions run separately as CB-D01 to CB-D32, in seeds/codebooks/codebook_v1_1_decisions.md.
+
+- D-401: The discourse domain's types and tiers, in seeds/schemas/domains/discourse.yml. Anything carrying an author id or linking a masked row to a comment is excluded (youtube_comment_threads, comment_corpus, comment_sample, comment_keymap). Masked text and labels are aggregate-only (masked_comments, comment_labels). section_profile is public and declares aggregates: true (Contract 1, rule 5). From Report 1's commitments: sections are measured, commenters never are. Kalli approved.
+- D-402: normalize_yt_comments, window_comments, stratify_comments and mask_comments are registered in soil/_registry.yml, over declared types. Closes COM-1: the comment scripts committed in 5ab2875 are the discourse project's comment chain, and r_rev_codebook_v1.yml was its pilot codebook.
+- D-403: Masking is a primitive, soil/validate/mask_comments.py, reading seeds/crosswalks/names/megan_2022_masking.yml as $crosswalks.megan_2022_masking, so every receipt records the declaration (D-206). Whole-word, longest variant first, possessives kept, Megan's Law protected, numbered [OTHER_n] tokens, each reply's parent_row, the keymap written beside the output. Institutions are never masked. CB-D32.
+- D-404: plots/internet/megan_2022/manifest.yml declares the case in the city block with a nominal crs, by Kalli's choice that the code run as it is. Opens PLOT-1.
+- D-405: v1.0 moved to seeds/codebooks/power_inversion_v1_0.yml as a 100% rename; a test holds its prompt hash, 46dac0fa8227. tests/llm_pilot.py refuses repeated column names (CB-D15), gains disagree and leftover, and its prepare reads v1.1; annotate speaks v1.0 only until the prompt builder.
+
+Opened: PLOT-1 (crs optional for case plots; rename city to plot across the repo). O11 (Kalli rules on the names kept unmasked: Jay-Z, Desiree Perez, OJ). MASK-1 (the pilot's masked sheet stays as produced; new sheets come from prepare and the crosswalk).
+
+Wrong hypotheses, corrected the same day:
+- field-guide/docs/guides/explorer_by_hand.md was assumed to be an HPC guide; it is the Maine Experience Builder guide.
+- The professor's "experimental evaluation" was read as checking labels; it means LLM experiments, prompt and context ablations as in the DS 5500 LLM Experiments lecture.
+- Near-misses were written for sentences read alone; in a comment section a general claim is a claim about the case (CB-D26).
+- Item stances and a Beta prior were invented as a reference layer; withdrawn (CB-D31). Her account is the control.
+- Report 1's uncertainty kappa of 0.27 was stage 2's column; stage 1's is 0.32 (CB-D15).
+
+Hand-off: the next chat opens discourse Sprint 02, codebook v1.1 rulings and freeze (field-guide/docs/progress/discourse/sprint-02.md). It needs Kalli's rulings on O2, O3, O5, O6, O8 (seven proposed items and r0023, r0081), O9 (one anchor per item), O10 (the base-rate card's to-source rows) and O11, then a codebook schema, the paraphrased twin, the record card refreshed, and the freeze with its hash. The plan: master_plan.md; Thanksgiving Nov 26 to 29 is rest; the scope of theta is decided Dec 3; due Dec 11. Claude's zips land in ~/Documents.

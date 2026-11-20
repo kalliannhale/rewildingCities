@@ -21,7 +21,7 @@ Distortion is judged against base rates of power and violence, gathered on a bas
 
 ## What exists on 2026-11-20
 
-- Codebook v1.0 (`r_rev_codebook_v1.yml`), unchanged since the pilot.
+- Codebook v1.0, unchanged since the pilot, now at `seeds/codebooks/power_inversion_v1_0.yml` (moved byte-for-byte in discourse Sprint 01; its prompt hash is held by a test).
 - The pilot: 83 comments from one case-explainer video, masked; two Nemotron runs (`small_run1`, `small_run2`); Kalli's labels on the same 83 under v1.0.
 - The disagreement read: all 9 accused-advocacy flips are denial comments.
 - `codebook_v1_1_decisions.md`: CB-D01 to CB-D16.
