@@ -1,37 +1,50 @@
-# Sprint 01 ~ the disagreement read and the pipeline fixes: plan
+# Sprint 01 ~ the disagreement read and the pipeline fixes
 
-**Open:** 2026-11-20. **Domain:** discourse. **Plot:** `plots/internet/megan_2022`.
-**Depends on:** nothing. **Decisions in play:** CB-D13, CB-D15.
+**Goal.** The pilot's main finding rebuilds from one command, and the two defects it exposed are fixed before any new run depends on them: no duplicated columns, and no name the masking misses.
 
-## The goal
+**Depends on.** Nothing. **Shared with.** Kalli alone. Explorer access comes through DS 5500.
 
-Make the pilot's main finding reproducible, and fix the two defects it exposed before any new run depends on them.
+## Read first
 
-**Done when:** the disagreement table rebuilds from one command, and a read of the masked sheet finds no name variant.
+- `tests/llm_pilot.py` (every subcommand, and every reader of the `uncertain` column)
+- `tests/pilot_pull.py` and `canopy/providers/youtube.py` (where `parent_id` arrives)
+- `soil/validate/normalize_yt_comments.py`, `soil/validate/stratify_comments.py`, `soil/validate/window_comments.py`
+- The masking step that writes `coding_sheet_masked.csv` and the keymap
+- `seeds/codebooks/power_inversion_v1_1.yml`, the `masking` section
+- `plots/internet/megan_2022/.data/pilot_small/` (the two runs and the masked sheet)
 
-## Steps
+## Build
 
-| # | Step | Output |
-| --- | --- | --- |
-| 1 | `disagree` subcommand in `tests/llm_pilot.py`, beside `compare` | the table of run-to-run flips on the advocacy items, with masked text |
-| 2 | Fix the duplicated `uncertain` column: stage 1 and stage 2 get distinct names, and a check refuses repeated column names | CB-D15 |
-| 3 | Masking variants for every person: principals and third parties, with spellings (MTS, Meaghan, toreys, Kelsey Nicole, Kelsey, Kelcy, Kylie) | CB-D13 |
-| 4 | Carry each reply's parent ID into the masked coding sheet | thread context becomes possible |
-| 5 | Move v1.0 to `seeds/codebooks/power_inversion_v1_0.yml`, content byte-for-byte unchanged, and confirm its hash still matches the pilot's prompt hash | v1.0 kept as a condition |
-| 6 | Request access to the gated model weights, and confirm the Explorer account works | O1 can be decided in Sprint 03 |
+1. **The disagreement read.** A `disagree` subcommand beside `compare`: every comment where two runs differ on a chosen set of items, with its masked text.
+2. **Unique columns.** Stage 1 and stage 2 fields get distinct names (`s1_uncertain`, `s2_uncertain`), and writing a table with a repeated column name is refused (CB-D15).
+3. **Masking from the seed.** The masking step reads its tokens and variants from the codebook's `masking` section, so there is one list: whole words, any case, possessives included, `Megan's Law` protected, numbered `[OTHER_n]` tokens (CB-D13, CB-D23).
+4. **The leftover-name read.** After masking, list every remaining capitalized word in the development set, to catch variants not yet in the seed.
+5. **Parent IDs.** Every reply in the masked sheet carries its parent's row, so thread context can be shown later.
+6. **v1.0 moves to `seeds/codebooks/power_inversion_v1_0.yml`** byte-for-byte, and its hash still matches the pilot's prompt hash.
+7. **Model access.** Request the gated open-weight models, and confirm the Explorer account works.
 
-## Reads before building
+## Forks
 
-`tests/llm_pilot.py`, `tests/pilot_pull.py`, `soil/validate/normalize_yt_comments.py`, and the code that writes the masked sheet and the keymap. Every caller of the `uncertain` column.
+- **Where masking lives:** inside `llm_pilot.py` as it is now, or as its own step in `soil/validate/`, read by the pipeline like the other comment steps.
+- **Where the parent link lives:** a `parent_row` column in the masked sheet, or a separate thread table keyed by row.
+- **The pilot under the new masking:** leave the pilot as it was produced, or re-mask it as a second development copy for Sprint 04's E1.
 
-## Not in this sprint
+## Tests
 
-Any change to the codebook's content. Any new annotation run.
+- `disagree` on the two pilot runs returns the 9 advocacy flip rows, and only them.
+- A table with a repeated column name is refused.
+- Every listed variant is masked as a whole word; `Megan's Law` is not; "Meg" inside another word is not.
+- The masked development set contains no listed variant.
+- Every reply has a parent row that exists.
+- The v1.0 file's hash is unchanged by the move.
 
-## Risks
+## Done when
 
-- Changing the masking changes the text the model reads, so the pilot's labels are not rerun under the new masking. The pilot stays as it was produced.
-- A variant list can over-mask: "Meg" appears inside other words. Variants match whole words only.
+- `disagree` rebuilds the flip table from one command, and the leftover-name read finds no person's name.
+
+## Close
+
+Ledger entries for each fork; commit; progress report.
 
 ## Progress report
 

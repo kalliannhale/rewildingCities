@@ -1,38 +1,50 @@
-# Sprint 03 ~ the unit tests, the reference set, and the annotator: plan
+# Sprint 03 ~ the unit tests, the reference set, and the annotator
 
-**Opens:** 2026-11-30. **Domain:** discourse. **Depends on:** Sprint 02 (frozen v1.1).
+**Goal.** Everything the experiments are scored against exists, and both models answer through a prompt builder that assembles the codebook from chosen sections.
 
-## The goal
+**Depends on.** Sprint 02 (frozen v1.1). **Shared with.** Kalli codes the reference set and writes or reviews the unit tests; Explorer through DS 5500.
 
-Build what every experiment is scored against, and get both models answering.
+## Read first
 
-**Done when:** about 60 minimal pairs are written with their labels; about 50 reference comments are coded blind; each model has answered one comment through the prompt builder, with its raw response stored.
+- `seeds/schemas/experiment.schema.yml`, `seeds/templates/experiment.template.yml`, `garden/experiments/index.yml`
+- `canopy/cli/experiment.py`, and `canopy/orchestrator/` (registry, preconditions, resolution)
+- How an existing plot declares experiments (`plots/nyc/experiments/`)
+- `tests/llm_pilot.py` after Sprint 01
+- The DS 5500 HPC slides (partitions, storage, scratch purge on Dec 1)
 
-## Steps
+## Build
 
-| # | Step | Output |
-| --- | --- | --- |
-| 1 | Decide O1 from the budget in the master plan | where the annotator runs |
-| 2 | Read `seeds/schemas/experiment.schema.yml` and the method schema, and how plots declare experiments | SCHEMA-4 closed |
-| 3 | The prompt builder: assembles a prompt from chosen codebook sections, one comment per prompt, the parent comment optional | ablation-ready |
-| 4 | The unit tests: about 60 minimal pairs, written by Kalli or by a model family other than the annotators, covering use versus mention, sarcasm both ways (r0002 against r0039), describing versus weaponizing her success, concern versus himpathy, sincere questions versus withheld belief, and `304` by use | the unit tests |
-| 5 | The reference set: about 50 new comments, drawn from new sections plus a keyword-enriched stratum, coded blind under v1.1, with African American English marked for E7 | the reference set |
-| 6 | The serving setup for the chosen backend: raw responses stored, model ID and weight hash recorded, token probabilities kept where available | the annotator |
-| 7 | A smoke run: one comment, each model, the full codebook | proof it runs |
-| 8 | Each experiment declared as a file under the plot, before any is run | E1 to E8 declared |
+1. **O1, decided from the master plan's budget:** where the annotator runs.
+2. **The prompt builder.** Assembles a prompt from chosen sections and fields; `code` sections never reach it; one comment per prompt; the parent comment optional.
+3. **The unit tests.** About 60 minimal pairs, each pair differing in one labeled feature: use versus mention, sarcasm both ways (r0002 against r0039), describing versus weaponizing her success, concern versus himpathy, sincere questions versus withheld belief, and `304` by use.
+4. **The reference set.** About 50 new comments from new sections, the keyword-enriched stratum first, coded blind under v1.1 before any LLM output on them exists, with African American English marked for E7.
+5. **The annotator.** Raw responses stored; model ID, weights hash, prompt hash and codebook hash on every label; token probabilities kept where available. An Explorer job's outputs come back raw, and a local step validates them and stamps provenance before anything reads them.
+6. **A smoke run:** one comment, each model, the full codebook.
+7. **Every experiment declared as a file** under the plot, before any is run.
 
-## Reads before building
+## Forks
 
-The experiment and method schemas; `canopy/cli/experiment.py`; the orchestrator's registry and preconditions; the masked sheet's columns after Sprint 01.
+- **O1:** Explorer with open weights, OpenRouter with credits and fewer runs, or both.
+- **The model pair:** a ~30B model at full precision with a ~70B model at FP8, or two ~30B models from different families.
+- **Who writes the unit tests:** Kalli alone, or Kalli plus a model family that is not an annotator, with Kalli reviewing every pair.
+- **Temperature:** each model's recommended temperature with repeated runs, as in the DS 5500 LLM experiments, or 0 with repeated runs.
 
-## Not in this sprint
+## Tests
 
-Running the experiments.
+- Dropping a component removes exactly its sections or fields from the prompt, and nothing else.
+- No `code` section text appears in any prompt.
+- Every unit-test pair has labels for every item it targets, and its two texts differ.
+- No unit-test text matches a codebook anchor.
+- Every reference label was written before the first LLM output on that comment.
+- Every stored label carries its four hashes; a label missing one is refused.
 
-## Risks
+## Done when
 
-- Reference coding takes longer than planned. 50 comments is the floor; the keyword stratum comes first so rare items have positives.
-- The HPC job is the first step in the system that runs off the laptop. Its outputs come back raw, and a local step validates them and stamps provenance before anything reads them.
+- About 60 pairs and about 50 reference comments exist, and each model has answered one comment through the builder with its raw response stored.
+
+## Close
+
+Ledger entries for O1 and each fork; commit; progress report.
 
 ## Progress report
 

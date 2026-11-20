@@ -177,6 +177,36 @@ dialect bias, development/test leakage, missing-as-zero, and construct validity.
 - **Decision:** `image_jezebel`, `image_sapphire`, `image_imperviousness`.
 - **Why:** Their names are theory terms (Collins 2000), so they keep them; the prefix groups the module.
 
+### CB-D25. Base rates are the anchor; the case is the control (decided)
+- **Decision:** Distortion is judged against base rates of power and violence: who is harmed, who reports, who is believed, who is punished. The case record is the control, a case where the facts are documented.
+- **Why:** Kalli's framing. The question is how discourse goes against measurable base rates, not against one case. A control case removes uncertainty as an explanation.
+- **Supersedes:** CB-D03's anchoring of distortion to the record alone.
+- **Evaluation:** Construct validity. Base rates do not change between partner-violence cases, so a new case swaps only its control record.
+
+### CB-D26. General claims are specific; near-misses re-drawn (decided)
+- **Decision:** New global rules `judged_against_base_rates` and `general_claims_are_specific`. Near-misses that did the work in context now fire: "false accusations are a serious problem", "they both had issues" (mutual-abuse framing), "prison is hard on anyone", "the prison system is racist", "other people were in the car", "it was her feet, not her legs", and r0047. Near-misses that remain affirm the record or the base rates, or are sincere.
+- **Why:** Kalli's ruling. Near-misses had been written for sentences read alone, out of context.
+- **Evaluation:** Recall on subtle moves rises; precision is checked by the unit tests, which must include both kinds.
+
+### CB-D27. The base-rate card is a funnel with two sides (decided)
+- **Decision:** Stages: harm, cost of speaking, reported, consequence, false report, criminalized. Each stage compares her side with his. Each figure keeps its source, population, measure and year. Stages multiply only within one survey, period and crime type. Gaps are shown, not filled.
+- **Why:** The comparison that matters is a man's risk of false accusation against a woman's risk of being harmed, disbelieved, and punished. The false-report rate is a share of the reported slice only.
+- **Evaluation:** Denominators match per pair, or the pair is marked to source. BJS's 2025 survey redesign means every row names its instrument.
+
+### CB-D28. The cost of speaking (decided)
+- **Decision:** A funnel stage, and a record-card fact: police ordered her out with her hands up while she was bleeding, handcuffed her, and she testified she said glass for fear the police would shoot. The counter-record's glass claim records that it ignores this cost.
+- **Why:** Retraumatization by the response is part of the harm, and it explains the first account that the discourse treats as a lie.
+- **Evaluation:** Only sourced facts enter the record card. Guns pointed at her was not found in the sources read, so it is not on the card.
+
+### CB-D29. The reference layer (decided)
+- **Decision:** For each comment, d = |logit(s) - logit(r)|: the distance between the probability a comment implies (s, from item stances) and the reference probability that her account is true (r, from a Beta(45, 5) base-rate prior and the case evidence). For the control case r = 0.99, with sensitivity at 0.95 and 0.999.
+- **Why:** θ measures how intensely a section inverts. This measures how far its claims land from what the base rates and the record imply.
+- **Evaluation:** Stances are assumptions, set by Kalli before freeze and tested against the model's direct reading (E6). Intervals carry the prior and the item error rates.
+
+### CB-D30. Protective use only (decided)
+- **Decision:** Outputs place the base rates and the record beside a distortion, at the level of the section. No individual commenter is flagged, and no use precedes the dialect audit.
+- **Why:** Report 1's commitments: sections not people, protective not punitive, and a tool that over-flags Black English would repeat the censorship it is meant to correct.
+
 ---
 
 ## Experiment hooks
@@ -186,7 +216,7 @@ Removable codebook components for the compounding and individual ablations (afte
 1. item definitions only
 2. plus near-misses
 3. plus real anchors
-4. plus record card
+4. plus base-rate card and record card
 5. plus lexicon
 6. plus power map and global rules
 7. plus theory primer, including the Gregoratto power layer
@@ -207,4 +237,5 @@ Separate condition: names masked versus unmasked (does training-data memory of t
 - **O6.** What replaces the `uncertain` flag (token probabilities if we use open weights)?
 - **O7.** Closed by CB-D17.
 - **O8.** Kalli rules on every item marked `status: proposed`, and on the hard cases r0023 and r0081.
+- **O10.** Fill the base-rate card's to-source rows, and set the reference stances (CB-D29).
 - **O9.** r0041 is the anchor for five items. Showing one comment as the example for many items may teach the model to fire them together (halo). Before the freeze, give each item a different anchor where the development set has one.

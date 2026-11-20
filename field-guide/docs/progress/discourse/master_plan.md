@@ -12,10 +12,12 @@ How does discourse about a survivor distort the documented record into a paralle
 | --- | --- | --- |
 | RQ1 | What is the shape of the parallel story? | The counter-record card: recurring claims, each typed by the general substitution it performs |
 | RQ2 | How does it happen? | The cascade: rules from what a comment says to how it moves the four axes |
-| RQ3 | How is it connected? | The model: whether record distortion and the dominance axes rise together under θ, with misogynoir and carcerality as co-occurring factors |
+| RQ3 | How is it connected? | The model: whether distance from the base rates (the reference layer) and the dominance axes rise together under θ, with misogynoir and carcerality as co-occurring factors |
 | RQ4 | What can an LLM learn to measure, and how reliably? | The experiments, E1 to E8 |
 
 θ is the intensity with which a comment section turns the victim into the perpetrator and the perpetrator into the victim, along four axes: credibility, concern, punishment, and power.
+
+Distortion is judged against base rates of power and violence, gathered on a base-rate card. This case is the control: its facts are documented, so an inversion cannot be explained as uncertainty. Beside θ, a reference layer measures how far each comment's claims land from what the base rates and the record imply (CB-D25 to CB-D29).
 
 ## What exists on 2026-11-20
 
@@ -23,7 +25,7 @@ How does discourse about a survivor distort the documented record into a paralle
 - The pilot: 83 comments from one case-explainer video, masked; two Nemotron runs (`small_run1`, `small_run2`); Kalli's labels on the same 83 under v1.0.
 - The disagreement read: all 9 accused-advocacy flips are denial comments.
 - `codebook_v1_1_decisions.md`: CB-D01 to CB-D16.
-- `power_inversion_v1_1.yml`: draft, with axes and the four punishment items.
+- `power_inversion_v1_1.yml`: a full draft, 30 items, with seven proposed items waiting for Kalli's rulings.
 - Two known pipeline defects: the duplicated `uncertain` column, and masking that misses name variants (MTS, Meaghan, toreys, Kelcy, Kylie).
 
 ## What gets built
@@ -35,6 +37,7 @@ How does discourse about a survivor distort the documented record into a paralle
 5. The cascade: rules from items to axes, run in code after the model answers.
 6. The experiments, E1 to E8.
 7. θ for the comment sections: the bifactor model, or its pre-committed fallback to the general factor alone.
+8. The base-rate card, a two-sided funnel, and the reference layer: each comment's distance from what the base rates and the record imply.
 
 ## Four kinds of data, kept apart
 
@@ -60,7 +63,7 @@ How does discourse about a survivor distort the documented record into a paralle
 
 Thread context (a reply shown with or without its parent) runs as one more condition beside E2 and E3.
 
-Ablation components, in compounding order: 1 item definitions; 2 near-misses; 3 real anchors; 4 record card; 5 lexicon and counter-record; 6 power map and global rules; 7 primer, including the Gregoratto power layer.
+Ablation components, in compounding order: 1 item definitions; 2 near-misses; 3 real anchors; 4 base-rate card and record card; 5 lexicon and counter-record; 6 power map and global rules; 7 primer, including the Gregoratto power layer.
 
 ## The budget, and what it decides
 
@@ -79,7 +82,7 @@ So O1 (where the annotator runs) is decided mostly by arithmetic. Gated model we
 | Sprint | Dates | Title | Done when |
 | --- | --- | --- | --- |
 | 01 | Nov 20 to 22 | the disagreement read and the pipeline fixes | the disagreement table rebuilds from one command, and the masked sheet leaks no name variant |
-| 02 | Nov 22 to 25 | codebook v1.1 | every section written, the cascade runs on a toy comment, the file is frozen with its hash recorded |
+| 02 | Nov 22 to 25 | codebook v1.1: rulings and freeze | every proposed item ruled on, the codebook validates against its schema, frozen with its hash recorded |
 | rest | Nov 26 to 29 | Thanksgiving | nothing is scheduled |
 | 03 | Nov 30 to Dec 3 | the unit tests, the reference set, and the annotator | 60 minimal pairs written, 50 reference comments coded blind, one comment answered by each model |
 | 04 | Dec 3 to 7 | the experiments | E1 to E8 each have a results table with intervals, and the decision rule has been applied |

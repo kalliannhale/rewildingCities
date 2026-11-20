@@ -1,32 +1,47 @@
-# Sprint 05 ~ θ and the report: plan
+# Sprint 05 ~ θ and the report
 
-**Opens:** 2026-12-08. **Domain:** discourse. **Depends on:** Sprint 04 and the Dec 3 scope decision.
+**Goal.** θ is estimated for each comment section with the items that passed, beside the reference layer's distortion and the descriptive balances, and the study is written up.
 
-## The goal
+**Depends on.** Sprint 04 and its Dec 3 scope decision. **Shared with.** Kalli alone.
 
-Estimate θ for the comment sections with the items that passed, and write it up.
+## Read first
 
-**Done when:** the report and the presentation are submitted.
+- Sprint 04's results and the decision rule's verdicts
+- Report 1, section 5.4 (the model, the priors, the fallback)
+- `roots/statistics/` for where a model primitive belongs
 
-## Steps
+## Build
 
-| # | Step | Output |
-| --- | --- | --- |
-| 1 | Annotate the corpus (or the agreed subset) with passing items only | the labels |
-| 2 | Simulation recovery: fit the model to simulated data with known θ, including θᴹ and θᶜ | the model can find what it claims to |
-| 3 | Fit: the bifactor model, or the pre-committed fallback to the general factor | θ per section, with intervals |
-| 4 | Section descriptives beside θ: concern balance, credibility balance, carceral asymmetry | never folded into θ |
-| 5 | The counter-record read: which substitution types appear, and how often | RQ1 |
-| 6 | Report and presentation | submitted |
+1. **Annotate the corpus,** or the agreed subset, with passing items only.
+2. **Simulation recovery:** fit the model to simulated data with known θ, θᴹ and θᶜ, before the real fit.
+3. **The fit:** the bifactor model in PyMC, or the pre-committed fallback to the general factor.
+4. **The reference layer:** each comment's distance from the base rates and the record, by section and by substitution type, with the sensitivity analysis on r.
+5. **The section descriptives:** concern balance, credibility balance, carceral asymmetry.
+6. **The counter-record read:** which substitution types appear, and how often.
+7. **The report and the presentation.**
 
-## Not in this sprint
+## Forks
 
-New items, new experiments, or a second case.
+- **Structure:** compare the bifactor with the unidimensional and correlated alternatives by LOO-CV, or fit the bifactor alone if time is short.
+- **How θ and distortion are compared:** a correlation across sections, or distortion entered as a section covariate in the model.
+- **Thread context in the corpus run:** on for every reply, or only where E2 and E3 showed it helped.
 
-## Risks
+## Tests
 
-- The bifactor does not converge. The fallback is already committed.
-- The corpus is smaller than planned. Claims are scoped to what was measured.
+- Simulation recovery: recovered θ tracks the true θ within its intervals.
+- The fallback runs when the bifactor fails to converge (R-hat above 1.01 or divergences).
+- No descriptive balance enters the model's likelihood.
+- The reference layer's distortion is unchanged when the model is refit, since it reads labels, not θ.
+- With r fixed at 0.95, 0.99 and 0.999, every section's distortion is reported at all three.
+- Every section's θ is reported with its interval and its number of comments.
+
+## Done when
+
+- The report and the presentation are submitted.
+
+## Close
+
+Ledger entries for the fit and each fork; commit; final progress report, and the build ledger updated for the next case.
 
 ## Progress report
 

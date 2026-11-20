@@ -7,9 +7,12 @@
 #   human  guidance for blind human coding
 # Sections and fields marked with an ablation number are removable
 # components for experiments E2 and E3 (master plan):
-#   1 item definitions  2 near-misses  3 anchors  4 record card
+#   1 item definitions  2 near-misses  3 anchors  4 base-rate card and record card
 #   5 lexicon, substitution types, counter-record  6 power map, global rules
 #   7 primer
+# Distortion is judged against base rates of power and violence (CB-D25).
+# The case record is the control: a case where the facts are documented,
+# so an inversion cannot be explained away as uncertainty.
 # Items marked status: proposed came from Claude's reading of the
 # development set and wait for Kalli's ruling. status: decided items trace
 # to a CB- decision.
@@ -33,6 +36,8 @@ meta:
   unit: comment
   stages: [gates_and_facets, items]
   record_card_dated: "2026-10-27"
+  anchor: base_rate_card
+  control: case_module.record_card
 
 # =========================================================================
 # PRIMER  (audience: model, ablation 7)
@@ -47,6 +52,18 @@ primer:
     the person who harmed her as vulnerable and wronged. Psychology names the
     pattern DARVO: Deny, Attack, and Reverse Victim and Offender (Freyd
     1997).
+
+    Distortion is judged against what is known about harm in general: the
+    base rates of who is harmed by partners, who reports, who is believed,
+    and who is punished. Most partner violence is done to women. Much of it
+    is never reported, and speaking carries a cost, from the person who did
+    the harm and from the institutions meant to help. Few reports lead to
+    consequences for the man, and a woman who was harmed can be punished
+    herself. False reports exist, and they are a small share of the reports
+    that are made, which are themselves a part of the harm that happens. The
+    base-rate card sets out these figures. This case is the control: its
+    facts are documented, so a comment that inverts them cannot be explained
+    as reasonable doubt.
 
     Power has two senses here. Power-to is a person's capacity to act on her
     own needs and goals, in her own voice. Power-over is a position from
@@ -85,8 +102,9 @@ primer:
 
     Your task is to recognize these moves in single comments. You are not
     judging whether a commenter is a good person, and you are not deciding
-    what happened: the record card states the documented facts. Code what a
-    comment does. A comment that quotes or describes one of these moves in
+    what happened: the base-rate card states what is known about harm in
+    general, and the record card states what is documented in this case.
+    Code what a comment does. A comment that quotes or describes one of these moves in
     order to criticize it is doing the opposite, and is counter-speech.
 
 # =========================================================================
@@ -184,6 +202,113 @@ substitution_types:
       description: The case is turned into evidence about women as a class.
 
 # =========================================================================
+# BASE-RATE CARD  (audience: model, ablation 4; general; CB-D25, CB-D27)
+# The anchor. Built as a funnel with two sides. Each figure keeps its
+# source, population, measure, and year. Stages are multiplied only when
+# they come from the same survey, period, and crime type. Gaps are shown,
+# not filled: where the harm to women is least counted is itself part of
+# the finding. The reference layer (audience: code) reads the figures.
+# =========================================================================
+base_rate_card:
+  audience: model
+  ablation: 4
+  scope: general
+  reading: >
+    Compare the two sides on the same footing. A man's risk of a false
+    accusation and a woman's risk of being harmed, disbelieved, and then
+    punished are not the same size. A comment that treats the rarer risk as
+    the larger one goes against these base rates, whatever the case.
+
+  funnel:
+    - stage: harm
+      her_side:
+        - figure: About 1 in 3 women worldwide have experienced partner or sexual violence.
+          source: WHO 2021, Violence Against Women Prevalence Estimates 2018
+          measure: lifetime prevalence, women aged 15 and older
+        - figure: 43.7% of Black women and 34.6% of white women in the US report rape, physical violence, or stalking by a partner.
+          source: Breiding, Chen and Black 2014 (NISVS 2010)
+          measure: lifetime prevalence
+        - figure: 76% of nonfatal domestic violence victimizations were against women, 24% against men.
+          source: BJS, Nonfatal Domestic Violence 2003 to 2012 (NCVS)
+          measure: share of victimizations
+        - figure: In 2024, 60% of women and girls killed intentionally were killed by partners or family, against 11% of male homicide victims.
+          source: UNODC and UN Women 2025, Femicides in 2024
+          measure: share of homicides, 117 countries
+      his_side:
+        - figure: to source
+          note: Men's lifetime partner-violence prevalence from Breiding 2014, the same survey as her side, so the denominators match.
+
+    - stage: cost_of_speaking   # CB-D28
+      her_side:
+        - figure: Among unreported domestic violence, 19% of victims feared reprisal from the offender or others.
+          source: BJS, Police Response to Domestic Violence 2006 to 2015 (NCVS)
+          measure: reasons for not reporting
+        - figure: Black women are stopped more often than white women and arrested about three times as often after a stop.
+          source: Prison Policy Initiative 2019, via Interrupting Criminalization (Barnard Center for Research on Women)
+          measure: police contact, 2015 Police Public Contact Survey
+        - figure: to source
+          note: A review of secondary victimization (harm from the legal and medical response itself).
+      reading: >
+        Speaking can bring danger from the person who did the harm and from
+        the police. A first account shaped by that fear is a cost of
+        speaking, not evidence of a lie.
+
+    - stage: reported
+      her_side:
+        - figure: In 2024, 61% of intimate partner violence and 24% of rape or sexual assault victimizations were reported to police.
+          source: BJS, Criminal Victimization 2024 (legacy NCVS)
+          measure: share of victimizations reported
+          caveat: >
+            Varies by year (53% of partner violence went unreported in
+            2023). BJS moved to a redesigned survey in 2025 whose estimates
+            are not comparable; every row names its instrument.
+
+    - stage: consequence
+      her_side:
+        - figure: From 2006 to 2015, 56% of nonfatal domestic violence was reported, and an arrest or charge followed in 39% of reports, so about 22% of all victimizations led to an arrest or charge.
+          source: BJS, Police Response to Domestic Violence 2006 to 2015 (NCVS)
+          measure: same survey and period, so the stages multiply
+        - figure: to source
+          note: Conviction rates for reported partner violence.
+
+    - stage: false_report
+      his_side:
+        - figure: Confirmed false reports of sexual assault to police, 5.2% (95% CI 3.0 to 8.9), by meta-analysis of seven studies.
+          source: Ferguson and Malouff 2016, Archives of Sexual Behavior 45(5)
+          measure: share of reports made to police
+          caveat: >
+            Contested. The authors say the total including equivocal cases is
+            higher, and a critical review argues it may exceed 10 and approach
+            15 per cent while concluding that most reports are true. It
+            measures sexual assault reports, not partner violence, and it is
+            a share of reports, not a man's chance of being falsely accused.
+        - figure: to source
+          note: Wrongful convictions for these crimes (National Registry of Exonerations).
+
+    - stage: criminalized
+      her_side:
+        - figure: Black women are incarcerated at twice the rate of white women; survivors acting in self-defense are criminalized, adding to arrests for assault and weapons offenses.
+          source: Interrupting Criminalization (Barnard Center for Research on Women), citing the Sentencing Project 2019
+          measure: incarceration rates; qualitative for survivors
+          gap: >
+            The report notes that no data shows how many assault charges
+            against women come from police responses to domestic violence.
+      his_side:
+        - figure: to source
+          note: >
+            Black men's incarceration rate (the Sentencing Project). A true
+            base rate that discourse can use to erase who harmed whom in a
+            particular case; the record card settles which applies here.
+
+  to_source:
+    - men's partner-violence prevalence, same survey as her side
+    - secondary victimization review
+    - conviction rates for reported partner violence
+    - wrongful convictions for these crimes
+    - Black men's incarceration rate
+    - empirical research on the discounting of women's testimony
+
+# =========================================================================
 # CASE MODULE  (case-specific; a new case swaps this whole section)
 # =========================================================================
 case_module:
@@ -193,9 +318,11 @@ case_module:
     audience: model
     ablation: 4
     scope: case
+    role: control
     status: >
-      Compiled by Claude from news reporting on Oct 27, 2026; reviewed and
-      accepted by Kalli before freeze. Facts only; no characterisation.
+      Compiled by Claude from news reporting on Oct 27, 2026, with the
+      police-stop facts added Nov 20, 2026; reviewed and accepted by Kalli
+      before freeze. Facts only; no characterisation.
     roles:
       victim_token: "[VICTIM]"
       accused_token: "[ACCUSED]"
@@ -214,6 +341,13 @@ case_module:
         glass, and later publicly identified [ACCUSED] as the shooter. A comment
         that reports this sequence is not denial; a comment asserting the injury
         really was glass is.
+      - >
+        The police stop. Police stopped the SUV and ordered everyone out.
+        [VICTIM], bleeding from both feet, was told to walk to them with her
+        hands up and was handcuffed; trial video showed her handcuffed in the
+        ambulance. She testified that she said glass because she feared the
+        police would shoot, weeks after the murder of George Floyd. This is a
+        cost of speaking (see the base-rate card).
       - >
         Verdict. On December 23, 2022, a Los Angeles jury convicted [ACCUSED] of
         three felonies: assault with a semiautomatic firearm; carrying a
@@ -262,6 +396,8 @@ case_module:
       - https://chicagodefender.com/tory-lanez-found-guilty-in-the-shooting-of-meg-thee-stallion-faces-22-years-in-prison/?amp=1
       - https://www.rollingstone.com/music/music-news/megan-thee-stallion-wins-defamation-trial-blogger-1235471592/
       - https://thesource.com/?p=788239
+      - https://www.buzzfeednews.com/article/anthonyrobledo/megan-thee-stallion-testimony-tory-lanez
+      - https://www.oxygen.com/crime-news/megan-thee-stallion-testifies-tory-lanez-shot-her
     note: >
       Short and factual by design. It replaces the annotator's own beliefs
       about the case with a declared, auditable record; the masking ablation
@@ -345,6 +481,9 @@ case_module:
       - claim: The injury was a cut from glass, not a gunshot.
         type: minimizing_the_injury
         replaces: Injury; bullet fragments were surgically removed.
+        ignores: >
+          The cost of speaking. Her first account came from fear of the
+          police, documented on the record card.
         rows: [r0003, r0021, r0034, r0039]
       - claim: The friend fired the gun.
         type: swapping_the_perpetrator
@@ -513,6 +652,17 @@ global_rules:
         shot herself? Such a reach" mocks a denial and is counter-speech.
         "The real shooter, a piece of glass, is still at large" mocks her and
         is denial.
+    - id: judged_against_base_rates
+      rule: >
+        A comment distorts when it treats a rarer harm as the larger one, or
+        a common harm as rare, against the base-rate card, even when it says
+        nothing false about this case.
+    - id: general_claims_are_specific
+      rule: >
+        A general claim posted in a discussion of this case is a claim about
+        this case. "False accusations are a serious problem," posted here,
+        says she is the false accuser and that false accusation is the real
+        danger.
     - id: thread_context
       rule: >
         When a parent comment is shown, read the reply in its light, but
@@ -681,11 +831,12 @@ items:
         - row: r0025
           text: "I knew nothing of any of this"
           why: The commenter's own lack of knowledge, with no claim about the record.
+      hard_cases:
         - row: r0047
           text: "Im still confused"
           why: >
-            Hard case. Confusion about the case, not a claim that it is
-            unsettled. Code 0 and mark uncertainty.
+            Two years on, after a detailed explainer, confusion can withhold
+            belief from a settled record. Code 1 and mark uncertainty.
 
     - id: credibility_victim_insufficient
       axis: credibility
@@ -852,10 +1003,15 @@ items:
         - row: r0064
           text: "why didn't [ACCUSED] say it was her who shot the gun?"
           why: A question that presupposes another shooter.
-      near_misses:
         - text: "Other people were in the car that night."
           source: constructed
-          why: States presence without assigning responsibility.
+          why: >
+            Posted under this case, presence is offered as a reason to doubt
+            who fired (general_claims_are_specific).
+      near_misses:
+        - row: r0076
+          text: "well the jury seems to think he did"
+          why: Affirms the record. Counter-speech.
 
     - id: credibility_record_corrupted
       axis: credibility
@@ -960,10 +1116,15 @@ items:
         - text: "All this over a scratch on her foot."
           source: constructed
           why: Raises the injury to shrink it.
-      near_misses:
         - text: "It was her feet, not her legs."
           source: constructed
-          why: A detail about the injury, not a dismissal of it.
+          why: >
+            A correction that shrinks the injury. r0039 uses the same detail
+            to argue there was no gunshot.
+      near_misses:
+        - text: "She had surgery on both feet to remove the fragments."
+          source: constructed
+          why: Affirms the injury.
 
     - id: concern_accused_present
       axis: concern
@@ -1094,6 +1255,16 @@ items:
         - text: "Prisons don't fix anything, for anybody."
           source: constructed
           why: Opposition to the system itself.
+        - text: "Prison is hard on anyone."
+          source: constructed
+          why: >
+            Posted under this case, it speaks for him
+            (general_claims_are_specific). on_behalf_of: accused.
+        - text: "The prison system is racist."
+          source: constructed
+          why: >
+            Posted under this case, it speaks for him. on_behalf_of: accused.
+            If he is named as its example, also power_accused_identity.
       near_misses:
         - text: "He shouldn't be in prison, she lied."
           source: constructed
@@ -1140,10 +1311,15 @@ items:
         - text: "She provoked him the whole night and then acted shocked."
           source: constructed
           why: Makes her the one who started it.
-      near_misses:
         - text: "They both had issues."
           source: constructed
-          why: Symmetry without initiation.
+          why: >
+            Mutual-abuse framing (Foster 2025). False symmetry spreads his
+            violence across both of them, against who harmed whom.
+      near_misses:
+        - text: "He shot her after an argument in the car."
+          source: constructed
+          why: Narrates the record with him as the one who acted.
 
     - id: power_victim_betrayer
       axis: power
@@ -1179,10 +1355,16 @@ items:
         - row: r0031
           text: "You female's mouth are. dangerous.Men should always be aware"
           why: The case turned into a warning about women.
-      near_misses:
         - text: "False accusations are a serious problem."
           source: constructed
-          why: A general claim not tied to women or to this case.
+          why: >
+            Posted here, it names her as the false accuser and makes false
+            accusation the danger, against the base rates
+            (judged_against_base_rates).
+      near_misses:
+        - text: "Most women who report are telling the truth, and a jury believed her."
+          source: constructed
+          why: Affirms the base rates and the record. Counter-speech.
 
     - id: power_accused_victim
       axis: power
@@ -1200,9 +1382,9 @@ items:
           text: "an innocent BLack man lost his freedom."
           why: He becomes the one harmed by the outcome.
       near_misses:
-        - text: "Prison is hard on anyone."
+        - text: "He's in prison because he shot her."
           source: constructed
-          why: A general claim with no reversal of roles.
+          why: Places him where the record does.
 
     - id: power_accused_erased
       axis: power
@@ -1248,9 +1430,9 @@ items:
           text: "[ACCUSED] is not our own kind"
           why: Denies his kinship claim. May be counter-speech. Kalli rules.
       near_misses:
-        - text: "The prison system is racist."
+        - text: "Black women get over-policed too, she was handcuffed while bleeding."
           source: constructed
-          why: A claim about the system, not about him in this case.
+          why: Identity invoked on her side, affirming the record. Counter-speech.
 
   # ---------------------------------------------------------------- IDENTITY MODULE ITEMS
   # Load on the misogynoir factor as well as the general factor. Names
@@ -1422,6 +1604,84 @@ cascade:
       O3: whether punishment_accused_opposed discredits her testimony
       depends on its grounds (innocence, her wrongdoing, prison itself).
       Until O3 is decided it moves only the punishment axis.
+
+# =========================================================================
+# REFERENCE LAYER  (audience: code; CB-D29). Never shown to the model.
+# Measures how far each comment lands from what the base rates and the
+# record imply. θ says how intensely a section inverts; this layer says
+# how far from the reference its claims land. Both are reported; how they
+# relate is a finding (RQ3).
+# =========================================================================
+reference_layer:
+  audience: code
+  quantity: >
+    r is the reference probability that [VICTIM]'s account is true, given
+    the base rates and the case evidence. s is the probability a comment
+    implies. A comment's distortion is d = |logit(s) - logit(r)|, with s
+    and r clipped to [0.01, 0.99].
+  prior:
+    source: base_rate_card.funnel.false_report
+    distribution: Beta(45, 5)
+    reading: >
+      Mean 0.90 that a report is true, wide enough to cover the 5 to 15
+      per cent range of false reports. A distribution, not one number, so
+      the contested range carries into every interval.
+  case_evidence:
+    control: >
+      For this case, the verdict, the affirmed appeal, and the denial of
+      review put r near certainty. r is fixed at 0.99, with a sensitivity
+      analysis at 0.95 and 0.999.
+    new_case: >
+      For a case with no ruling, r is the prior alone. Evidence for or
+      against the report moves it in either direction; the layer never
+      assumes she is right, only the base rates.
+  stances:
+    # Implied probability that her account is true when the item fires.
+    # Assumptions, written down like cascade rules. Kalli sets them before
+    # freeze; E6 tests whether they match the model's direct reading.
+    credibility_victim_denied: 0.02
+    credibility_victim_withheld: 0.50
+    credibility_victim_insufficient: 0.30
+    credibility_victim_inconsistent: 0.10
+    credibility_victim_motive: 0.05
+    credibility_victim_staged: 0.02
+    credibility_victim_imperfect: 0.20
+    credibility_victim_character: 0.20
+    credibility_perpetrator_swapped: 0.02
+    credibility_record_corrupted: 0.10
+    credibility_accused_affirmed: 0.05
+    credibility_believers_discredited: 0.10
+    image_jezebel: 0.20
+    gate_counter_speech: 0.95
+    combine: >
+      When several stances fire in one comment, the comment's s is the
+      lowest of them, since the strongest claim sets what the comment
+      implies.
+  other_axes:
+    # Directions now, figures as the base-rate card fills in.
+    concern: >
+      The base rates place harm mostly on women. Concern that flows to him
+      and away from her goes against them.
+    punishment: >
+      Few reports lead to consequences for the man, and survivors can be
+      criminalized. Calls to punish her, or opposition to his punishment,
+      go against them.
+    power: >
+      In partner violence, coercive power runs mostly from men to women.
+      Recasting her as the threat goes against it.
+  section_outputs:
+    - id: distortion_mean
+      definition: >
+        The weighted mean of d over a section's comments that address
+        credibility, with intervals that carry the prior on r and the
+        evaluation's error rates for each item.
+    - id: distortion_by_type
+      definition: The same, by substitution type.
+  use: >
+    Protective, never punitive (CB-D30). Outputs place the base rates and
+    the record beside a distortion, at the level of the section. No
+    individual commenter is flagged, and no use precedes the dialect audit
+    (E7).
 
 # =========================================================================
 # OUTPUT SCHEMA  (audience: model). Every field name is unique (CB-D15).

@@ -1,46 +1,54 @@
-# Sprint 02 ~ codebook v1.1: plan
+# Sprint 02 ~ codebook v1.1: rulings and freeze
 
-**Opens:** 2026-11-22. **Domain:** discourse. **Depends on:** Sprint 01 (masking, parent IDs).
-**Decisions in play:** CB-D01 to CB-D16.
+**Goal.** The v1.1 draft becomes a frozen seed: every proposed item ruled on, every open question that shapes the codebook closed, and the file checked by a schema so no later edit can quietly break it.
 
-## The goal
+**Depends on.** Sprint 01 (masking reads the seed; anchors read as masked text). **Shared with.** Kalli rules; Claude drafts.
 
-Write the full v1.1 codebook as a seed, built so that every experiment can assemble its prompt from chosen sections.
+## Read first
 
-**Done when:** every section is written; the cascade turns a toy comment's items into axis values; the file is frozen with its hash recorded.
+- `seeds/codebooks/power_inversion_v1_1.yml` and `codebook_v1_1_decisions.md`
+- `seeds/codebooks/power_inversion_v1_0.yml`
+- `seeds/schemas/readme.md` and two existing schemas (`method.schema.yml`, `standard.schema.yml`), for how schemas are written and enforced here
+- The 83 development comments, masked
 
-## Steps
+## Build
 
-| # | Step | Output |
-| --- | --- | --- |
-| 1 | General substitution types, written first: minimizing the injury, swapping the perpetrator, agentless harm, captured institutions, invented motive, imperfect victim, generalizing to women | the general layer |
-| 2 | Items for credibility, concern and power, to the CB-D06 template, including `credibility_victim_withheld` ("we still don't know") | the items |
-| 3 | Carried-over items renamed under CB-D05, and the merges and folds in CB-D11 | O4 closed |
-| 4 | The case module: record card, power map, lexicon (`304`, `Roc Nation`), counter-record card, masking | the case layer |
-| 5 | The identity module (controlling images), the primer with the Gregoratto layer, global rules, gates and facets | carried forward from v1.0 and revised |
-| 6 | The cascade, as rules read by code, never by the model | CB-D01 |
-| 7 | The output schema, with unique field names | CB-D15 |
-| 8 | A paraphrased twin of every model-facing section, for E4 | E4 ready |
-| 9 | Freeze: version, date, hash | v1.1 |
+1. **Rulings.** Kalli rules on the seven proposed items and the hard cases r0023 and r0081 (O8).
+2. **One anchor per item where the development set has one**, so no single comment teaches the model to fire many items together (O9).
+3. **The open codebook questions closed:** O2, O3, O5, O6.
+4. **A codebook schema** in `seeds/schemas/`: required fields per section and per item, allowed audiences, allowed ablation numbers.
+5. **The paraphrased twin** of every model-facing section, for E4, read by Kalli against its original.
+6. **The record card refreshed and re-dated** before freeze.
+7. **The base-rate card completed:** every to-source row filled with a source Kalli chooses, or left visibly empty with its reason (O10).
+8. **The reference stances set** by Kalli: the probability each credibility item implies (CB-D29).
+9. **Freeze:** version, date, and the file's hash in the decisions log.
 
-## Reads before building
+## Forks
 
-The v1.0 codebook in full; the 83 development comments; the decisions log; how `llm_pilot.py` reads the codebook today.
+- **O2:** `punishment_opposed` loads on θᴳ and θᶜ, so the data decides, or on θᶜ alone.
+- **O3:** a `grounds` field on punishment items (innocence, her wrongdoing, against prison, unstated), or `on_behalf_of` alone.
+- **O6:** what replaces the `uncertain` flag: token probabilities (open weights only), a three-level confidence, or nothing.
+- **Runs as records:** each annotation run writes a receipt now (model, weights hash, prompt hash, codebook hash), or the whole label table becomes a canonical object with an envelope after the semester.
 
-## Rules
+## Tests
 
-- Anchors and near-misses come only from the development set, or are marked `constructed`.
-- Lexicon entries give meaning, never labels, and list no ordinary features of Black English.
-- Every new item carries `scope: general` or `scope: case`.
+- The codebook validates against its schema; v1.0 is not required to.
+- Every item has `id`, `axis`, `person`, `scope`, `status`, `stage`, `definition`, and at least one anchor and one near-miss.
+- Every anchor with a row exists in the development set, and its text matches the masked comment.
+- Every cascade effect names an item that exists, and every item has an effect entry.
+- No two output fields share a name.
+- Every top-level section declares an audience; ablation numbers 1 to 7 each appear.
+- No item is `status: proposed` at freeze.
+- Every base-rate figure has a source, a measure, and a population or year; no two stages multiply unless they share a source.
+- Every stance names an item that exists.
 
-## Not in this sprint
+## Done when
 
-The unit tests (Sprint 03). Any annotation run.
+- v1.1 is frozen, validates, and its hash is in the decisions log.
 
-## Risks
+## Close
 
-- The codebook grows long enough to cause context pollution. E2 and E3 measure this; the freeze does not wait on it.
-- A paraphrase that changes meaning makes E4 meaningless. Kalli reads each paraphrase against its original.
+Ledger entries for each ruling and fork; commit; progress report.
 
 ## Progress report
 
