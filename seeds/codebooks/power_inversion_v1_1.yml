@@ -528,31 +528,17 @@ case_module:
         replaces: Nothing on the record; the case becomes a lesson about women.
         rows: [r0031]
 
-  # CB-D13. Applied in code before the model sees any text. Matching is
-  # whole-word and case-insensitive, and covers possessives. Each third
-  # party gets a numbered token so two of them never collapse into one.
+  # CB-D13, CB-D32. Applied in code before the model sees any text. The
+  # tokens and their variants are declared once, in the crosswalk, and read
+  # by soil/validate/mask_comments.py; this section only points there.
   masking:
     audience: code
-    tokens:
-      - token: "[VICTIM]"
-        variants: ["Megan Thee Stallion", "Megan Pete", "Megan", "Meg", "MTS", "Meaghan", "Thee Stallion"]
-      - token: "[ACCUSED]"
-        variants: ["Tory Lanez", "Daystar Peterson", "Daystar", "Tory", "Torey", "Lanez"]
-      - token: "[OTHER_1]"
-        role: the friend in the car, named by the defense as the shooter
-        variants: ["Kelsey Nicole", "Kelsey", "Kelcy"]
-      - token: "[OTHER_2]"
-        role: the host of the gathering
-        variants: ["Kylie Jenner", "Kylie"]
-      - token: "[USER]"
-        variants: ["@handle"]
-    protected: ["Megan's Law"]
+    declared_in: seeds/crosswalks/names/megan_2022_masking.yml
+    reference: $crosswalks.megan_2022_masking
     rule: >
       Mask people, not institutions. Names of companies, courts, and places
-      stay, because they carry the claims (see the lexicon).
-    read_before_freeze: >
-      Run the masked development set and list every remaining capitalized
-      word, to catch variants not yet listed.
+      stay, because they carry the claims (see the lexicon). People kept
+      unmasked are listed in the crosswalk with their reasons.
 
 # =========================================================================
 # IDENTITY MODULE: misogynoir  (audience: model)

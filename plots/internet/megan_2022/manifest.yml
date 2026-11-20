@@ -1,0 +1,37 @@
+# ============================================================================
+# plots/internet/megan_2022/manifest.yml ~ the Megan Pete case's discourse
+# ============================================================================
+# a discourse plot: its datasets are comment sections about one case of
+# partner violence, the control case for the power inversion study (CB-D25).
+#
+# THE CITY AND CRS BLOCKS ARE NOMINAL. The manifest schema was written for
+# places, and the code reads city.id as the plot's identity, so the case is
+# declared there. A comment section has no coordinate system; the crs below
+# is a placeholder that nothing in this plot reads (PLOT-1: make crs
+# optional for case plots, and rename city to plot across the repo).
+#
+# WHAT STAYS OUT OF GIT
+#   .data/ holds raw pulls, corpora, samples, masked sheets, keymaps and
+#   labels. Every one of their types is excluded or aggregate-only
+#   (seeds/schemas/domains/discourse.yml): sections are measured, commenters
+#   never are.
+# ============================================================================
+
+city:
+  name: Megan Pete case (2020 shooting)
+  id: megan_2022
+
+crs:
+  working: "EPSG:4326"   # nominal; no geometry in this plot (PLOT-1)
+
+datasets:
+
+  # the 40 to 60 comment sections, selected and logged in discourse Sprint 03
+  comment_sections:
+    available: false
+    semantic_type: youtube_comment_threads
+    description: >
+      YouTube comment sections about the case, pulled whole through the
+      YouTube provider, spanning channel types and the period before and
+      after the verdict. Every inclusion and exclusion is logged with its
+      reason, because choosing videos is a sampling stage.

@@ -213,6 +213,11 @@ dialect bias, development/test leakage, missing-as-zero, and construct validity.
 - **Supersedes:** CB-D29.
 - **Evaluation:** Whether the base-rate card makes the annotator a better reader is ablation 4 in E2 and E3.
 
+### CB-D32. Masking is declared in a crosswalk (decided)
+- **Decision:** The masking tokens and variants live in `seeds/crosswalks/names/megan_2022_masking.yml`, read by `soil/validate/mask_comments.py` as `$crosswalks.megan_2022_masking`. The codebook's `masking` section only points there. Witnesses named in the development set are masked with numbered tokens (`[OTHER_3]` to `[OTHER_7]`). Jay-Z, Desiree Perez and "OJ" are kept unmasked, each with a reason, until Kalli rules.
+- **Why:** One home for the list, and the receipt of every masking run records the declaration it read, so an edit to it is a change freshness sees (D-206). The pilot's list missed MTS, Meaghan, toreys, Kelcy, Kylie, Peterson and five witnesses.
+- **Evaluation:** Case-knowledge contamination and privacy. The leftover-name read after re-masking finds only the kept names.
+
 ---
 
 ## Experiment hooks
@@ -244,4 +249,5 @@ Separate condition: names masked versus unmasked (does training-data memory of t
 - **O7.** Closed by CB-D17.
 - **O8.** Kalli rules on every item marked `status: proposed`, and on the hard cases r0023 and r0081.
 - **O10.** Fill the base-rate card's to-source rows.
+- **O11.** Rule on the names the masking crosswalk keeps unmasked (Jay-Z, Desiree Perez, OJ).
 - **O9.** r0041 is the anchor for five items. Showing one comment as the example for many items may teach the model to fire them together (halo). Before the freeze, give each item a different anchor where the development set has one.
