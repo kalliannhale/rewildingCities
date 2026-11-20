@@ -207,6 +207,12 @@ dialect bias, development/test leakage, missing-as-zero, and construct validity.
 - **Decision:** Outputs place the base rates and the record beside a distortion, at the level of the section. No individual commenter is flagged, and no use precedes the dialect audit.
 - **Why:** Report 1's commitments: sections not people, protective not punitive, and a tool that over-flags Black English would repeat the censorship it is meant to correct.
 
+### CB-D31. Her account is the control; the stance layer is withdrawn (decided)
+- **Decision:** Her account is true: that is what makes the case the control. The reference layer of CB-D29 (item stances, a Beta prior, a distance d) is withdrawn. The base-rate card stays, as context for the annotator and as theory for the model. The Bayesian model (θ, with the misclassification layer) is the foundation for the algorithmic approach, separate from the LLM's reading.
+- **Why:** Kalli's ruling. The stance probabilities were invented, not measured. Video of her injuries circulated at the time and she was ridiculed for her limp, so her account was visible before the verdict too. Before and after the verdict is already the γ contrast.
+- **Supersedes:** CB-D29.
+- **Evaluation:** Whether the base-rate card makes the annotator a better reader is ablation 4 in E2 and E3.
+
 ---
 
 ## Experiment hooks
@@ -237,5 +243,5 @@ Separate condition: names masked versus unmasked (does training-data memory of t
 - **O6.** What replaces the `uncertain` flag (token probabilities if we use open weights)?
 - **O7.** Closed by CB-D17.
 - **O8.** Kalli rules on every item marked `status: proposed`, and on the hard cases r0023 and r0081.
-- **O10.** Fill the base-rate card's to-source rows, and set the reference stances (CB-D29).
+- **O10.** Fill the base-rate card's to-source rows.
 - **O9.** r0041 is the anchor for five items. Showing one comment as the example for many items may teach the model to fire them together (halo). Before the freeze, give each item a different anchor where the development set has one.

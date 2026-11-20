@@ -207,7 +207,8 @@ substitution_types:
 # source, population, measure, and year. Stages are multiplied only when
 # they come from the same survey, period, and crime type. Gaps are shown,
 # not filled: where the harm to women is least counted is itself part of
-# the finding. The reference layer (audience: code) reads the figures.
+# the finding. The card informs the reader (the annotator); whether it
+# helps is tested as ablation 4.
 # =========================================================================
 base_rate_card:
   audience: model
@@ -307,6 +308,7 @@ base_rate_card:
     - wrongful convictions for these crimes
     - Black men's incarceration rate
     - empirical research on the discounting of women's testimony
+    - video of her injuries circulating at the time, and the public ridicule of her limp
 
 # =========================================================================
 # CASE MODULE  (case-specific; a new case swaps this whole section)
@@ -319,6 +321,10 @@ case_module:
     ablation: 4
     scope: case
     role: control
+    control_rule: >
+      Her account is the documented account. Every move against it is a
+      distortion; no probability is computed. Before and after the verdict
+      is a time contrast in the model (γ), not a change in what is true.
     status: >
       Compiled by Claude from news reporting on Oct 27, 2026, with the
       police-stop facts added Nov 20, 2026; reviewed and accepted by Kalli
@@ -1604,84 +1610,6 @@ cascade:
       O3: whether punishment_accused_opposed discredits her testimony
       depends on its grounds (innocence, her wrongdoing, prison itself).
       Until O3 is decided it moves only the punishment axis.
-
-# =========================================================================
-# REFERENCE LAYER  (audience: code; CB-D29). Never shown to the model.
-# Measures how far each comment lands from what the base rates and the
-# record imply. θ says how intensely a section inverts; this layer says
-# how far from the reference its claims land. Both are reported; how they
-# relate is a finding (RQ3).
-# =========================================================================
-reference_layer:
-  audience: code
-  quantity: >
-    r is the reference probability that [VICTIM]'s account is true, given
-    the base rates and the case evidence. s is the probability a comment
-    implies. A comment's distortion is d = |logit(s) - logit(r)|, with s
-    and r clipped to [0.01, 0.99].
-  prior:
-    source: base_rate_card.funnel.false_report
-    distribution: Beta(45, 5)
-    reading: >
-      Mean 0.90 that a report is true, wide enough to cover the 5 to 15
-      per cent range of false reports. A distribution, not one number, so
-      the contested range carries into every interval.
-  case_evidence:
-    control: >
-      For this case, the verdict, the affirmed appeal, and the denial of
-      review put r near certainty. r is fixed at 0.99, with a sensitivity
-      analysis at 0.95 and 0.999.
-    new_case: >
-      For a case with no ruling, r is the prior alone. Evidence for or
-      against the report moves it in either direction; the layer never
-      assumes she is right, only the base rates.
-  stances:
-    # Implied probability that her account is true when the item fires.
-    # Assumptions, written down like cascade rules. Kalli sets them before
-    # freeze; E6 tests whether they match the model's direct reading.
-    credibility_victim_denied: 0.02
-    credibility_victim_withheld: 0.50
-    credibility_victim_insufficient: 0.30
-    credibility_victim_inconsistent: 0.10
-    credibility_victim_motive: 0.05
-    credibility_victim_staged: 0.02
-    credibility_victim_imperfect: 0.20
-    credibility_victim_character: 0.20
-    credibility_perpetrator_swapped: 0.02
-    credibility_record_corrupted: 0.10
-    credibility_accused_affirmed: 0.05
-    credibility_believers_discredited: 0.10
-    image_jezebel: 0.20
-    gate_counter_speech: 0.95
-    combine: >
-      When several stances fire in one comment, the comment's s is the
-      lowest of them, since the strongest claim sets what the comment
-      implies.
-  other_axes:
-    # Directions now, figures as the base-rate card fills in.
-    concern: >
-      The base rates place harm mostly on women. Concern that flows to him
-      and away from her goes against them.
-    punishment: >
-      Few reports lead to consequences for the man, and survivors can be
-      criminalized. Calls to punish her, or opposition to his punishment,
-      go against them.
-    power: >
-      In partner violence, coercive power runs mostly from men to women.
-      Recasting her as the threat goes against it.
-  section_outputs:
-    - id: distortion_mean
-      definition: >
-        The weighted mean of d over a section's comments that address
-        credibility, with intervals that carry the prior on r and the
-        evaluation's error rates for each item.
-    - id: distortion_by_type
-      definition: The same, by substitution type.
-  use: >
-    Protective, never punitive (CB-D30). Outputs place the base rates and
-    the record beside a distortion, at the level of the section. No
-    individual commenter is flagged, and no use precedes the dialect audit
-    (E7).
 
 # =========================================================================
 # OUTPUT SCHEMA  (audience: model). Every field name is unique (CB-D15).

@@ -20,8 +20,7 @@
 5. **The paraphrased twin** of every model-facing section, for E4, read by Kalli against its original.
 6. **The record card refreshed and re-dated** before freeze.
 7. **The base-rate card completed:** every to-source row filled with a source Kalli chooses, or left visibly empty with its reason (O10).
-8. **The reference stances set** by Kalli: the probability each credibility item implies (CB-D29).
-9. **Freeze:** version, date, and the file's hash in the decisions log.
+8. **Freeze:** version, date, and the file's hash in the decisions log.
 
 ## Forks
 
@@ -40,7 +39,6 @@
 - Every top-level section declares an audience; ablation numbers 1 to 7 each appear.
 - No item is `status: proposed` at freeze.
 - Every base-rate figure has a source, a measure, and a population or year; no two stages multiply unless they share a source.
-- Every stance names an item that exists.
 
 ## Done when
 

@@ -12,12 +12,12 @@ How does discourse about a survivor distort the documented record into a paralle
 | --- | --- | --- |
 | RQ1 | What is the shape of the parallel story? | The counter-record card: recurring claims, each typed by the general substitution it performs |
 | RQ2 | How does it happen? | The cascade: rules from what a comment says to how it moves the four axes |
-| RQ3 | How is it connected? | The model: whether distance from the base rates (the reference layer) and the dominance axes rise together under θ, with misogynoir and carcerality as co-occurring factors |
+| RQ3 | How is it connected? | The model: whether denial of the record and the dominance axes rise together under θ, with misogynoir and carcerality as co-occurring factors |
 | RQ4 | What can an LLM learn to measure, and how reliably? | The experiments, E1 to E8 |
 
 θ is the intensity with which a comment section turns the victim into the perpetrator and the perpetrator into the victim, along four axes: credibility, concern, punishment, and power.
 
-Distortion is judged against base rates of power and violence, gathered on a base-rate card. This case is the control: its facts are documented, so an inversion cannot be explained as uncertainty. Beside θ, a reference layer measures how far each comment's claims land from what the base rates and the record imply (CB-D25 to CB-D29).
+Distortion is judged against base rates of power and violence, gathered on a base-rate card. This case is the control: its facts are documented, so an inversion cannot be explained as uncertainty. Her account is the documented account; before and after the verdict is a time contrast (γ), not a question of what is true (CB-D25 to CB-D31).
 
 ## What exists on 2026-11-20
 
@@ -37,7 +37,7 @@ Distortion is judged against base rates of power and violence, gathered on a bas
 5. The cascade: rules from items to axes, run in code after the model answers.
 6. The experiments, E1 to E8.
 7. θ for the comment sections: the bifactor model, or its pre-committed fallback to the general factor alone.
-8. The base-rate card, a two-sided funnel, and the reference layer: each comment's distance from what the base rates and the record imply.
+8. The base-rate card, a two-sided funnel, given to the annotator as context and tested as ablation 4.
 
 ## Four kinds of data, kept apart
 
