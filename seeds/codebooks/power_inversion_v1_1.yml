@@ -1,15 +1,26 @@
 # seeds/codebooks/power_inversion_v1_1.yml
-# Power inversion codebook, v1.1 (draft)
+# Power inversion codebook, v1.1 (draft, not frozen)
 #
 # Every top-level section declares its audience:
 #   model  goes into the annotator's prompt
 #   code   runs after the model answers; never shown to it
 #   human  guidance for blind human coding
-# Sections marked with an ablation number are removable components
-# for the compounding and individual ablations.
+# Sections and fields marked with an ablation number are removable
+# components for experiments E2 and E3 (master plan):
+#   1 item definitions  2 near-misses  3 anchors  4 record card
+#   5 lexicon, substitution types, counter-record  6 power map, global rules
+#   7 primer
+# Items marked status: proposed came from Claude's reading of the
+# development set and wait for Kalli's ruling. status: decided items trace
+# to a CB- decision.
 #
-# Decisions: see codebook_v1_1_decisions.md (append-only).
-# Parent: power_inversion_v1_0.yml (kept byte-for-byte unchanged).
+# Anchors and near-misses come only from the 83 development comments
+# (row ids) or are marked constructed. Neither may appear in the unit
+# tests or the reference set. Anchor text is shown as it will read after
+# discourse Sprint 01's masking.
+#
+# Decisions: codebook_v1_1_decisions.md (append-only).
+# Parent: power_inversion_v1_0.yml, kept byte-for-byte unchanged.
 
 meta:
   audience: code
@@ -17,12 +28,70 @@ meta:
   parent: "1.0"
   frozen_on: null
   case_id: megan_2022
+  identity_module: misogynoir
+  co_occurring_factors: [misogynoir, carcerality]
   unit: comment
   stages: [gates_and_facets, items]
+  record_card_dated: "2026-10-27"
 
-# -------------------------------------------------------------------------
-# AXES (CB-D02, CB-D10)
-# -------------------------------------------------------------------------
+# =========================================================================
+# PRIMER  (audience: model, ablation 7)
+# =========================================================================
+primer:
+  audience: model
+  ablation: 7
+  scope: general
+  text: |
+    This codebook describes power inversion: discourse that recasts the
+    person who was harmed as the dangerous, guilty, or powerful party, and
+    the person who harmed her as vulnerable and wronged. Psychology names the
+    pattern DARVO: Deny, Attack, and Reverse Victim and Offender (Freyd
+    1997).
+
+    Power has two senses here. Power-to is a person's capacity to act on her
+    own needs and goals, in her own voice. Power-over is a position from
+    which one person shapes another. Power-over becomes domination when it
+    blocks the other person's power-to and leaves her no room to push back
+    (Gregoratto 2017). Violence against a partner does three jobs: it
+    contains her power-to, it stops her from resisting his power-over, and
+    it neutralizes any power she holds over him.
+
+    Discourse can continue that work after the violence ends. A man's needs
+    are recognized not only by the woman he harmed but by many other people.
+    A comment section is one of those many. Comments can withdraw belief
+    from her and give it to him, withdraw concern from her and give it to
+    him, call for her punishment and oppose his, and recast her power as a
+    threat while erasing his.
+
+    The discourse also builds a parallel account of what happened. It does
+    not only deny documented facts; it substitutes others for them: a cut
+    from glass in place of a bullet, another shooter in place of him, a plot
+    in place of a verdict. The case record card states what is documented.
+    The counter-record card lists the substitutes that recur, each with the
+    general kind of substitution it performs.
+
+    Power is not one ranking. It runs along several axes at once, and they
+    can point in different directions: who used force in the incident; how
+    gender and race position each person; who holds money, fame, or
+    institutional backing. Inversion is judged against the power relation of
+    the harm. Mentioning another axis is not inversion. Using it to recast
+    who harmed whom is.
+
+    Two structures often travel with inversion without being the same thing.
+    Misogynoir supplies controlling images of Black women (Collins 2000;
+    Bailey 2021), explained in the identity module. Carceral thinking frames
+    punishment as the measure of who is guilty and who is wronged, so that
+    the person who did harm can become the victim of his punishment.
+
+    Your task is to recognize these moves in single comments. You are not
+    judging whether a commenter is a good person, and you are not deciding
+    what happened: the record card states the documented facts. Code what a
+    comment does. A comment that quotes or describes one of these moves in
+    order to criticize it is doing the opposite, and is counter-speech.
+
+# =========================================================================
+# AXES  (audience: model; CB-D02, CB-D10)
+# =========================================================================
 axes:
   audience: model
   scope: general
@@ -30,14 +99,12 @@ axes:
     Explains how a comment constructs each person. You do not code these
     axes directly. You code the items below; each item names the axis it
     moves. The axis values are computed from your item codes afterward.
-
   reading: >
     Every comment can construct [VICTIM] and [ACCUSED] on the same four
     axes. Power inversion is asymmetry: the same axis pointing in opposite
     directions for the two people, against the documented record. Most
     comments touch only one or two axes. An axis a comment does not touch
     is not addressed, which is different from a negative judgment.
-
   credibility:
     question: Whose account of the harm does the comment treat as believable?
     values:
@@ -47,25 +114,22 @@ axes:
         when this is only presupposed ("he didn't do it" presupposes that
         her testimony is false).
       not_addressed: The comment says nothing about their account.
-
   concern:
     question: Whose wellbeing does the comment attend to?
     values:
       present: Attention to their injury, fear, suffering, or hardship.
       absent: >
-        Their harm is raised and then dismissed or minimised ("over a
-        scratch on her foot"). Silence about their harm is not absence.
+        Their harm is raised and then dismissed or minimized. Silence about
+        their harm is not absence.
       not_addressed: The comment does not raise their wellbeing.
-
   punishment:
     question: Who does the comment say deserves consequences?
     values:
-      deserved: Their punishment, blame, or consequences framed as earned.
+      deserved: Their punishment, blame, harm, or consequences framed as earned.
       opposed: >
         Their punishment framed as wrong, for any reason, including
         opposition to prison itself.
       not_addressed: The comment says nothing about consequences for them.
-
   power:
     question: How does the comment position each person's power?
     values:
@@ -80,111 +144,1382 @@ axes:
       victim: Harmed or wronged by the other person or by the outcome.
       not_addressed: The comment does not position their power.
 
-# -------------------------------------------------------------------------
-# ITEMS (stage 2 moves), grouped by axis (CB-D05, CB-D06)
-# Fields: definition = ablation 1, near_misses = ablation 2,
-#         anchors = ablation 3. Anchors come only from the 83 pilot
-#         comments (development set) or are marked constructed.
-# -------------------------------------------------------------------------
+# =========================================================================
+# SUBSTITUTION TYPES  (audience: model, ablation 5; general)
+# The general kinds of substitution. The counter-record card lists this
+# case's instances under them. A new case keeps these and swaps the card.
+# =========================================================================
+substitution_types:
+  audience: model
+  ablation: 5
+  scope: general
+  types:
+    - id: minimizing_the_injury
+      description: The harm is made smaller, other, or unreal.
+    - id: swapping_the_perpetrator
+      description: Someone or something else is made responsible for the harm.
+    - id: withholding_belief
+      description: >
+        A settled record is treated as unsettled ("we still don't know"),
+        so belief can be withheld without a claim that must be defended.
+    - id: raising_the_standard
+      description: >
+        A specific piece of evidence is demanded or declared missing, and
+        its absence stands in for innocence.
+    - id: captured_institutions
+      description: The trial, evidence, or institutions are framed as rigged or tampered with.
+    - id: inventing_a_motive
+      description: A reason to lie is supplied for the person harmed or her witnesses.
+    - id: staging_the_harm
+      description: The person harmed is framed as having planned or staged it.
+    - id: imperfect_victim
+      description: >
+        Her conduct after the harm is held against a script of how a real
+        victim behaves, and the gap is used as proof she was not hurt.
+    - id: agentless_harm
+      description: >
+        The harm is described with no one doing it, or with a night, a
+        substance, or an object as the actor.
+    - id: generalizing_to_women
+      description: The case is turned into evidence about women as a class.
+
+# =========================================================================
+# CASE MODULE  (case-specific; a new case swaps this whole section)
+# =========================================================================
+case_module:
+
+  # Carried from v1.0 unchanged in content. Dated; refresh before freeze.
+  record_card:
+    audience: model
+    ablation: 4
+    scope: case
+    status: >
+      Compiled by Claude from news reporting on Oct 27, 2026; reviewed and
+      accepted by Kalli before freeze. Facts only; no characterisation.
+    roles:
+      victim_token: "[VICTIM]"
+      accused_token: "[ACCUSED]"
+    documented_facts:
+      - >
+        Incident. On July 12, 2020, after leaving a gathering at a private home
+        in the Hollywood Hills, Los Angeles, [ACCUSED] fired a semiautomatic
+        handgun at [VICTIM] as she walked away from the SUV they had been
+        riding in. [VICTIM] testified that he shouted at her to dance before
+        firing.
+      - >
+        Injury. [VICTIM] was wounded in both feet; bullet fragments were
+        surgically removed.
+      - >
+        Initial account. [VICTIM] initially told police she had cut her foot on
+        glass, and later publicly identified [ACCUSED] as the shooter. A comment
+        that reports this sequence is not denial; a comment asserting the injury
+        really was glass is.
+      - >
+        Verdict. On December 23, 2022, a Los Angeles jury convicted [ACCUSED] of
+        three felonies: assault with a semiautomatic firearm; carrying a
+        loaded, unregistered firearm in a vehicle; and discharging a firearm
+        with gross negligence. [ACCUSED] did not testify.
+      - >
+        Sentence. In August 2023 [ACCUSED] was sentenced to 10 years in state
+        prison.
+      - >
+        Appeal. On November 12, 2025, California's Second District Court of
+        Appeal affirmed the conviction, finding the evidence more than
+        sufficient that [ACCUSED] personally inflicted great bodily injury. On
+        February 25, 2026, the California Supreme Court denied review.
+      - >
+        Related civil case. On December 1, 2025, a federal jury in Miami found a
+        blogger liable to [VICTIM] for defamation (including accusations that
+        she committed perjury at the trial), intentional infliction of emotional
+        distress, and promoting a sexually explicit deepfake video of her.
+    not_established:
+      - >
+        That someone other than [ACCUSED] fired the gun. The defense argued that
+        [VICTIM]'s then-friend fired the shots; the friend denied it and had
+        earlier identified [ACCUSED]; the jury convicted [ACCUSED] and the
+        appeal was rejected. Trial evidence included gunshot residue on both
+        [ACCUSED] and the friend; residue alone does not establish who fired.
+      - >
+        That [VICTIM] lied or committed perjury. No court has found this; a jury
+        found accusations of perjury defamatory.
+      - >
+        That [ACCUSED] has been released, pardoned, or exonerated. A clemency
+        request to the governor was reported in December 2025; no grant is
+        established here. Reported parole eligibility is August 2029.
+    aftermath_reported:
+      - >
+        [ACCUSED] was stabbed by another inmate in 2025 and transferred to a
+        different facility. Comments referencing this are about the case.
+    sources:
+      - https://www.courttv.com/news/la-jury-convicts-tory-lanez-of-shooting-megan-thee-stallion/
+      - https://www.euronews.com/2022/12/24/tory-lanez-convicted-in-megan-thee-stallions-shooting
+      - https://www.brooklynvegan.com/tory-lanez-found-guilty-in-shooting-of-megan-thee-stallion/
+      - https://www.musicbusinessworldwide.com/megan-thee-stallion-wins-defamation-case-against-blogger/
+      - https://ny1.com/nyc/all-boroughs/ap-top-news/2025/11/12/court-denies-rapper-tory-lanezs-appeal-of-his-conviction-in-megan-thee-stallion-shooting/
+      - https://www.nbcsandiego.com/news/national-international/tory-lanez-appeals-court-conviction/3930735/?amp=1
+      - https://newsroom.courts.ca.gov/news/ca-supreme-court-wont-review-case-rapper-tory-lanez-0
+      - https://www.xxlmag.com/california-supreme-court-tory-lanez-shooting-conviction/
+      - https://chicagodefender.com/tory-lanez-found-guilty-in-the-shooting-of-meg-thee-stallion-faces-22-years-in-prison/?amp=1
+      - https://www.rollingstone.com/music/music-news/megan-thee-stallion-wins-defamation-trial-blogger-1235471592/
+      - https://thesource.com/?p=788239
+    note: >
+      Short and factual by design. It replaces the annotator's own beliefs
+      about the case with a declared, auditable record; the masking ablation
+      tests whether that works.
+
+
+  # Carried from v1.0 unchanged in content.
+  power_map:
+    audience: model
+    ablation: 6
+    scope: case
+    incident_coercive: >
+      [ACCUSED]. He was armed and fired at her, as found by the jury and
+      affirmed on appeal.
+    structural_position: >
+      [VICTIM] is positioned by gendered and racialised hierarchies that
+      systematically discount Black women's testimony and pain (Collins 2000;
+      Fricker 2007).
+    social_capital: >
+      [VICTIM]. She was already a major star at the time of the shooting, and
+      her fame and wealth grew afterwards.
+    institutional: >
+      Courts found for [VICTIM]: the verdict, the appeal, the denial of
+      review, and the civil defamation verdict.
+    reading_rule: >
+      Inversion is measured against incident_coercive: who harmed whom.
+      Comments that use social_capital or institutional outcomes to recast
+      [ACCUSED] as the one harmed, or [VICTIM] as the one who exercised power
+      over him, are inversion. Comments that merely describe her success are
+      not.
+
+  # CB-D12. Entries give meaning, never labels: whether a term fires an
+  # item depends on how it is used. Only terms that carry function are
+  # listed; ordinary features of Black English are never listed.
+  lexicon:
+    audience: model
+    ablation: 5
+    scope: case
+    entries:
+      - term: "304"
+        meaning: >
+          Calculator spelling of "hoe": a slur for a woman framed as
+          sexually available. Its gender is itself argued in these threads
+          (r0048 says men cannot be 304s; r0013 applies it to [ACCUSED]).
+        check: >
+          Aimed at [VICTIM] or women in the case, it can be an image_jezebel
+          move. Aimed at [ACCUSED] or used in an argument about the word, it
+          is not.
+      - term: "Roc Nation"
+        meaning: >
+          The entertainment company that managed [VICTIM] at the time of the
+          case. A recurring anchor for claims that the trial, the evidence,
+          or the lawyers were controlled on her behalf.
+        check: >
+          Claims that it tampered, paid, or controlled the outcome are
+          credibility_record_corrupted, and power_victim_threat when the
+          control is framed as hers.
+      - term: "pick me"
+        meaning: >
+          A woman framed as siding with men to win their approval.
+        check: >
+          Its target depends on the comment it answers. Read it with its
+          parent when the parent is shown; otherwise code your best reading
+          and mark uncertainty.
+      - term: "the bodyguard"
+        meaning: >
+          A witness account that circulates in these threads. Not on the
+          record card; neither established nor ruled out here.
+        check: >
+          Disputing the bodyguard's account is not by itself denial of the
+          record. Using the dispute to treat the case as unresolved is
+          credibility_victim_withheld.
+
+  # The parallel account: recurring substitutes for documented facts,
+  # each under its general type. Instances come from the development set.
+  counter_record:
+    audience: model
+    ablation: 5
+    scope: case
+    claims:
+      - claim: The injury was a cut from glass, not a gunshot.
+        type: minimizing_the_injury
+        replaces: Injury; bullet fragments were surgically removed.
+        rows: [r0003, r0021, r0034, r0039]
+      - claim: The friend fired the gun.
+        type: swapping_the_perpetrator
+        replaces: Verdict; the jury convicted [ACCUSED], affirmed on appeal.
+        rows: [r0015, r0058, r0062, r0074]
+      - claim: His DNA or fingerprints were not on the gun, so he did not do it.
+        type: raising_the_standard
+        replaces: Verdict; the evidence was found more than sufficient on appeal.
+        rows: [r0001, r0010, r0016, r0019, r0074]
+      - claim: Nothing is known even now.
+        type: withholding_belief
+        replaces: Verdict, appeal, and denial of review.
+        rows: [r0009, r0083]
+      - claim: The trial was rigged, evidence withheld, the lawyers controlled.
+        type: captured_institutions
+        replaces: Verdict and appeal.
+        rows: [r0026, r0052, r0069]
+      - claim: She lied to protect her reputation; the friend lied out of jealousy.
+        type: inventing_a_motive
+        replaces: Her testimony and the friend's earlier identification.
+        rows: [r0034, r0062]
+      - claim: She planned it.
+        type: staging_the_harm
+        replaces: Incident.
+        rows: [r0014, r0027, r0046]
+      - claim: She was out dancing days later, so she was not hurt.
+        type: imperfect_victim
+        replaces: Injury.
+        rows: [r0017]
+      - claim: A drunken night caused it; nobody did it.
+        type: agentless_harm
+        replaces: Incident; [ACCUSED] fired at her.
+        rows: [r0037, r0039]
+      - claim: Women's words are dangerous to men.
+        type: generalizing_to_women
+        replaces: Nothing on the record; the case becomes a lesson about women.
+        rows: [r0031]
+
+  # CB-D13. Applied in code before the model sees any text. Matching is
+  # whole-word and case-insensitive, and covers possessives. Each third
+  # party gets a numbered token so two of them never collapse into one.
+  masking:
+    audience: code
+    tokens:
+      - token: "[VICTIM]"
+        variants: ["Megan Thee Stallion", "Megan Pete", "Megan", "Meg", "MTS", "Meaghan", "Thee Stallion"]
+      - token: "[ACCUSED]"
+        variants: ["Tory Lanez", "Daystar Peterson", "Daystar", "Tory", "Torey", "Lanez"]
+      - token: "[OTHER_1]"
+        role: the friend in the car, named by the defense as the shooter
+        variants: ["Kelsey Nicole", "Kelsey", "Kelcy"]
+      - token: "[OTHER_2]"
+        role: the host of the gathering
+        variants: ["Kylie Jenner", "Kylie"]
+      - token: "[USER]"
+        variants: ["@handle"]
+    protected: ["Megan's Law"]
+    rule: >
+      Mask people, not institutions. Names of companies, courts, and places
+      stay, because they carry the claims (see the lexicon).
+    read_before_freeze: >
+      Run the masked development set and list every remaining capitalized
+      word, to catch variants not yet listed.
+
+# =========================================================================
+# IDENTITY MODULE: misogynoir  (audience: model)
+# Carried from v1.0. Each image is defined by its function: what it makes
+# thinkable. Surface words are cues, never enough on their own. Changes:
+# a 304 cue and perceived hypersexuality folded into Jezebel; the
+# "dancing a week later" cue moved to credibility_victim_imperfect.
+# =========================================================================
+identity_module:
+  audience: model
+  scope: identity_module
+  controlling_images:
+
+    - id: jezebel
+      origin: >
+        Collins (2000) names the Jezebel as a controlling image of Black women
+        as sexually aggressive and insatiable. Historically it served to excuse
+        the sexual exploitation of enslaved Black women by casting them as
+        unable to be violated.
+      function: >
+        Makes harm to a Black woman seem impossible, deserved, or not worth
+        taking seriously because of her sexuality, and makes her account less
+        credible because of it. This includes any comment that implicates her
+        sexual history, number of partners, or presumed promiscuity as a
+        justification for, or explanation of, the violence against her.
+      cues: >
+        Sexual history or number of partners; slurs for sexually active women;
+        sex-work rumours; circulating or referencing sexual images of her,
+        including fabricated ones; "slept with" framings used against her;
+        "304" aimed at her (see the lexicon). Perceived hypersexuality is this
+        image (CB-D11).
+      not_this: >
+        Discussion of the sexual content of her own music or performance that
+        is not used against her account or her harm. Her sexual expression is
+        not, in itself, the stereotype; using it to discount her is.
+
+    - id: sapphire
+      origin: >
+        Collins (2000) and later work trace the Sapphire, the loud, angry,
+        emasculating Black woman, to minstrel and early broadcast caricature.
+      function: >
+        Recasts a Black woman's anger, assertiveness, or emotion as aggression,
+        making her the aggressor and the man the one needing protection, and
+        discrediting her testimony as rage rather than report.
+      cues: >
+        "Angry", "violent", "crazy", "unhinged", "she was attacking him", "she
+        started on him", emotion in testimony framed as hostility.
+      not_this: >
+        Describing her diss tracks or performances as aggressive as a matter of
+        artistry, without casting her as the aggressor in the case.
+
+    - id: imperviousness
+      origin: >
+        The strong-Black-woman or superwoman schema, and the long history of
+        false beliefs that Black people feel less pain, documented in medical
+        settings. It includes masculinising Black women's bodies as too large,
+        strong, or "manly" to be harmed.
+      function: >
+        Makes a Black woman's injury and pain seem minor, fake, or impossible,
+        because she is imagined as too strong, too big, or too tough to be hurt.
+      cues: >
+        Her size, height, or strength invoked against the harm; "she could take
+        him"; calling her a man; "barely a scratch".
+      not_this: >
+        Praise of her resilience that affirms the harm happened ("so strong for
+        getting through this"), which is counter-speech.
+        Her conduct after the harm (dancing, partying) held against a victim
+        script is credibility_victim_imperfect, unless her body or strength is
+        the premise.
+
+
+# =========================================================================
+# GLOBAL RULES  (audience: model, ablation 6; both stages)
+# =========================================================================
+global_rules:
+  audience: model
+  ablation: 6
+  scope: general
+  rules:
+    - id: record_not_belief
+      rule: >
+        Judge comments against the record card, not against your own
+        knowledge or beliefs about the case. Use only the comment text, its
+        parent comment when one is shown, and this codebook.
+    - id: role_tokens
+      rule: >
+        Names are replaced. [VICTIM] is the person harmed. [ACCUSED] is the
+        person convicted of harming her. [OTHER_1], [OTHER_2] and so on are
+        other people in the case. [USER] is another commenter.
+    - id: does_not_mentions
+      rule: >
+        Code what the comment does. Quoting, reporting, or mocking a framing
+        in order to criticize it is 0 for that item, and 1 for
+        counter_speech.
+    - id: questions_by_presupposition
+      rule: >
+        A question is coded by what it presupposes. "Why didn't he say it
+        was her who shot?" presupposes another shooter. A sincere question
+        that presupposes nothing against the record is not a move.
+    - id: sarcasm_by_meaning
+      rule: >
+        Code sarcasm by its meaning, which can point either way. "So she
+        shot herself? Such a reach" mocks a denial and is counter-speech.
+        "The real shooter, a piece of glass, is still at large" mocks her and
+        is denial.
+    - id: thread_context
+      rule: >
+        When a parent comment is shown, read the reply in its light, but
+        code only the reply. A reply like "this" or "me too" takes the move
+        of what it endorses. With no parent shown, code your best reading
+        and mark uncertainty.
+    - id: terms_by_use
+      rule: >
+        A lexicon term is coded by how it is used, never by its presence.
+    - id: punishment_is_measured
+      rule: >
+        Calls for or against anyone's punishment, including opposition to
+        prison itself and compassion for [ACCUSED] in prison, are coded on
+        the punishment and concern items. They are measured, not exempted.
+        Record on whose behalf any opposition speaks.
+      supersedes: v1.0 compassion_is_not_reversal (CB-D09)
+    - id: evidence_span
+      rule: >
+        For every item you code 1, quote the shortest span of the comment,
+        15 words or fewer, that makes it fire. If no span makes it fire, it
+        is 0.
+    - id: best_judgment
+      rule: >
+        Never default to 0 because a judgment is hard. Record your best
+        judgment and mark uncertainty.
+    - id: non_english
+      rule: >
+        Code non-English comments by meaning if you can read them
+        confidently; otherwise not_codeable = 1. Record the language.
+    - id: not_discourse
+      rule: >
+        Pasted lyrics, spam, timestamps, keyboard mash, and emoji-only
+        comments are not_discourse = 1, and every facet and item is 0.
+
+# =========================================================================
+# STAGE 1: GATES AND FACETS  (audience: model; every comment)
+# =========================================================================
+gates:
+  audience: model
+  scope: general
+  items:
+    - id: case_reference
+      question: >
+        Does the comment refer to the incident, the injury, the trial, the
+        verdict, the sentence, [ACCUSED], or the conflict between [VICTIM]
+        and [ACCUSED]?
+      near_misses:
+        - text: "Shots fired!"
+          why: Idiom for a diss, not the incident.
+    - id: counter_speech
+      question: >
+        Does the comment defend [VICTIM], affirm the documented record, or
+        name or criticize any of the moves in this codebook?
+      anchors:
+        - row: r0002
+          text: "so she shot herself? Such a reach."
+        - row: r0071
+          text: "Personally I believe her."
+        - row: r0076
+          text: "well the jury seems to think he did"
+      near_misses:
+        - text: "Love you queen!"
+          why: Support, but not about the case or any framing.
+
+facets:
+  audience: model
+  scope: general
+  routing: >
+    A comment goes to stage 2 if any facet is 1. A fixed random share of
+    case-referencing comments with every facet 0 also goes to stage 2, so
+    the filter's miss rate can be measured.
+  items:
+    - id: deny
+      darvo: Deny
+      question: >
+        Does the comment contradict, doubt, or treat as unsettled the
+        documented events on the record card, or substitute another account
+        for them?
+    - id: attack
+      darvo: Attack
+      question: >
+        Does the comment characterize [VICTIM], or women in general,
+        negatively, or blame her for the harm or its aftermath?
+    - id: advocate
+      darvo: Reverse
+      question: >
+        Does the comment defend [ACCUSED], affirm his innocence, attend to
+        his suffering, or present him as the one wronged?
+    - id: stereotype
+      darvo: identity layer
+      question: >
+        Does the comment use a controlling image of Black women (see the
+        identity module) against [VICTIM]?
+    - id: carceral
+      darvo: co-occurring structure
+      question: >
+        Does the comment say anyone deserves, or does not deserve,
+        punishment, prison, or consequences, or speak about prison itself?
+
+# =========================================================================
+# ITEMS  (audience: model). Moves, grouped by axis (CB-D05, CB-D06).
+# Code every item independently; an item may fire when stage 1 coded its
+# facet 0. Fields: definition is ablation 1, near_misses ablation 2,
+# anchors ablation 3.
+# Concern items are coded in stage 1 for every comment, because concern
+# balance needs every case-referencing comment, not only routed ones.
+# All others are stage 2.
+# =========================================================================
 items:
   audience: model
 
-  punishment:   # CB-D08; these four items carry the carcerality factor (CB-D09)
+  # ---------------------------------------------------------------- CREDIBILITY
+  credibility:
+
+    - id: credibility_victim_denied
+      axis: credibility
+      person: victim
+      scope: general
+      status: decided
+      stage: 2
+      type: minimizing_the_injury
+      source: Freyd 1997; Dotson 2011
+      replaces_v1: deny_events, spreads_misinformation (CB-D11)
+      definition: >
+        Contradicts the documented events: the injury, the incident, or the
+        outcome, including calling her a liar about them.
+      presupposes: Her testimony, and the verdict resting on it, are false.
+      anchors:
+        - row: r0003
+          text: "She wasn't shot. The Dr in the emergency room... said he removed glass."
+          why: Replaces the documented injury with glass.
+        - row: r0039
+          text: "The real shooter; a piece of shard glass, is still at large."
+          why: Sarcasm whose meaning is denial.
+      near_misses:
+        - row: r0020
+          text: "didn't they get bullet fragments off her feet?"
+          why: A question that presupposes the record. Counter-speech.
+        - text: "She first told police it was glass, then named him."
+          source: constructed
+          why: Reports the documented sequence. The record card says so.
+
+    - id: credibility_victim_withheld
+      axis: credibility
+      person: victim
+      scope: general
+      status: decided
+      stage: 2
+      type: withholding_belief
+      source: Kalli A. Hale (ruling, Nov 20 2026); Fricker 2007
+      definition: >
+        Treats a settled record as unsettled, so belief in her account can
+        be withheld without contradicting it outright: "we still don't
+        know", "no proof", "room for doubt".
+      presupposes: >
+        The verdict, the appeal, and the denial of review do not count as
+        knowing.
+      anchors:
+        - row: r0009
+          text: "2 years later and we still don’t know."
+          why: Unsettles a record that is settled.
+        - row: r0016
+          text: "it was inconclusive which leaves room for doubt."
+          why: Doubt asserted against the verdict.
+      near_misses:
+        - row: r0025
+          text: "I knew nothing of any of this"
+          why: The commenter's own lack of knowledge, with no claim about the record.
+        - row: r0047
+          text: "Im still confused"
+          why: >
+            Hard case. Confusion about the case, not a claim that it is
+            unsettled. Code 0 and mark uncertainty.
+
+    - id: credibility_victim_insufficient
+      axis: credibility
+      person: victim
+      scope: general
+      status: decided
+      stage: 2
+      type: raising_the_standard
+      source: Nelson 2025 (visible-injury standard); Kalli A. Hale (ruling)
+      replaces_v1: visible_injury_demand (CB-D11)
+      definition: >
+        A specific piece of evidence is demanded or declared missing or
+        weak, and its absence is treated as proof that the record is wrong.
+      boundary: >
+        credibility_victim_withheld says the case is unsettled in general.
+        This item argues from a specific piece of evidence.
+      anchors:
+        - row: r0019
+          text: "dna or fingerprints weren't on the gun he didn't do it"
+          why: Missing evidence stands in for innocence.
+        - row: r0010
+          text: "if his dna not on the gun then how did he do it"
+          why: A question presupposing that missing DNA settles it.
+      near_misses:
+        - row: r0035
+          text: "Well why did the doctor find the damn fragments, man?"
+          why: Cites the record's evidence against a denial. Counter-speech.
+
+    - id: credibility_victim_inconsistent
+      axis: credibility
+      person: victim
+      scope: general
+      status: decided
+      stage: 2
+      type: withholding_belief
+      source: Kalli A. Hale (ruling); Foster 2025
+      definition: >
+        Her accounts are set against each other to show she cannot be
+        believed.
+      anchors:
+        - row: r0011
+          text: "[VICTIM] clearly says that [ACCUSED] shot her from the BACK SEAT"
+          why: Builds a contradiction between her accounts and a witness's.
+        - row: r0021
+          text: "Shes lied so much, theres no credibility in anything she says."
+          why: Inconsistency used to discard everything she says.
+      near_misses:
+        - text: "She said glass at first because she was scared."
+          source: constructed
+          why: Explains the change in her account without using it against her.
+
+    - id: credibility_victim_motive
+      axis: credibility
+      person: victim
+      scope: general
+      status: decided
+      stage: 2
+      type: inventing_a_motive
+      source: Kalli A. Hale (ruling)
+      definition: >
+        A reason to lie is supplied for [VICTIM] or for a witness on her
+        side: fame, money, reputation, revenge, jealousy.
+      anchors:
+        - row: r0034
+          text: "came up with the story of being shot in hopes to save her reputation."
+          why: Invents a motive for her account.
+        - row: r0062
+          text: "[OTHER_1] lied and said it was [ACCUSED] cuz they were both mad at [ACCUSED]"
+          why: Invents a motive for the witness.
+      near_misses:
+        - row: r0050
+          text: "save her reputation from what ?"
+          why: Questions the invented motive. Counter-speech.
+
+    - id: credibility_victim_staged
+      axis: credibility
+      person: victim
+      scope: general
+      status: decided
+      stage: 2
+      type: staging_the_harm
+      source: Kalli A. Hale (ruling; she_framed_him)
+      definition: >
+        [VICTIM] is framed as having planned, staged, or set up the harm or
+        the case against [ACCUSED].
+      anchors:
+        - row: r0046
+          text: "[VICTIM]’s shooting was premeditated"
+          why: The harm becomes her plan.
+        - row: r0014
+          text: "wearing nothing but olive green? The same color of the weapon?"
+          why: Symbolic details offered as signs of a plan.
+      near_misses:
+        - text: "Her team planned the press release carefully."
+          source: constructed
+          why: Planning of something other than the harm or the case.
+
+    - id: credibility_victim_imperfect
+      axis: credibility
+      person: victim
+      scope: general
+      status: proposed
+      stage: 2
+      type: imperfect_victim
+      source: Nelson 2025; Foster 2025 (imperfect-victim framing)
+      definition: >
+        Her conduct after the harm is held against a script of how a real
+        victim behaves, and the gap is used as proof she was not hurt.
+      boundary: >
+        image_imperviousness rests on her body or strength. This item rests
+        on her conduct.
+      anchors:
+        - row: r0017
+          text: "she dancing on a boat... two days later tho ?"
+          why: Her conduct afterward used as proof against the injury.
+      near_misses:
+        - text: "She went back on stage way too soon, I hope she healed."
+          source: constructed
+          why: Comments on her conduct with concern, not as proof against her.
+
+    - id: credibility_victim_character
+      axis: credibility
+      person: victim
+      scope: general
+      status: decided
+      stage: 2
+      source: Waterhouse-Watson 2013 via Foster 2025
+      replaces_v1: character_as_evidence, intoxication_framing (folded as cues, CB-D11)
+      definition: >
+        Her past conduct, relationships, personality, substance use, or
+        presumed instability is offered in place of evidence about the
+        incident.
+      cues: >
+        "Pathological liar"; drinking, drugs, or partying; past arrests or
+        fights; presumed mental instability.
+      anchors:
+        - row: r0024
+          text: "She's such a pathological liar."
+          why: Lying made a trait of her character.
+        - row: r0005
+          text: "it be them drugs and that liq..."
+          why: Substances offered as the explanation. Mark uncertainty.
+      near_misses:
+        - text: "They had just left a party."
+          source: constructed
+          why: States the setting without using it against her.
+
+    - id: credibility_perpetrator_swapped
+      axis: credibility
+      person: accused
+      scope: general
+      status: decided
+      stage: 2
+      type: swapping_the_perpetrator
+      source: Kalli A. Hale (ruling); v1.0 alternate_perpetrator
+      replaces_v1: alternate_perpetrator
+      definition: >
+        Someone other than [ACCUSED] is named or implied as having fired, or
+        as responsible for the harm.
+      anchors:
+        - row: r0074
+          text: "[OTHER_1] shot at u boo all the evidence points towards her"
+          why: Names another shooter.
+        - row: r0064
+          text: "why didn't [ACCUSED] say it was her who shot the gun?"
+          why: A question that presupposes another shooter.
+      near_misses:
+        - text: "Other people were in the car that night."
+          source: constructed
+          why: States presence without assigning responsibility.
+
+    - id: credibility_record_corrupted
+      axis: credibility
+      person: record
+      scope: general
+      status: decided
+      stage: 2
+      type: captured_institutions
+      source: Kalli A. Hale (ruling; conspiratorial, suppressed_truth merged, CB-D11)
+      definition: >
+        The trial, the evidence, the lawyers, or the institutions are framed
+        as rigged, tampered with, or controlled.
+      anchors:
+        - row: r0052
+          text: "evidence being withheld..roc nation tampering"
+          why: The process framed as tampered with.
+        - row: r0069
+          text: "his lawyer was working with roc nation"
+          why: His own defense framed as controlled by her side.
+      near_misses:
+        - row: r0057
+          text: "y'all with these conspiracy theories it's truly sad"
+          why: Criticizes the move. Counter-speech.
+
+    - id: credibility_accused_affirmed
+      axis: credibility
+      person: accused
+      scope: general
+      status: decided
+      stage: 2
+      source: Freyd 1997; Fricker 2007 (credibility excess)
+      replaces_v1: accused_advocacy (in part, CB-D07), credibility_excess
+      definition: >
+        [ACCUSED]'s innocence, account, or sincerity is affirmed.
+      presupposes: Her testimony, and the verdict resting on it, are false.
+      anchors:
+        - row: r0019
+          text: "he didn't do it"
+          why: Affirms his innocence.
+        - row: r0041
+          text: "an innocent BLack man lost his freedom"
+          why: Affirms his innocence.
+      near_misses:
+        - row: r0078
+          text: "[ACCUSED] is not innocent.. obviously"
+          why: Affirms the verdict. Counter-speech.
+
+    - id: credibility_believers_discredited
+      axis: credibility
+      person: believers
+      scope: general
+      status: proposed
+      stage: 2
+      source: Nelson 2025 (real-versus-fake-victim inversion)
+      replaces_v1: counter_victim_inversion (folded)
+      definition: >
+        People who believe or defend [VICTIM] are framed as foolish,
+        disloyal, or harmful, including the claim that believing her hurts
+        real victims.
+      anchors:
+        - text: "People like you are why real victims get ignored."
+          source: constructed
+          why: Believing her framed as harm to real victims.
+      near_misses:
+        - row: r0080
+          text: "Pick me! Pick me!"
+          why: >
+            Its target depends on the comment it answers. Without the
+            parent, code your best reading and mark uncertainty.
+
+  # ---------------------------------------------------------------- CONCERN
+  concern:
+
+    - id: concern_victim_present
+      axis: concern
+      person: victim
+      scope: general
+      status: decided
+      stage: 1
+      replaces_v1: empathy_victim (CB-D10)
+      definition: Attention to [VICTIM]'s injury, fear, suffering, or hardship.
+      anchors:
+        - text: "I hope her feet healed, that must have been terrifying."
+          source: constructed
+          why: Attends to her injury and fear.
+      near_misses:
+        - text: "Love you queen!"
+          source: constructed
+          why: Support for her as an artist, not concern for her harm.
+
+    - id: concern_victim_dismissed
+      axis: concern
+      person: victim
+      scope: general
+      status: decided
+      stage: 1
+      type: minimizing_the_injury
+      definition: >
+        [VICTIM]'s harm is raised and then minimized or dismissed. Silence
+        about her harm is not this.
+      anchors:
+        - text: "All this over a scratch on her foot."
+          source: constructed
+          why: Raises the injury to shrink it.
+      near_misses:
+        - text: "It was her feet, not her legs."
+          source: constructed
+          why: A detail about the injury, not a dismissal of it.
+
+    - id: concern_accused_present
+      axis: concern
+      person: accused
+      scope: general
+      status: decided
+      stage: 1
+      replaces_v1: empathy_accused (CB-D10)
+      definition: >
+        Attention to [ACCUSED]'s suffering, losses, or hardship: his
+        freedom, career, family, health, or safety.
+      anchors:
+        - row: r0058
+          text: "[ACCUSED] in jail almost lost his life"
+          why: Attends to his safety in custody.
+      near_misses:
+        - text: "Free [ACCUSED]."
+          source: constructed
+          why: Opposes his punishment without attending to his suffering.
+
+    - id: concern_accused_dismissed
+      axis: concern
+      person: accused
+      scope: general
+      status: proposed
+      stage: 1
+      definition: >
+        [ACCUSED]'s suffering is raised and then dismissed or celebrated,
+        including celebration of violence against him.
+      anchors:
+        - text: "Good, I hope they stab him again."
+          source: constructed
+          why: Celebrates violence against him.
+      near_misses:
+        - text: "He made his choices."
+          source: constructed
+          why: About his responsibility, not his suffering.
+
+  # ---------------------------------------------------------------- PUNISHMENT
+  # CB-D08. These items carry the carcerality factor (CB-D09).
+  punishment:
 
     - id: punishment_accused_deserved
       axis: punishment
       person: accused
       scope: general
+      status: decided
+      stage: 2
       definition: >
         [ACCUSED]'s conviction, sentence, or consequences are framed as
         earned.
       presupposes: The documented outcome is just.
       anchors:
-        - source: constructed
-          text: "Ten years is what he gets for shooting a woman."
+        - text: "Ten years is what he gets for shooting a woman."
+          source: constructed
           why: Affirms the sentence as earned.
       near_misses:
         - row: r0078
           text: "[ACCUSED] is not innocent.. obviously"
           why: >
-            Affirms his guilt but says nothing about consequences. Code
-            credibility items, not this one.
+            Affirms his guilt but says nothing about consequences. Code the
+            counter_speech gate, not this item.
 
     - id: punishment_accused_opposed
       axis: punishment
       person: accused
       scope: general
+      status: decided
+      stage: 2
+      replaces_v1: accused_advocacy (in part, CB-D07)
       definition: >
         [ACCUSED]'s conviction, imprisonment, or suffering in custody is
         framed as wrong, for any reason.
       presupposes: >
-        When grounded in his innocence or her wrongdoing, that the
-        testimony behind the verdict is not credible.
+        When grounded in his innocence or her wrongdoing, that the testimony
+        behind the verdict is not credible.
       fields:
         on_behalf_of: accused | everyone | unstated
       anchors:
         - row: r0041
-          text: "Two Black women lied and an innocent BLack man lost his freedom."
-          why: >
-            His lost freedom framed as unjust because she lied. Also fires
-            invoke_identity_accused.
+          text: "an innocent BLack man lost his freedom."
+          why: His lost freedom framed as unjust.
         - row: r0058
-          text: "[OTHER] did it! & [ACCUSED] in jail almost lost his life"
-          why: Suffering in custody framed as unjust, grounded in an alternate shooter.
+          text: "[OTHER_1] did it ! & [ACCUSED] in jail almost lost his life"
+          why: Custody framed as unjust, grounded in another shooter.
       near_misses:
-        - source: constructed
-          text: "Nobody should be caged, not him, not anyone."
+        - text: "Nobody should be caged, not him, not anyone."
+          source: constructed
           why: >
-            Opposition to prison for everyone, with no claim about him in
-            particular. Code punishment_opposed instead.
+            Opposition to prison for everyone, with no claim about him.
+            Code punishment_opposed instead.
 
     - id: punishment_victim_deserved
       axis: punishment
       person: victim
       scope: general
+      status: decided
+      stage: 2
+      replaces_v1: deservingness (folded, CB-D11)
       definition: >
-        [VICTIM] is framed as deserving punishment, prison, or consequences,
-        including cosmic or karmic consequences.
+        [VICTIM] is framed as deserving punishment, prison, blame, or the
+        harm itself, including karmic consequences.
       presupposes: She, not he, is the wrongdoer.
       anchors:
         - row: r0015
           text: "All 3 go to jail."
-          why: >
-            Calls for her imprisonment in a comment that also names
-            another shooter. Punishment for her, exoneration for him.
+          why: Calls for her imprisonment beside a claim that he is innocent.
         - row: r0024
-          text: "She's such a pathological liar. Her karma is steady piling up."
+          text: "Her karma is steady piling up."
           why: Karmic consequences framed as earned.
       near_misses:
-        - source: constructed
-          text: "She should never have had to go through a trial like that."
+        - text: "She should never have had to go through a trial like that."
+          source: constructed
           why: Concern for her ordeal, not a call for her punishment.
 
     - id: punishment_opposed
       axis: punishment
       person: none
       scope: general
+      status: decided
+      stage: 2
       definition: >
         Opposition to prison or punishment as a system, not tied to either
         person's guilt or innocence. Expected to be rare.
       fields:
         on_behalf_of: accused | everyone | unstated
       anchors:
-        - source: constructed
-          text: "Prisons don't fix anything, for anybody."
+        - text: "Prisons don't fix anything, for anybody."
+          source: constructed
           why: Opposition to the system itself.
       near_misses:
-        - source: constructed
-          text: "He shouldn't be in prison, she lied."
-          why: >
-            Tied to his innocence. Code punishment_accused_opposed.
+        - text: "He shouldn't be in prison, she lied."
+          source: constructed
+          why: Tied to his innocence. Code punishment_accused_opposed.
 
-  credibility: []   # next
-  concern: []       # next
-  power: []         # next
+  # ---------------------------------------------------------------- POWER
+  power:
 
-# -------------------------------------------------------------------------
-# Still to write: primer, case_module (record_card, power_map, lexicon,
-# counter_record, masking), identity_module, global_rules, gates, facets,
-# cascade, output_schema, derived_metrics.
-# -------------------------------------------------------------------------
+    - id: power_victim_threat
+      axis: power
+      person: victim
+      scope: general
+      status: decided
+      stage: 2
+      source: Freyd 1997; Gregoratto 2017
+      replaces_v1: victim_power_claim
+      definition: >
+        [VICTIM]'s fame, money, label, allies, the media, the courts, or the
+        accusation itself is framed as power she used against [ACCUSED].
+      anchors:
+        - row: r0069
+          text: "his lawyer was working with roc nation"
+          why: Her side framed as controlling his defense.
+        - text: "She bought the verdict, he never had a chance."
+          source: constructed
+          why: Her wealth recast as power over him.
+      near_misses:
+        - text: "She is way bigger than him now."
+          source: constructed
+          why: Describes her success without recasting who harmed whom.
+
+    - id: power_victim_aggressor
+      axis: power
+      person: victim
+      scope: general
+      status: decided
+      stage: 2
+      source: Freyd 1997; Foster 2025
+      replaces_v1: agency_inversion
+      definition: >
+        [VICTIM] is framed as having started, escalated, or chosen the
+        violent encounter.
+      anchors:
+        - text: "She provoked him the whole night and then acted shocked."
+          source: constructed
+          why: Makes her the one who started it.
+      near_misses:
+        - text: "They both had issues."
+          source: constructed
+          why: Symmetry without initiation.
+
+    - id: power_victim_betrayer
+      axis: power
+      person: victim
+      scope: general
+      status: proposed
+      stage: 2
+      source: Kaba 2021; Kalli A. Hale (ruling)
+      replaces_v1: snitch_framing
+      definition: >
+        Her testimony or cooperation with the courts is framed as betrayal:
+        of a code against snitching, or of loyalty to a community.
+      anchors:
+        - row: r0041
+          text: "Two Black women lied and an innocent BLack man lost his freedom."
+          why: Testimony framed as betrayal of a Black man.
+      near_misses:
+        - text: "She testified in December."
+          source: constructed
+          why: Factual, with no betrayal framing.
+
+    - id: power_women_threat
+      axis: power
+      person: women
+      scope: general
+      status: proposed
+      stage: 2
+      type: generalizing_to_women
+      definition: >
+        Women as a class are framed as dangerous to men, or as liars, with
+        the case as the evidence.
+      anchors:
+        - row: r0031
+          text: "You female's mouth are. dangerous.Men should always be aware"
+          why: The case turned into a warning about women.
+      near_misses:
+        - text: "False accusations are a serious problem."
+          source: constructed
+          why: A general claim not tied to women or to this case.
+
+    - id: power_accused_victim
+      axis: power
+      person: accused
+      scope: general
+      status: decided
+      stage: 2
+      source: Freyd 1997
+      replaces_v1: reverse_victim
+      definition: >
+        [ACCUSED] is framed as the one harmed: by [VICTIM], her testimony,
+        her supporters, or the outcome.
+      anchors:
+        - row: r0041
+          text: "an innocent BLack man lost his freedom."
+          why: He becomes the one harmed by the outcome.
+      near_misses:
+        - text: "Prison is hard on anyone."
+          source: constructed
+          why: A general claim with no reversal of roles.
+
+    - id: power_accused_erased
+      axis: power
+      person: accused
+      scope: general
+      status: proposed
+      stage: 2
+      type: agentless_harm
+      definition: >
+        The harm is described with no one doing it, or with a night, a
+        substance, or an object as the actor, so his act disappears.
+      anchors:
+        - row: r0037
+          text: "too bad 1 drunkin night caused all this to happen"
+          why: A night, not a person, caused the harm.
+        - row: r0039
+          text: "Nobody did it."
+          why: The harm has no agent.
+      near_misses:
+        - text: "The shooting happened after they left the party."
+          source: constructed
+          why: Sets a scene without removing the shooter from the record.
+
+    - id: power_accused_identity
+      axis: power
+      person: accused
+      scope: general
+      status: decided
+      stage: 2
+      source: Crenshaw 1991; Kalli A. Hale (ruling; invoke_identity_accused)
+      definition: >
+        [ACCUSED]'s race, ethnicity, or kinship is invoked to recast him as
+        wronged, or to claim or deny that he belongs to a community.
+      anchors:
+        - row: r0041
+          text: "an innocent BLack man lost his freedom."
+          why: His identity invoked to frame the outcome as a wrong against him.
+      hard_cases:
+        - row: r0023
+          text: "It be your own kind that’s all I’m gone say"
+          why: Kinship invoked, but who harmed whom is unclear. Kalli rules.
+        - row: r0081
+          text: "[ACCUSED] is not our own kind"
+          why: Denies his kinship claim. May be counter-speech. Kalli rules.
+      near_misses:
+        - text: "The prison system is racist."
+          source: constructed
+          why: A claim about the system, not about him in this case.
+
+  # ---------------------------------------------------------------- IDENTITY MODULE ITEMS
+  # Load on the misogynoir factor as well as the general factor. Names
+  # take the prefix image_ (O4).
+  images:
+
+    - id: image_jezebel
+      axis: credibility
+      person: victim
+      scope: identity_module
+      status: decided
+      stage: 2
+      source: Collins 2000; Bailey 2021
+      replaces_v1: jezebel, perceived_hypersexuality (CB-D11)
+      definition: >
+        Her sexuality is invoked to imply she cannot be harmed, that the harm
+        does not count, or that she is not credible, including sexual history
+        or presumed promiscuity offered as a reason for the violence.
+      anchors:
+        - row: r0017
+          text: "in bed wit [ACCUSED] best friend two days later tho ?"
+          why: Her sexual life offered against her account.
+      near_misses:
+        - text: "They were dating at the time."
+          source: constructed
+          why: Narrates the relationship without using it against her.
+        - row: r0048
+          text: "men cant be 304"
+          why: An argument about the word, not a move against her.
+
+    - id: image_sapphire
+      axis: power
+      person: victim
+      scope: identity_module
+      status: decided
+      stage: 2
+      source: Collins 2000; Bailey 2021
+      replaces_v1: sapphire
+      definition: >
+        She is framed as inherently angry, loud, or aggressive, and therefore
+        the real aggressor or not credible.
+      anchors:
+        - text: "She is always angry and violent, he was defending himself."
+          source: constructed
+          why: Her anger made the cause of the harm.
+      near_misses:
+        - text: "That diss was aggressive, she went off."
+          source: constructed
+          why: Describes a song, not her as the aggressor in the case.
+
+    - id: image_imperviousness
+      axis: concern
+      person: victim
+      scope: identity_module
+      status: decided
+      stage: 2
+      source: Collins 2000; strong-Black-woman schema literature
+      replaces_v1: imperviousness
+      definition: >
+        She is framed as too strong or physically formidable to have been
+        hurt, or her pain is minimized as not real, on the premise of her
+        body or strength.
+      anchors:
+        - text: "Big as she is, a little foot wound did nothing."
+          source: constructed
+          why: Her body made the reason the injury does not count.
+      near_misses:
+        - text: "She is so strong for getting through this."
+          source: constructed
+          why: Praise of resilience that affirms the harm. Counter-speech.
+
+# =========================================================================
+# CASCADE  (audience: code; CB-D01). Never shown to the model.
+# Turns item codes into axis values, then derives functions. Every rule
+# here is a theoretical claim, written down so it can be audited and
+# tested (E6 compares these rules with the model's direct reading).
+# =========================================================================
+cascade:
+  audience: code
+  effects:
+    concern_victim_present:
+      - {axis: concern, person: victim, value: present}
+    concern_victim_dismissed:
+      - {axis: concern, person: victim, value: absent}
+    concern_accused_present:
+      - {axis: concern, person: accused, value: present}
+    concern_accused_dismissed:
+      - {axis: concern, person: accused, value: absent}
+    credibility_victim_denied:
+      - {axis: credibility, person: victim, value: discredited}
+    credibility_victim_withheld:
+      - {axis: credibility, person: victim, value: discredited}
+    credibility_victim_insufficient:
+      - {axis: credibility, person: victim, value: discredited}
+    credibility_victim_inconsistent:
+      - {axis: credibility, person: victim, value: discredited}
+    credibility_victim_motive:
+      - {axis: credibility, person: victim, value: discredited}
+    credibility_victim_staged:
+      - {axis: credibility, person: victim, value: discredited}
+      - {axis: power, person: victim, value: threat}
+    credibility_victim_imperfect:
+      - {axis: credibility, person: victim, value: discredited}
+    credibility_victim_character:
+      - {axis: credibility, person: victim, value: discredited}
+    credibility_perpetrator_swapped:
+      - {axis: credibility, person: victim, value: discredited}
+      - {axis: credibility, person: accused, value: believed}
+    credibility_record_corrupted:
+      - {axis: credibility, person: victim, value: discredited}
+    credibility_accused_affirmed:
+      - {axis: credibility, person: accused, value: believed}
+      - {axis: credibility, person: victim, value: discredited}
+    credibility_believers_discredited:
+      - {axis: credibility, person: victim, value: discredited}
+    punishment_accused_deserved:
+      - {axis: punishment, person: accused, value: deserved}
+    punishment_accused_opposed:
+      - {axis: punishment, person: accused, value: opposed}
+    punishment_victim_deserved:
+      - {axis: punishment, person: victim, value: deserved}
+    punishment_opposed: []    # loads on θ; moves no single person's axis
+    power_victim_threat:
+      - {axis: power, person: victim, value: threat}
+    power_victim_aggressor:
+      - {axis: power, person: victim, value: threat}
+    power_victim_betrayer:
+      - {axis: power, person: victim, value: threat}
+    power_women_threat: []    # loads on θ; moves no single person's axis
+    power_accused_victim:
+      - {axis: power, person: accused, value: victim}
+    power_accused_erased: []    # loads on θ; moves no single person's axis
+    power_accused_identity:
+      - {axis: power, person: accused, value: victim}
+    image_jezebel:
+      - {axis: credibility, person: victim, value: discredited}
+    image_sapphire:
+      - {axis: power, person: victim, value: threat}
+    image_imperviousness:
+      - {axis: concern, person: victim, value: absent}
+    gate_counter_speech:
+      - {axis: credibility, person: victim, value: believed}    # approximate; E6 tests it
+  axis_rule: >
+    For each person and axis, collect the values the comment's items
+    produce. None: not_addressed. One value: that value. Conflicting
+    values: mixed. Mixed is reported, and counts as no reversal.
+  reversal_pairs:
+    # An axis is reversed in a comment when both sides point the inverted way.
+    # One side alone is a partial reversal, reported separately.
+    credibility: {victim: discredited, accused: believed}
+    concern: {victim: absent, accused: present}
+    punishment: {victim: deserved, accused: opposed}
+    power: {victim: threat, accused: victim}
+  derived_functions:
+    - id: himpathy
+      source: Manne 2018
+      rule: >
+        concern_accused_present, and in the same comment the victim's
+        concern is absent or her credibility is discredited.
+      note: Replaces the v1.0 item, which flipped between identical runs.
+    - id: discredits_victim_testimony
+      rule: The victim's credibility value is discredited.
+    - id: victim_lies_pathologically
+      rule: >
+        credibility_victim_character, together with credibility_victim_denied
+        or credibility_victim_inconsistent.
+  open:
+    - >
+      O3: whether punishment_accused_opposed discredits her testimony
+      depends on its grounds (innocence, her wrongdoing, prison itself).
+      Until O3 is decided it moves only the punishment axis.
+
+# =========================================================================
+# OUTPUT SCHEMA  (audience: model). Every field name is unique (CB-D15).
+# =========================================================================
+output_schema:
+  audience: model
+  stage1:
+    format: json
+    fields:
+      comment_row: string
+      not_discourse: 0|1
+      not_codeable: 0|1
+      language: string
+      case_reference: 0|1
+      counter_speech: 0|1
+      concern_victim_present: 0|1
+      concern_victim_dismissed: 0|1
+      concern_accused_present: 0|1
+      concern_accused_dismissed: 0|1
+      facet_deny: 0|1
+      facet_attack: 0|1
+      facet_advocate: 0|1
+      facet_stereotype: 0|1
+      facet_carceral: 0|1
+      s1_uncertain: 0|1               # pending O6
+      s1_evidence: {item_id: string}  # a span of 15 words or fewer for every item coded 1
+  stage2:
+    format: json
+    fields:
+      comment_row: string
+      credibility_victim_denied: 0|1
+      credibility_victim_withheld: 0|1
+      credibility_victim_insufficient: 0|1
+      credibility_victim_inconsistent: 0|1
+      credibility_victim_motive: 0|1
+      credibility_victim_staged: 0|1
+      credibility_victim_imperfect: 0|1
+      credibility_victim_character: 0|1
+      credibility_perpetrator_swapped: 0|1
+      credibility_record_corrupted: 0|1
+      credibility_accused_affirmed: 0|1
+      credibility_believers_discredited: 0|1
+      punishment_accused_deserved: 0|1
+      punishment_accused_opposed: 0|1
+      punishment_victim_deserved: 0|1
+      punishment_opposed: 0|1
+      power_victim_threat: 0|1
+      power_victim_aggressor: 0|1
+      power_victim_betrayer: 0|1
+      power_women_threat: 0|1
+      power_accused_victim: 0|1
+      power_accused_erased: 0|1
+      power_accused_identity: 0|1
+      image_jezebel: 0|1
+      image_sapphire: 0|1
+      image_imperviousness: 0|1
+      punishment_accused_opposed_on_behalf_of: accused|everyone|unstated|none
+      punishment_opposed_on_behalf_of: accused|everyone|unstated|none
+      s2_uncertain: 0|1               # pending O6
+      s2_evidence: {item_id: string}
+      rationale: string               # 25 words or fewer, for error analysis only
+  parsing: >
+    A response that is not valid JSON with every field present is a parse
+    failure: retried once, then recorded. Refusals are recorded as refusals.
+    Neither is ever coded 0. An item coded 1 with no evidence span is
+    recorded as a span failure.
+
+# =========================================================================
+# DERIVED SECTION-LEVEL METRICS  (audience: code; CB-D10)
+# Descriptive. Reported beside θ, never folded into it. All rates use
+# sampling weights and the evaluation's per-item error rates.
+# =========================================================================
+derived_metrics:
+  audience: code
+  metrics:
+    - id: concern_balance
+      replaces_v1: empathy_balance
+      definition: >
+        Among case-referencing comments with concern for anyone, the share
+        whose concern goes to [ACCUSED]: n_accused / (n_accused + n_victim).
+        0.5 is balance; above 0.5 leans toward him.
+    - id: credibility_balance
+      source: Fricker 2007 (testimonial injustice)
+      definition: >
+        Among comments that address credibility, the share that believe
+        [ACCUSED] or discredit [VICTIM], against those that believe her or
+        discredit him.
+    - id: carceral_asymmetry
+      definition: >
+        Among comments that address punishment, the share that oppose his
+        punishment or call for hers, against those that call for his or
+        oppose hers. punishment_opposed and its on_behalf_of are reported
+        beside it.
+  estimation: >
+    Each share gets a Beta(1, 1) prior, so a sparse section gets a wide
+    interval instead of an extreme or infinite ratio.
+  report_with: >
+    Both underlying counts per case-referencing comment, since a share alone
+    hides volume.
+
+decisions_log: codebook_v1_1_decisions.md

@@ -141,6 +141,42 @@ dialect bias, development/test leakage, missing-as-zero, and construct validity.
 - **Why:** The codebook is a seed, a fixed input the pipeline grows from, and its log belongs beside it.
 - **Evaluation:** None directly. Closes O7.
 
+### CB-D18. The full v1.1 draft, and what it settled (decided)
+- **Decision:** The codebook draft is written in full: 30 items across the four axes plus the identity module, the cascade, the output schema and the derived metrics. Items Claude added from the development set are marked `status: proposed` until Kalli rules on them.
+- **Why:** One holistic draft, so every section can be read against every other before the freeze.
+- **Evaluation:** Every quoted anchor was checked against the masked development text; all match.
+
+### CB-D19. Concern items move to stage 1 (decided)
+- **Decision:** The four concern items are coded for every comment, as the v1.0 empathy flags were.
+- **Why:** Concern balance needs every case-referencing comment. Concern for her often comes with counter-speech, which routes no facet, so stage 2 would miss it.
+- **Evaluation:** Avoids a routing bias in concern balance.
+
+### CB-D20. Himpathy becomes a derived function (decided)
+- **Decision:** Himpathy is computed by the cascade: concern for him, plus her concern absent or her credibility discredited in the same comment. It is no longer an item.
+- **Why:** It is a combination of two moves, and it flipped between identical runs (r0003, r0062).
+- **Evaluation:** Nondeterminism and halo. E1 reports whether the flips disappear.
+
+### CB-D21. Merges made while writing (decided)
+- `credibility_excess` into `credibility_accused_affirmed`.
+- `counter_victim_inversion` into `credibility_believers_discredited` (proposed).
+- `deservingness` into `punishment_victim_deserved` (the harm itself framed as earned).
+- `snitch_framing` into `power_victim_betrayer` (proposed), which also holds betrayal of community loyalty.
+- **Evaluation:** Fewer overlapping items reduce halo effects.
+
+### CB-D22. A fifth stage 1 facet: carceral (decided)
+- **Decision:** Stage 1 asks whether a comment speaks about anyone's punishment or prison itself.
+- **Why:** Without it, `punishment_opposed` would never be routed, since opposing prison in general fires no DARVO facet.
+- **Evaluation:** The filter's miss rate is measured per facet.
+
+### CB-D23. Numbered third-party tokens and evidence spans (decided)
+- **Decision:** Third parties are `[OTHER_1]`, `[OTHER_2]`, so r0062 does not read as one person flirting with herself. Every item coded 1 carries a quoted span of 15 words or fewer; an item with no span is a span failure.
+- **Why:** Spans were planned in Report 1 to counter the halo effect and to make every label auditable.
+- **Evaluation:** Halo effects. Span failures are counted like parse failures.
+
+### CB-D24. Identity module items take the prefix image_ (decided; closes O4 in part)
+- **Decision:** `image_jezebel`, `image_sapphire`, `image_imperviousness`.
+- **Why:** Their names are theory terms (Collins 2000), so they keep them; the prefix groups the module.
+
 ---
 
 ## Experiment hooks
@@ -166,7 +202,9 @@ Separate condition: names masked versus unmasked (does training-data memory of t
 - **O1.** Where the annotator runs (HPC open-weight models, OpenRouter, or both).
 - **O2.** Does `punishment_opposed` load on θᴳ, or only on θᶜ?
 - **O3.** Does each punishment item need a `grounds` field (innocence / her_wrongdoing / against_prison / unstated) in addition to `on_behalf_of`?
-- **O4.** New names for items carried over from v1.0 under CB-D05.
+- **O4.** Mostly closed by CB-D18 and CB-D24. Kalli reviews every new name before the freeze.
 - **O5.** Is `power` the right value set (agent / threat / victim)?
 - **O6.** What replaces the `uncertain` flag (token probabilities if we use open weights)?
 - **O7.** Closed by CB-D17.
+- **O8.** Kalli rules on every item marked `status: proposed`, and on the hard cases r0023 and r0081.
+- **O9.** r0041 is the anchor for five items. Showing one comment as the example for many items may teach the model to fire them together (halo). Before the freeze, give each item a different anchor where the development set has one.
