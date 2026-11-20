@@ -2,6 +2,377 @@
 # nothing else. each entry mirrors the bucket's `current` pointer (D-327).
 targets:
   explorer:
+    lens/carriers:
+      description_seen_sha256: fef123bc37a9b5549a5d807861d870d6a267f9908d2558464a226f3ac6f5b1a8
+      description_sha256: 3f3d77934f432698000e2c707983a877b9e0f4e3396d31879ababd328ae03a23
+      door_version: 1.0.0
+      empty: false
+      folder: rewildingCities explorer
+      gate:
+        context_notes:
+        - carrier_seen_on_nations_land
+        - carrier_unseen_on_nations_land
+        - census_tribal_area
+        - contains_census_tribal_area
+        - penobscot_main_stem_waters
+        decision: allow
+        gate_version: 1.0.0
+        sharing_level: public
+        target: explorer
+      groups: []
+      item_id: 83043d03e35d4b79967ff885bff3c608
+      kind: arcgis_lens_map
+      lane: carriers
+      layers:
+        county:
+        - news_outlets_per_1000
+        - library_outlets_per_1000
+        - clerk_offices_per_1000
+        - public_schools_per_1000
+        - health_center_sites_per_1000
+        cousub:
+        - news_outlets_per_1000
+        - library_outlets_per_1000
+        - clerk_offices_per_1000
+        - public_schools_per_1000
+        - health_center_sites_per_1000
+      map_sha256: 1a6d0d0a688caf248b3e63c5b794f16b474c607496a5bc32d209d6d956e59c75
+      moved_at: '2026-11-19T02:11:13.961197+00:00'
+      moved_by: Kalli A. Hale
+      owner: RDS_NU
+      parents:
+        county carriers_counts_values:
+          allow: 45a517f1117a7a79f7d178bbe503339c1371b9ff457ae09bfa89c7b52aae1604
+          copy: outline_counties_outline_ee88e4f41db3_web_250m_only_bdb3fa02
+          harvest: carriers_counts_values
+          sha256: 33d9b4d7b9b51f7cbdd89ed97b9454ca2d515b04a79dcf9aeedba66632dc9f83
+        county clerk_offices_counts_values:
+          allow: 8739e38c0226a37a880dbdde54aacd8813fffa2171a72ede0f762edf61db2585
+          copy: outline_counties_outline_ee88e4f41db3_web_250m_only_ebcd9a7c
+          harvest: clerk_offices_counts_values
+          sha256: 30d832c9d25ed8fce6be6f4da3f6d434d1b09d4421c5353edde26e2e779af45f
+        county health_centers_counts_values:
+          allow: 5a24367bea36064c5b638bcd1dbd17291815f871fe1c4184bfd441ca3a3697a0
+          copy: outline_counties_outline_ee88e4f41db3_web_250m_only_d92a49e0
+          harvest: health_centers_counts_values
+          sha256: 37587897bf0efc13b0d051e487202a7787b5f8a1624549da907ac40a4b43d780
+        county libraries_counts_values:
+          allow: 143fc0fb410eeb6c346beda2fe1fbbb142d3465c33ca9fa9f9daf8be62b16e1c
+          copy: outline_counties_outline_ee88e4f41db3_web_250m_only_1de12ead
+          harvest: libraries_counts_values
+          sha256: 40164ca51055a6f21150827dc051f5ec2745d362d91137198e2cb261cee7a99d
+        county schools_counts_values:
+          allow: 584fb3c33e74e00c1f3cb9f60ca45cabf0e290f7722fa615e044527119887eb2
+          copy: outline_counties_outline_ee88e4f41db3_web_250m_only_64339509
+          harvest: schools_counts_values
+          sha256: 0d46334daa29b0d601ba9ab4ca45ecbd487f9e814bfdc0c275aac88aee2f3c6c
+        cousub carriers_counts_values:
+          allow: 45a517f1117a7a79f7d178bbe503339c1371b9ff457ae09bfa89c7b52aae1604
+          copy: outline_towns_outline_eda591d0d3ba_markers_only_bdb3fa02
+          harvest: carriers_counts_values
+          sha256: 33d9b4d7b9b51f7cbdd89ed97b9454ca2d515b04a79dcf9aeedba66632dc9f83
+        cousub clerk_offices_counts_values:
+          allow: 8739e38c0226a37a880dbdde54aacd8813fffa2171a72ede0f762edf61db2585
+          copy: outline_towns_outline_eda591d0d3ba_markers_only_ebcd9a7c
+          harvest: clerk_offices_counts_values
+          sha256: 30d832c9d25ed8fce6be6f4da3f6d434d1b09d4421c5353edde26e2e779af45f
+        cousub health_centers_counts_values:
+          allow: 5a24367bea36064c5b638bcd1dbd17291815f871fe1c4184bfd441ca3a3697a0
+          copy: outline_towns_outline_eda591d0d3ba_markers_only_d92a49e0
+          harvest: health_centers_counts_values
+          sha256: 37587897bf0efc13b0d051e487202a7787b5f8a1624549da907ac40a4b43d780
+        cousub libraries_counts_values:
+          allow: 143fc0fb410eeb6c346beda2fe1fbbb142d3465c33ca9fa9f9daf8be62b16e1c
+          copy: outline_towns_outline_eda591d0d3ba_markers_only_1de12ead
+          harvest: libraries_counts_values
+          sha256: 40164ca51055a6f21150827dc051f5ec2745d362d91137198e2cb261cee7a99d
+        cousub schools_counts_values:
+          allow: 584fb3c33e74e00c1f3cb9f60ca45cabf0e290f7722fa615e044527119887eb2
+          copy: outline_towns_outline_eda591d0d3ba_markers_only_64339509
+          harvest: schools_counts_values
+          sha256: 0d46334daa29b0d601ba9ab4ca45ecbd487f9e814bfdc0c275aac88aee2f3c6c
+      portal: https://nu.maps.arcgis.com
+      previous: null
+      reason: the seven lenses to the explorer (D-385, D-390)
+      rest_version: '2026.3'
+      sharing: public
+      title: 'Carriers, per 1,000 people: a lens on the maine plot (maine)'
+    lens/civic_participation:
+      description_seen_sha256: 038240759b17d27cb34fd312a9154774763cffe7025eb563f79bd4d8a99c801f
+      description_sha256: 8b0f761af8fef0f93a89d74b87637ba2127c7a5eef9a895d1096868cd7e712d2
+      door_version: 1.0.0
+      empty: true
+      folder: rewildingCities explorer
+      gate:
+        context_notes: []
+        decision: allow
+        gate_version: null
+        sharing_level: null
+        target: explorer
+      groups: []
+      item_id: 0ffcae42fe3a4a9983180ac3953280ae
+      kind: arcgis_lens_map
+      lane: civic_participation
+      layers: {}
+      map_sha256: e8f18dbb85b52cf97a946576575b794c213ac51aaf809ae42838b2edf3d22221
+      moved_at: '2026-11-19T02:10:31.943419+00:00'
+      moved_by: Kalli A. Hale
+      owner: RDS_NU
+      parents: {}
+      portal: https://nu.maps.arcgis.com
+      previous: null
+      reason: the seven lenses to the explorer (D-385, D-390)
+      rest_version: '2026.3'
+      sharing: public
+      title: 'Civic Participation Index: a lens on the maine plot (maine)'
+    lens/environmental_resilience:
+      description_seen_sha256: a0296a3cbc0a770c6aabaf691094895ecf07350f4fb97a12ca6f82c8beace57c
+      description_sha256: d47d91c03f8d4c5ac9c33b5c830326a1532537cdf67ef1bfdee064d161a2fcb4
+      door_version: 1.0.0
+      empty: true
+      folder: rewildingCities explorer
+      gate:
+        context_notes: []
+        decision: allow
+        gate_version: null
+        sharing_level: null
+        target: explorer
+      groups: []
+      item_id: 3814500bb4b44ac8a0caec2f8fd2a007
+      kind: arcgis_lens_map
+      lane: environmental_resilience
+      layers: {}
+      map_sha256: e8f18dbb85b52cf97a946576575b794c213ac51aaf809ae42838b2edf3d22221
+      moved_at: '2026-11-19T02:11:03.334173+00:00'
+      moved_by: Kalli A. Hale
+      owner: RDS_NU
+      parents: {}
+      portal: https://nu.maps.arcgis.com
+      previous: null
+      reason: the seven lenses to the explorer (D-385, D-390)
+      rest_version: '2026.3'
+      sharing: public
+      title: 'Environmental Resilience Index: a lens on the maine plot (maine)'
+    lens/equity_justice:
+      description_seen_sha256: 8d12ab6bd07056add2b29fe1e981770d6a12d981fbf3d6609ca2a91bbaa7d026
+      description_sha256: 451130d96eb3ea6dc09dc8290d4f84cc211ab6c9eca641fe1a279930fba6fc90
+      door_version: 1.0.0
+      empty: true
+      folder: rewildingCities explorer
+      gate:
+        context_notes: []
+        decision: allow
+        gate_version: null
+        sharing_level: null
+        target: explorer
+      groups: []
+      item_id: 77b9ea36079245bea67a87a654dbc344
+      kind: arcgis_lens_map
+      lane: equity_justice
+      layers: {}
+      map_sha256: e8f18dbb85b52cf97a946576575b794c213ac51aaf809ae42838b2edf3d22221
+      moved_at: '2026-11-19T02:10:40.258372+00:00'
+      moved_by: Kalli A. Hale
+      owner: RDS_NU
+      parents: {}
+      portal: https://nu.maps.arcgis.com
+      previous: null
+      reason: the seven lenses to the explorer (D-385, D-390)
+      rest_version: '2026.3'
+      sharing: public
+      title: 'Equity & Justice Index: a lens on the maine plot (maine)'
+    lens/health_opportunity:
+      description_seen_sha256: 601cec4bfacc131e0206c914204c4d992e2275bb47ed6bab271752cde95d458f
+      description_sha256: e82f602aef389fa7f98458bdc6defcfc43be9e578e784aa238d3328356ce7f02
+      door_version: 1.0.0
+      empty: false
+      folder: rewildingCities explorer
+      gate:
+        context_notes:
+        - census_tribal_area
+        - contains_census_tribal_area
+        - penobscot_main_stem_waters
+        decision: allow
+        gate_version: 1.0.0
+        sharing_level: public
+        target: explorer
+      groups: []
+      item_id: 20c830f82375446c9ef36f4ff7b79979
+      kind: arcgis_lens_map
+      lane: health_opportunity
+      layers:
+        county:
+        - cii_no_vehicle
+        - cii_rent_burden
+        cousub:
+        - cii_no_vehicle
+        - cii_rent_burden
+        sldl:
+        - cii_no_vehicle
+        - cii_rent_burden
+        sldu:
+        - cii_no_vehicle
+        - cii_rent_burden
+      map_sha256: 43e3c959e83a5a5a501c8f4538d290c11331703aedcb370cf16fcb1360614549
+      moved_at: '2026-11-19T02:10:52.562076+00:00'
+      moved_by: Kalli A. Hale
+      owner: RDS_NU
+      parents:
+        county county_derive_values:
+          allow: 3a4d29ebc96c1e416af347632d015f256103af7faff537a783e1c6c43927f88d
+          copy: outline_counties_outline_ee88e4f41db3_web_250m_only_d277ee51
+          harvest: county_derive_values
+          sha256: 5929ddc0091f33a970dd09b627326d4d280267190a01c801b6cc74343defd458
+        cousub cousub_derive_values:
+          allow: d3ca1da71621fe942d6953ff9a982b032b1bcf1a35af617154287f1bd1f5f151
+          copy: outline_towns_outline_eda591d0d3ba_web_250m_only_d277ee51
+          harvest: cousub_derive_values
+          sha256: 94a24e1a76a036ccf7cef8281d9c20b2d4d751eec80d0fd9536c9ebb8b97b7d7
+        sldl sldl_derive_values:
+          allow: 53f278990303906f3afa5ac567a08861a1beec511be5f6f544c3028b77d27736
+          copy: outline_house_outline_146e0ca3ac11_web_250m_only_d277ee51
+          harvest: sldl_derive_values
+          sha256: 1021e64407fe3acae33c453ae090db85bbcce6d8b4c5fbe14757e0d4f1abfb9d
+        sldu sldu_derive_values:
+          allow: f0491ee844eef27c9df4d8db529a33a6fe4580a16b6fa4214330b3cfee54f075
+          copy: outline_senate_outline_c603add2e7f6_web_250m_only_d277ee51
+          harvest: sldu_derive_values
+          sha256: 614f9a8da0d78eb90cc8f8dcf7e96885afe41cb22f0e0818994d75a9fe78d967
+      portal: https://nu.maps.arcgis.com
+      previous: null
+      reason: the seven lenses to the explorer (D-385, D-390)
+      rest_version: '2026.3'
+      sharing: public
+      title: 'Health & Opportunity Index: a lens on the maine plot (maine)'
+    lens/news_information:
+      description_seen_sha256: a62a1948d6c913be85998ced61f7661232976ab01ceb49edb3aeee985d8da799
+      description_sha256: 169604afdf58520b47c757dd6b14d9314f3cdd6c4401d5880ad819160f46c07f
+      door_version: 1.0.0
+      empty: false
+      folder: rewildingCities explorer
+      gate:
+        context_notes:
+        - census_tribal_area
+        - contains_census_tribal_area
+        - penobscot_main_stem_waters
+        decision: allow
+        gate_version: 1.0.0
+        sharing_level: public
+        target: explorer
+      groups: []
+      item_id: cfb85a5101344781bd6163b390c9c625
+      kind: arcgis_lens_map
+      lane: news_information
+      layers:
+        cousub:
+        - cii_broadband
+        sldl:
+        - cii_broadband
+        sldu:
+        - cii_broadband
+      map_sha256: d5623d41ed9e2d27884bb6aee3b6c114ab769ac4ed1f572b2796a16492ad0a72
+      moved_at: '2026-11-19T02:10:23.345367+00:00'
+      moved_by: Kalli A. Hale
+      owner: RDS_NU
+      parents:
+        cousub cousub_derive_values:
+          allow: d3ca1da71621fe942d6953ff9a982b032b1bcf1a35af617154287f1bd1f5f151
+          copy: outline_towns_outline_eda591d0d3ba_web_250m_only_92b75197
+          harvest: cousub_derive_values
+          sha256: 94a24e1a76a036ccf7cef8281d9c20b2d4d751eec80d0fd9536c9ebb8b97b7d7
+        sldl sldl_derive_values:
+          allow: 53f278990303906f3afa5ac567a08861a1beec511be5f6f544c3028b77d27736
+          copy: outline_house_outline_146e0ca3ac11_web_250m_only_92b75197
+          harvest: sldl_derive_values
+          sha256: 1021e64407fe3acae33c453ae090db85bbcce6d8b4c5fbe14757e0d4f1abfb9d
+        sldu sldu_derive_values:
+          allow: f0491ee844eef27c9df4d8db529a33a6fe4580a16b6fa4214330b3cfee54f075
+          copy: outline_senate_outline_c603add2e7f6_web_250m_only_92b75197
+          harvest: sldu_derive_values
+          sha256: 614f9a8da0d78eb90cc8f8dcf7e96885afe41cb22f0e0818994d75a9fe78d967
+      portal: https://nu.maps.arcgis.com
+      previous: null
+      reason: the seven lenses to the explorer (D-385, D-390)
+      rest_version: '2026.3'
+      sharing: public
+      title: 'News and Information Index: a lens on the maine plot (maine)'
+    lens/our_barriers:
+      description_seen_sha256: c29adf35ca06fc22fbae3ceb2f35b01cb8520f74c0d876559a77a4c4cd9bbbf1
+      description_sha256: cce68e707d31289df3b797c2fb6278251361aad4d526eaaf0b9a95bcb268fdda
+      door_version: 1.0.0
+      empty: false
+      folder: rewildingCities explorer
+      gate:
+        context_notes:
+        - census_tribal_area
+        - contains_census_tribal_area
+        - penobscot_main_stem_waters
+        decision: allow
+        gate_version: 1.0.0
+        sharing_level: public
+        target: explorer
+      groups: []
+      item_id: 40b2218597a24ffa8a99e464eb48d62a
+      kind: arcgis_lens_map
+      lane: our_barriers
+      layers:
+        county:
+        - limited_english_persons_share
+        cousub:
+        - limited_english_households
+        - limited_english_persons_share
+        sldl:
+        - limited_english_households
+        - limited_english_persons_share
+        sldu:
+        - limited_english_households
+        - limited_english_persons_share
+      map_sha256: b86af989d846c39258083a4169e44ec2671559994b520ad7403aae60c1d2a0f3
+      moved_at: '2026-11-19T02:10:07.645495+00:00'
+      moved_by: Kalli A. Hale
+      owner: RDS_NU
+      parents:
+        county county_language_derive_values:
+          allow: bf7353bd2a0ddd7db665a9b2c8a56fd92e61cb81510fc72076cd924f0d5b6903
+          copy: outline_counties_outline_ee88e4f41db3_web_250m_only_fafcdf83
+          harvest: county_language_derive_values
+          sha256: f5f35b89aa9372d4fb289e1f7a739c8ddb17de36ce58b74eada81fe7aeb7479f
+        cousub cousub_derive_values:
+          allow: d3ca1da71621fe942d6953ff9a982b032b1bcf1a35af617154287f1bd1f5f151
+          copy: outline_towns_outline_eda591d0d3ba_web_250m_only_7e4dfc03
+          harvest: cousub_derive_values
+          sha256: 94a24e1a76a036ccf7cef8281d9c20b2d4d751eec80d0fd9536c9ebb8b97b7d7
+        cousub cousub_language_derive_values:
+          allow: 02753881b37aec92aff3d5000cf54b4646eecc7c9fc9bfdcc008cf9f9098c2ea
+          copy: outline_towns_outline_eda591d0d3ba_web_250m_only_fafcdf83
+          harvest: cousub_language_derive_values
+          sha256: f2fe08ed377cd9839d775112362a152d98a23ac990f798b5257ebda4b2f99f12
+        sldl sldl_derive_values:
+          allow: 53f278990303906f3afa5ac567a08861a1beec511be5f6f544c3028b77d27736
+          copy: outline_house_outline_146e0ca3ac11_web_250m_only_7e4dfc03
+          harvest: sldl_derive_values
+          sha256: 1021e64407fe3acae33c453ae090db85bbcce6d8b4c5fbe14757e0d4f1abfb9d
+        sldl sldl_language_derive_values:
+          allow: 97d161c5ca776aabecfe169779be9d0a06f73b918688e0bd8dd49700f0d57b68
+          copy: outline_house_outline_146e0ca3ac11_web_250m_only_fafcdf83
+          harvest: sldl_language_derive_values
+          sha256: b4b2bc8ec7f95844c1bbd221a9b05a0614325f46738d9ee79bb9fe87a4993f4f
+        sldu sldu_derive_values:
+          allow: f0491ee844eef27c9df4d8db529a33a6fe4580a16b6fa4214330b3cfee54f075
+          copy: outline_senate_outline_c603add2e7f6_web_250m_only_7e4dfc03
+          harvest: sldu_derive_values
+          sha256: 614f9a8da0d78eb90cc8f8dcf7e96885afe41cb22f0e0818994d75a9fe78d967
+        sldu sldu_language_derive_values:
+          allow: 3dcbed5c4e558abc8a67a9c0ce4c86afd690ac3679b485b03019645ed54c78df
+          copy: outline_senate_outline_c603add2e7f6_web_250m_only_fafcdf83
+          harvest: sldu_language_derive_values
+          sha256: c200514646f36894be34a3bdad6147de8f38bbc8514ad3f24cca39b1ae313497
+      portal: https://nu.maps.arcgis.com
+      previous: null
+      reason: the seven lenses to the explorer (D-385, D-390)
+      rest_version: '2026.3'
+      sharing: public
+      title: 'Barriers measured by rewildingCities: a lens on the maine plot (maine)'
     places:
       counts:
         aiannh: 8
