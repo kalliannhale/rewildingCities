@@ -10,6 +10,9 @@ to the door's fake portal: one group per level, the first visible, only its
 first measure on; a copy still to draw is named with its command and stops the
 write (LENS-1); an empty lane holds the orientation copy and says so; the door
 owns the whole lens, records it by hash, and `--check` reads it so (D-380).
+every member of a lane is listed with the levels it is drawn at, or why it
+is not drawn, in the item and the dry run alike (D-406). Maine draws county
+broadband from its experiment's own values (D-407).
 
 the bucket, the portal and the gate are the door's fakes (test_publish_door.py),
 loaded by path so its tests are not collected twice. ~
@@ -17,6 +20,7 @@ loaded by path so its tests are not collected twice. ~
 
 from __future__ import annotations
 
+import html
 import importlib.util
 import json
 import shutil
@@ -535,3 +539,73 @@ def test_one_sign_in_serves_every_lens_of_a_run(tmp_path):
                           now="2026-11-18T00:00:00+00:00", sessions=sessions)
     assert len(asked) == 1 and len(portal.items) == 2
 
+
+# ── what a lens draws, and what it does not (D-406, D-407) ──────────────
+def test_member_status_has_two_reasons_and_no_third():
+    lens = {"members": {"a": {}, "b": {}, "c": {}},
+            "levels": [{"label": "Towns", "layers": [{"indicator": "a"}]},
+                       {"label": "Counties", "layers": [{"indicator": "a"}]}],
+            "counts": ["b"]}
+    s = lenses.member_status(lens)
+    assert list(s) == ["a", "b", "c"]
+    assert s["a"] == {"drawn": ["Towns", "Counties"], "reason": None}
+    assert s["b"] == {"drawn": [], "reason": lenses.NOT_DRAWN_COUNT}
+    assert s["c"] == {"drawn": [], "reason": lenses.NOT_DRAWN_UNHELD}
+
+
+def test_a_drawn_member_names_the_levels_it_is_drawn_at(tmp_path):
+    """the levels come in the plan's order, read from the lens, never typed: the
+    demo garden's plan is written by yaml.safe_dump, which sorts its keys, so
+    its counties come before its towns."""
+    root, portal = garden(tmp_path), StoringPortal()
+    run(root, bucket(), portal)
+    item, _ = stored(portal)
+    d = html.unescape(item["description"])
+    lens = lenses.read_lens(PLOT, "our_barriers", domain=DOMAIN, root=root,
+                            fetch=fakes.fetcher(bucket()))
+    labels = [lv["label"] for lv in lens["levels"]]
+    assert sorted(labels) == ["Counties", "Towns"]
+    assert "2 of 2 measures placed in this lane are drawn here" in d
+    assert d.count(f"Drawn for {', '.join(labels)}.") == 2
+    assert "Not drawn" not in d
+
+
+def test_a_pillar_with_nothing_drawn_says_why_for_every_member(tmp_path):
+    """news_information in the demo garden: no table holds its members, so the
+    lens is empty, and every member says why it is not drawn."""
+    root, portal = garden(tmp_path), StoringPortal()
+    [o] = run(root, bucket(), portal, lane="news_information")
+    assert o.outcome == "published", o.lines
+    item, _ = stored(portal)
+    d = html.unescape(item["description"])
+    members = lenses.load_lanes(root)["news_information"]["members"]
+    assert f"0 of {len(members)} measures placed in this lane are drawn here" in d
+    assert "Drawn for" not in d and d.count("Not drawn: ") == len(members)
+    assert "<b>cii_pub_news_outlets</b>: placed by CII. " in d
+    assert lenses.NOT_DRAWN_COUNT in d and lenses.NOT_DRAWN_UNHELD in d
+    assert "No measure is placed in this lens yet" in d
+
+
+def test_the_dry_run_and_the_description_say_the_same_of_each_member(tmp_path):
+    root, portal = garden(tmp_path), StoringPortal()
+    [dry] = run(root, bucket(), portal, lane="news_information", write=False)
+    run(root, bucket(), portal, lane="news_information")
+    item, _ = stored(portal)
+    d = html.unescape(item["description"])
+    lens = lenses.read_lens(PLOT, "news_information", domain=DOMAIN, root=root,
+                            fetch=fakes.fetcher(bucket()))
+    lines = {line.split(":", 2)[1].strip(): line for line in dry.lines
+             if line.startswith("member: ")}
+    for ind, status in lenses.member_status(lens).items():
+        words = lenses.status_words(status)
+        assert lines[ind].endswith(words), lines[ind]
+        assert f"<b>{ind}</b>" in d and words in d
+
+
+def test_maine_draws_county_broadband_from_its_experiments_values():
+    """D-407: the broadband experiment's own derive step, as Health & Opportunity
+    reads county_derive_values from its experiment; never its standings."""
+    plan = lenses.load_plan(REPO / "plots" / "maine")
+    tables = [lenses.table_entry(t)[0] for t in plan["levels"]["county"]["tables"]]
+    assert "broadband_derive_values" in tables
+    assert "broadband_standardize_standings" not in tables

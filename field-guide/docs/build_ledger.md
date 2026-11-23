@@ -2406,3 +2406,31 @@ Wrong hypotheses, corrected the same day:
 - Report 1's uncertainty kappa of 0.27 was stage 2's column; stage 1's is 0.32 (CB-D15).
 
 Hand-off: the next chat opens discourse Sprint 02, codebook v1.1 rulings and freeze (field-guide/docs/progress/discourse/sprint-02.md). It needs Kalli's rulings on O2, O3, O5, O6, O8 (seven proposed items and r0023, r0081), O9 (one anchor per item), O10 (the base-rate card's to-source rows) and O11, then a codebook schema, the paraphrased twin, the record card refreshed, and the freeze with its hash. The plan: master_plan.md; Thanksgiving Nov 26 to 29 is rest; the scope of theta is decided Dec 3; due Dec 11. Claude's zips land in ~/Documents.
+
+### Sprint 09, the lenses say what they draw (D-406, D-407)
+
+- Found reading the News and Information lens as a reader (Kalli: "fewer
+  datasets than promised"): the description listed all eight members under
+  "Its measures, and why each is here" and drew one, cii_broadband, at towns,
+  House and Senate only. The dry run already said "not drawn: X is a count";
+  the item did not.
+- Read: county broadband was missing because the county tables in lenses.yml
+  are county_derive_values (the basic-needs experiment's derive step, rent
+  burden and no vehicle) and county_language_derive_values. County broadband
+  lives in broadband_derive_values, the broadband experiment's own derive
+  step, beside broadband_standardize_standings.
+
+| ID | Decision |
+| --- | --- |
+| D-406 | A lens lists every member of its lane with its status: the levels it is drawn at, or why it is not drawn. A member not drawn is a count (D-385) or held by no table the plan names; every other gap stops the write (LENS-1), so the two reasons are the whole list. lenses.member_status() works them out from what was read, and the description and the dry run read it alike. The description adds a tally, n of m drawn |
+| D-407 | Maine's county level reads broadband_derive_values, the broadband experiment's own derive step, as it reads county_derive_values from the basic-needs experiment. A county table may be an experiment's derive step, never its standings (D-365). Set aside: adding cii_broadband to maine_county_barrier_values, which would derive the same county values in a second receipt |
+
+- Kept out: canopy/expose/publish.py. Opened LENSAY-1: the dry run says a
+  count twice, once in the member's status and once in its own "not drawn"
+  line; drop the second when publish.py is next opened.
+- Every lens owes its description (owed_places: describe); News and
+  Information also owes a move for its new county layer.
+- Wrong hypotheses: that the county broadband values needed a new run; that
+  maine_county_barrier_values was broadband's county home (it derives
+  households without broadband, a count, and the language family).
+- Predicted: 1,598 passed (1,593 at the last count plus 5 in test_lenses.py).
