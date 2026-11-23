@@ -68,6 +68,22 @@ terms:
       2026-11-16 at legislature.maine.gov; the boundary layers' own item
       metadata is not yet read (LIC-2).
 
+  openly_published_research_data:
+    name: Research data published openly by its makers, credited
+    permits: [private, organization, public]
+    attribution: required
+    verified: true
+    basis: >
+      A research team's data file published on its own public site for anyone
+      to download, with no stated restriction on reuse: the Civic Information
+      Index 2026 file, by the Listening Post Collective (Internews) and the
+      Information Futures Lab (Brown). Its values are facts about counties.
+      Kalli's reading (2026-11-23, D-408), not a lawyer's, made so the data on
+      hand can serve readers now: credited to its makers wherever it is
+      shown. CII's own terms are still asked for (CII-19); if they restrict
+      reuse, the dataset returns to terms_unknown and the gate refuses its
+      next write.
+
   terms_unknown:
     name: Terms unknown
     permits: [private]

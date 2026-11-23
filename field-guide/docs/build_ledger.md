@@ -2434,3 +2434,39 @@ Hand-off: the next chat opens discourse Sprint 02, codebook v1.1 rulings and fre
   maine_county_barrier_values was broadband's county home (it derives
   households without broadband, a count, and the language family).
 - Predicted: 1,598 passed (1,593 at the last count plus 5 in test_lenses.py).
+
+- Wrong hypothesis (D-406's own test): that the demo garden's levels come in
+  the order its plan was built in. yaml.safe_dump sorts keys, so counties come
+  before towns; the test now reads the order from the lens, as the code does.
+
+### Sprint 09, CII's published measures fill every pillar (D-408, D-409)
+
+- Found publishing D-406 and D-407 to test: every test lens and the test
+  places map are gone from ArcGIS (the record says they were made; who
+  deleted them is not recorded). The live lenses are in explorer, where
+  carriers, our_barriers and news_information carry Kalli's own titles,
+  descriptions and map edits, and environmental_resilience and
+  equity_justice are gone. Nothing was written; --check read 4 of 21 items as
+  recorded.
+- Kalli read the empty Civic Participation lens as broken. Three of five
+  pillars held only CII's published measures, and no receipt held those
+  (CIIPUB-1): the manifest's cache path, .data/cii_2026_published.csv, was
+  empty, while the file sat in garden/reference/cii_2026.csv (MANIFEST-2's
+  cause).
+- Kalli's call: publish the data on hand rather than wait on CII-19.
+
+| ID | Decision |
+| --- | --- |
+| D-408 | CII's published file leaves under openly_published_research_data: research data its makers publish openly for download with no stated restriction, attribution required. Kalli's reading, not a lawyer's. CII-19 stays open; if CII's terms restrict reuse, the dataset returns to terms_unknown and the gate refuses its next write |
+| D-409 | maine_cii_published_values passes all 27 of CII's published measures through for every county (FIPS padded to 5, CII-6). Its table, cii_published_derive_values, joins the county level of lenses.yml, so every pillar draws what it holds there; CII's count of news outlets stays named, never drawn (D-385). Values only, never CII's percentiles |
+
+- Closes CIIPUB-1 and MANIFEST-2 for cii_2026_published once the run lands:
+  the file is copied to its cache path, unchanged (the manifest's note says
+  the two are the same file).
+- Opened WORDS-1: Kalli's titles and descriptions live only in ArcGIS, and
+  --restore writes the door's back over them. After delivery, the door reads
+  a title and a reader's guide per item from the repo and writes them as its
+  own, so --check reads them as recorded and --restore puts hers back.
+- Opened TESTGONE-1: retire the test target's eight gone entries in the
+  record rather than remake them.
+- Predicted: 1,612 passed (1,610 plus 2 in test_lenses.py).

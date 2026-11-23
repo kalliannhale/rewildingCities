@@ -313,8 +313,8 @@ datasets:
       The Civic Information Index 2026 data file, all 3 144 counties, as
       downloaded from the CII site
     semantic_type: indicator_source
-    license: terms_unknown   # D-116
-    license_note: CII's terms asked for on 2026-11-10 (CII-19); no reply yet
+    license: openly_published_research_data   # D-408, Kalli's reading; was terms_unknown (D-116)
+    license_note: CII's terms asked for on 2026-11-10 (CII-19); no reply yet. Published openly on CII's site for download; credited to the Listening Post Collective and the Information Futures Lab wherever shown
     format: csv
     source:
       type: manual

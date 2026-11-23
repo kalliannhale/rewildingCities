@@ -12,7 +12,8 @@ write (LENS-1); an empty lane holds the orientation copy and says so; the door
 owns the whole lens, records it by hash, and `--check` reads it so (D-380).
 every member of a lane is listed with the levels it is drawn at, or why it
 is not drawn, in the item and the dry run alike (D-406). Maine draws county
-broadband from its experiment's own values (D-407).
+broadband from its experiment's own values (D-407), and every pillar's
+counties from CII's published file (D-409).
 
 the bucket, the portal and the gate are the door's fakes (test_publish_door.py),
 loaded by path so its tests are not collected twice. ~
@@ -609,3 +610,29 @@ def test_maine_draws_county_broadband_from_its_experiments_values():
     tables = [lenses.table_entry(t)[0] for t in plan["levels"]["county"]["tables"]]
     assert "broadband_derive_values" in tables
     assert "broadband_standardize_standings" not in tables
+
+
+def test_maine_derives_every_cii_published_measure_for_its_counties():
+    """D-409: one preparation passes all 27 of CII's published measures through,
+    so no pillar's county level is empty for want of a table."""
+    seed = yaml.safe_load((REPO / "seeds/indicators/cii_2026_published.yml").read_text())
+    run = yaml.safe_load((REPO / "plots/maine/preparations/maine_cii_published_values.yml")
+                         .read_text())
+    [step] = run["steps"]
+    named = {i.removeprefix("$indicators.") for i in step["params"]["indicators"]}
+    assert named == set(seed["indicators"]) and len(named) == 27
+    assert step["inputs"]["source"] == "$manifest.cii_2026_published"
+    plan = lenses.load_plan(REPO / "plots" / "maine")
+    tables = [lenses.table_entry(t)[0] for t in plan["levels"]["county"]["tables"]]
+    assert "cii_published_derive_values" in tables
+
+
+def test_cii_published_data_leaves_under_a_declared_credited_term():
+    """D-408: Kalli's reading, declared once in the license list, attribution
+    required; the manifest names it."""
+    terms = yaml.safe_load((REPO / "seeds/licenses/licenses.yml").read_text())["terms"]
+    t = terms["openly_published_research_data"]
+    assert "public" in t["permits"] and t["attribution"] == "required" and t["verified"]
+    manifest = yaml.safe_load((REPO / "plots/maine/manifest.yml").read_text())
+    assert manifest["datasets"]["cii_2026_published"]["license"] == \
+        "openly_published_research_data"
