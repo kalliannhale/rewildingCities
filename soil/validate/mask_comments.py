@@ -27,12 +27,14 @@ it, because it is the one file that links a masked row back to a comment.
 
 Contract: canopy/pr_io.py (three args, stdout metadata).
   inputs : {"comments": <comment_sample or comment_corpus .csv>}
-  output : masked_comments (.csv): comment_row, text, is_reply, parent_row
+  output : masked_comments (.csv): comment_row, text, is_reply, parent_row,
+           then each carried column, in the order asked (D-414)
   sibling: <output stem>_keymap.csv (comment_keymap): comment_row, comment_id
   params : {"masking": <the crosswalk's declaration, via $crosswalks.<name>>,
             "token_scheme": "neutral" (default) | "role" | "names",
             "seed": 7,
-            "n": null (else keep the first n shuffled rows)}
+            "n": null (else keep the first n shuffled rows; refused on a weighted draw),
+            "carry": [] (columns to bring along, from the carry list below)}
 
 TOKEN SCHEMES (CB-D39). neutral writes each person's own token, a position
 in the accusation ([PERSON_A], [PERSON_B]). role writes the token the
@@ -59,6 +61,18 @@ except ImportError:
 PRIMITIVE = "mask_comments"
 OUT_COLUMNS = ["comment_row", "text", "is_reply", "parent_row"]
 KEYMAP_COLUMNS = ["comment_row", "comment_id"]
+
+# CARRY (D-414). What a masked row may bring with it for the model, beyond
+# its text: where it sits (its section, window and era), how much it stands
+# for (its weight), and the length it was drawn by. A column is carried only
+# when a run names it AND it is on this list, so a field a provider adds one
+# day is left behind until someone decides it may travel. The second list is
+# never carried, by any run: it is how a row is traced to a person or to an
+# exact moment.
+CARRYABLE = ("section_id", "case_id", "window_index", "window_start", "era",
+             "stratum", "inclusion_probability", "weight", "n_chars")
+CARRYABLE_PREFIXES = ("after_",)
+NEVER_CARRIED = ("comment_id", "author_channel_id", "author", "published_at", "parent_id")
 
 
 SCHEMES = ("neutral", "role", "names")
@@ -122,7 +136,35 @@ def mask_text(text, compiled):
     return t
 
 
-def mask_rows(rows, decl, seed=7, n=None, scheme="neutral"):
+def check_carry(carry, columns):
+    """the columns a run asked to carry -> the list carried, or ValueError
+    naming every one that may not travel. section_id is the comment
+    section: the video's id, renamed, since a section is what is measured. ~"""
+    carry = list(carry or [])
+    bad = []
+    for c in carry:
+        if c in NEVER_CARRIED:
+            bad.append(f"{c} is never carried: it traces a row to a person or an exact moment")
+        elif c not in CARRYABLE and not c.startswith(CARRYABLE_PREFIXES):
+            bad.append(f"{c} is not on the carry list")
+        elif c == "section_id" and not ({"section_id", "video_id"} & set(columns)):
+            bad.append("section_id needs a video_id or section_id column in the input")
+        elif c != "section_id" and c not in columns:
+            bad.append(f"{c} is not a column of the input")
+    if len(set(carry)) != len(carry):
+        bad.append("a column is named twice")
+    if bad:
+        raise ValueError("; ".join(bad))
+    return carry
+
+
+def carried_value(r, c):
+    if c == "section_id":
+        return r.get("section_id") or r.get("video_id") or ""
+    return r.get(c, "")
+
+
+def mask_rows(rows, decl, seed=7, n=None, scheme="neutral", carry=()):
     """rows with comment_id, text, parent_id -> (masked rows, keymap rows)."""
     compiled = compile_masking(decl, scheme)
     rows = [r for r in rows if (r.get("text") or "").strip()]
@@ -138,6 +180,7 @@ def mask_rows(rows, decl, seed=7, n=None, scheme="neutral"):
             "text": mask_text(r["text"], compiled),
             "is_reply": 1 if parent else 0,
             "parent_row": (key.get(parent, "absent") if parent else ""),
+            **{c: carried_value(r, c) for c in carry},
         })
         keymap.append({"comment_row": key[r["comment_id"]], "comment_id": r["comment_id"]})
     return out, keymap
@@ -158,6 +201,7 @@ def main():
         seed = int(get_param(p, "seed", 7))
         scheme = get_param(p, "token_scheme", "neutral")
         n = get_param(p, "n")
+        carry_asked = get_param(p, "carry", []) or []
 
         with open(src, newline="", encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))
@@ -168,8 +212,23 @@ def main():
             primitive_failure("Missing columns", f"{src} lacks {sorted(missing)}")
         if "parent_id" not in rows[0]:
             w.warn("the input carries no parent_id; every row reads as top-level")
+        # a stratified sample's weights hold only for the whole draw: keeping
+        # the first n shuffled rows would change who stands for whom without
+        # changing a single weight, and nothing would say so (D-414)
+        if n and "weight" in rows[0]:
+            primitive_failure("n on a weighted sample",
+                              "the input is a weighted draw, and cutting it to n rows would leave its "
+                              "weights wrong; draw n rows in stratify_comments instead")
+        try:
+            carry = check_carry(carry_asked, set(rows[0]))
+        except ValueError as e:
+            primitive_failure("Carry refused", str(e))
+        if "weight" in rows[0] and "weight" not in carry:
+            w.warn("the input is a weighted draw, but weight is not carried; shares downstream "
+                   "will be unweighted")
 
-        out_rows, keymap = mask_rows(rows, decl, seed=seed, n=int(n) if n else None, scheme=scheme)
+        out_rows, keymap = mask_rows(rows, decl, seed=seed, n=int(n) if n else None, scheme=scheme,
+                                     carry=carry)
         absent = sum(1 for r in out_rows if r["parent_row"] == "absent")
         if absent:
             w.info(f"{absent} repl(ies) answer a comment outside this output; "
@@ -177,7 +236,7 @@ def main():
 
         out = args["output"]
         with open(out, "w", newline="", encoding="utf-8") as fh:
-            wr = csv.DictWriter(fh, fieldnames=OUT_COLUMNS)
+            wr = csv.DictWriter(fh, fieldnames=OUT_COLUMNS + carry)
             wr.writeheader()
             wr.writerows(out_rows)
         km = keymap_path(out)
@@ -194,6 +253,7 @@ def main():
             "keymap_path": str(km),
             "keymap_semantic_type": "comment_keymap",
             "n_rows": len(out_rows),
+            "carried": carry,
             "n_replies": sum(r["is_reply"] for r in out_rows),
             "n_parent_absent": absent,
             "n_tokens_declared": len(decl.get("tokens") or []),

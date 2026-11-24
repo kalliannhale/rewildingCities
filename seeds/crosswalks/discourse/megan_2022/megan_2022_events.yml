@@ -1,0 +1,59 @@
+# seeds/crosswalks/discourse/megan_2022/megan_2022_events.yml
+# the dated events of the case, for mark_events (D-413). kept apart from the
+# case seed on purpose: the case record is prose in the reader's prompt
+# (layer 4), and dating it there would change every prompt's hash. nothing
+# here ever reaches the reader.
+#
+# each event is a day in its own timezone, because a comment's timestamp is
+# UTC and the day of an event is local: a comment at 9pm in Los Angeles on
+# the day of the verdict is the next day in UTC.
+#
+# status follows the base-rate card: sourced (the date is in the named source)
+# or to_verify (found, but not yet checked against a primary source). Claude
+# searched these on 2026-11-24; Kalli checks each before any γ is reported.
+# like the other case seeds, this moves into the plot in group 7.
+
+id: megan_2022_events
+scope: case
+case_id: megan_2022
+
+events:
+  - id: shooting
+    date: "2020-07-12"
+    timezone: America/Los_Angeles
+    what: PERSON_B fired at PERSON_A in the Hollywood Hills; police stopped the SUV.
+    source: ABC News, 2025-12-02 (incident on July 12, 2020); Law&Crime, 2022-12-23 (arrest on a gun charge that day)
+    status: to_verify
+    note: early morning; no comment section about the case predates it, so its own day matters little.
+  - id: verdict
+    date: "2022-12-23"
+    timezone: America/Los_Angeles
+    what: a Los Angeles jury convicted PERSON_B of three felonies.
+    source: Los Angeles County District Attorney, news release of 2022-12-23
+    status: sourced
+    note: announced in mid-afternoon Pacific time (City News Service, about 2:45 pm; Law&Crime, about 3:15 pm), so comments that day fall on both sides.
+  - id: sentence
+    date: "2023-08-08"
+    timezone: America/Los_Angeles
+    what: PERSON_B was sentenced to ten years in state prison.
+    source: ABC News, 2025-12-02, in passing
+    status: to_verify
+  - id: appeal_affirmed
+    date: "2025-11-12"
+    timezone: America/Los_Angeles
+    what: the California Court of Appeal, Second District, affirmed the conviction.
+    source: Associated Press, 2025-11-12
+    status: sourced
+  - id: defamation_verdict
+    date: "2025-12-01"
+    timezone: America/New_York
+    what: a federal jury in Miami found a blogger liable for defaming PERSON_A and promoting a deepfake of her.
+    source: Law360, 2025-12-01; CBS News Miami, 2025-12-01
+    status: sourced
+    note: after the verdict the judge dismissed the defamation count (a media-defendant notice rule) and reinstated it in May 2026; the jury's finding is the event.
+  - id: review_denied
+    date: "2026-02-25"
+    timezone: America/Los_Angeles
+    what: the California Supreme Court denied review.
+    source: California Courts newsroom (undated in the search result); Leadership, which dates it Wednesday 2026-02-25
+    status: to_verify

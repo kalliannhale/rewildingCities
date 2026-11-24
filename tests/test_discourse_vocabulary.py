@@ -18,7 +18,7 @@ from canopy.orchestrator.registry import load_registry
 from canopy.vocabulary import Vocabulary
 
 ROOT = Path(__file__).resolve().parents[1]
-COMMENT_STEPS = ["normalize_yt_comments", "window_comments", "stratify_comments", "mask_comments",
+COMMENT_STEPS = ["normalize_yt_comments", "window_comments", "mark_events", "stratify_comments", "mask_comments",
                  "write_coding_sheet", "read_coding_sheet_comments", "read_coding_sheet_labels", "build_prompts",
                  "annotate_comments", "derive_judgments"]
 TIERS = {

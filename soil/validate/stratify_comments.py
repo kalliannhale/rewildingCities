@@ -12,6 +12,11 @@ here, it is the thing that keeps the sample honest, and it has to be carried
 on the row rather than reconstructed later from memory of how the draw was
 parameterised. This is the class of bug that runs fine and is wrong.
 
+Strata may cross two fields (D-415): stratum_field "window_index,era" draws
+from every window within every era, so a draw reaches both sides of an event
+even in a quiet week. The stratum key joins the values with "|"; the
+weighting and its check are unchanged.
+
 A window that cannot fill its quota does NOT have its shortfall redistributed
 to busier windows. Silently topping up from the peak is exactly the bias the
 stratification exists to prevent; the shortfall is reported instead.
@@ -20,7 +25,7 @@ Contract: canopy/pr_io.py (three args, stdout metadata).
   inputs : {"corpus": <windowed comment_corpus .csv>}
   output : comment_sample (.csv) ~ adds stratum, inclusion_probability, weight
   params : {"n_target": 1500,
-            "stratum_field": "window_index",
+            "stratum_field": "window_index" (or a comma list, "window_index,era"),
             "allocation": "equal" | "proportional",
             "stratum_label": "random",
             "seed": 0,
@@ -73,9 +78,12 @@ def main():
             rows = list(csv.DictReader(fh))
         if not rows:
             primitive_failure("Empty corpus", f"{path} has no rows")
-        if field not in rows[0]:
+        fields_asked = [f.strip() for f in str(field).split(",") if f.strip()]
+        absent = [f for f in fields_asked if f not in rows[0]]
+        if not fields_asked or absent:
             primitive_failure("Missing stratum field",
-                              f"'{field}' is not a column; window the corpus first")
+                              f"{absent or field!r} is not a column; window the corpus "
+                              f"(and mark its events) first")
 
         eligible = [r for r in rows
                     if int(r.get("n_chars") or 0) >= min_chars]
@@ -88,7 +96,7 @@ def main():
 
         strata = {}
         for r in eligible:
-            strata.setdefault(r[field], []).append(r)
+            strata.setdefault("|".join(str(r[f]) for f in fields_asked), []).append(r)
 
         quota = _allocate(strata, n_target, mode)
         rng = random.Random(seed)
@@ -154,6 +162,7 @@ def main():
             "n_target": n_target,
             "n_frame": len(eligible),
             "n_strata": len(strata),
+            "stratum_fields": fields_asked,
             "allocation": mode,
             "stratum_label": label,
             "seed": seed,

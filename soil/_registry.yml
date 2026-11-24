@@ -1525,6 +1525,20 @@ primitives:
       end: {type: string, required: false}
       drop_undated: {type: boolean, required: false}
 
+  mark_events:
+    path: validate/mark_events.py
+    version: 1.0.0
+    description: >
+      Places each comment in time against the case's dated events: one era
+      (before the first event, on an event's day, or since it), and an
+      after_<event> flag per event that is blank on the event's own day.
+      Days are read in each event's own timezone. Moves no comment (D-413).
+    inputs:
+      - {name: corpus, semantic_types: [comment_corpus], required: true}
+    outputs: {semantic_type: comment_corpus, data_category: tabular}
+    params:
+      events: {type: object, required: true}
+
   stratify_comments:
     path: validate/stratify_comments.py
     version: 1.0.0
@@ -1552,7 +1566,10 @@ primitives:
       declared crosswalk, whole-word and longest first, a statute protected,
       under a shuffled row key, each reply carrying its parent's row or
       absent. The keymap back to comment ids is written beside the output and
-      is excluded. Institutions are never masked (CB-D13, CB-D23).
+      is excluded. Institutions are never masked (CB-D13, CB-D23). A run may
+      carry a row's section, window, era, event flags and weight, from a
+      fixed list; ids, authors and exact times are never carried, and n is
+      refused on a weighted draw (D-414).
     inputs:
       - {name: comments, semantic_types: [comment_sample, comment_corpus], required: true}
     outputs: {semantic_type: masked_comments, data_category: tabular}
@@ -1560,6 +1577,7 @@ primitives:
       masking: {type: object, required: true}
       seed: {type: integer, required: false}
       n: {type: integer, required: false}
+      carry: {type: array, required: false}
 
   # ── discourse: codebook v2.0 (CB-D37) ─────────────────────────────────────
   # the reading chain: prompts composed from seeds -> the reader's judgments

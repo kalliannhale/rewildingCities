@@ -2490,3 +2490,13 @@ Wrong hypotheses, corrected the same day:
 - The module map's coding-sheet seed: a hand-kept template drifts from the seeds; the sheet is generated.
 - Atomizing score_agreement first: walked back, then reopened when Kalli chose full decomposition with no timeline; group 3 does it.
 - The module map reused E6 for construct validity; ids never move, so construct validity is E14.
+
+## Discourse group 2 (2026-11-24): the chain carries time and place
+
+- D-413: mark_events (soil/validate) places each comment against the case's dated events, declared in seeds/crosswalks/discourse/megan_2022/megan_2022_events.yml, beside the case seed and never in it, since the record is prose the reader reads and dating it there would change every prompt's hash. Each event is a day in its own timezone. Its day is its own era (on_<event>), so one era column (before_<first>, on_<event>, since_<event>) holds all six events, and each after_<event> flag is blank on that day. Every date names its source and a status, sourced or to_verify, and a run warns while any is unverified. Claude searched the dates on 2026-11-24; the shooting, the sentence and the denial of review are to_verify.
+- D-414: mask_comments carries only what a run names from a fixed list (section_id, case_id, window_index, window_start, era, after_<event>, stratum, inclusion_probability, weight, n_chars). comment_id, author_channel_id, author, published_at and parent_id are never carried. The video's id travels as section_id. n is refused on a weighted draw, because cutting a stratified sample leaves its weights wrong without changing one. Carried columns stay on the masked comments; the grid joins them by comment_row within one masking, so nothing about a section passes through the prompt.
+- D-415: stratify_comments' stratum_field takes a comma list ("window_index,era"); the stratum key joins the values with "|", and the weighting and its check are unchanged.
+
+Found: after the December 2025 verdict, the judge dismissed the defamation count on a media-defendant notice rule and reinstated it in May 2026. The case record's sentence about the jury stays accurate; whether to say more is Kalli's call.
+
+Wrong hypothesis, corrected the same day: carry first allowed anything off a never-list. A field a provider adds later would have travelled unasked, so carry is now default-deny.

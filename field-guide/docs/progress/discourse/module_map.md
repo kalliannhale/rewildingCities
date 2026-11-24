@@ -95,8 +95,8 @@ Each statistical test is its own primitive; the formulas live once in `roots/_sh
 
 | Primitive | Layer | Reads | Writes | Reused by |
 | --- | --- | --- | --- | --- |
-| `mark_events` | soil | a windowed corpus, the case's dated events | the corpus with an `after_<event>` flag per event | `temporal_profile`, the model's γ, stratifying by period |
-| `mask_comments` | soil | a comment sample | masked comments, now carrying the section, window, weight and event flags | every reading (built; gains `carry`) |
+| `mark_events` | soil | a windowed corpus, the case's dated events (`megan_2022_events`) | the corpus with one `era` and an `after_<event>` flag per event, blank on the event's own day | `temporal_profile`, the model's γ, stratifying by window and era (built, D-413) |
+| `mask_comments` | soil | a comment sample | masked comments, carrying what a run names from a fixed list: section, window, era, event flags, weight | every reading (built; `carry` built, D-414) |
 | `build_prompts` | soil | masked comments, seeds | prompts | `llm_reading` (built) |
 | `annotate_comments` | soil | prompts | labels (JSON) | `llm_reading` (built; gains an `anthropic` backend) |
 | `write_coding_sheet` | soil | masked comments, seeds, optional prefill | a coding sheet (.xlsx) with every dropdown from the seeds | `human_reading`, the reference set (built, D-411) |
@@ -241,13 +241,13 @@ YouTube provider (canopy/providers/youtube.py)      raw threads             excl
   → fit_measurement_model → profile_sections        section profiles        public
 ```
 
-**Two gaps on disk, found while reading:** `normalize_yt_comments` keeps `video_id` and `published_at`, and `stratify_comments` adds each row's weight, but **`mask_comments` drops all of them.** Without the section, the model has no θ_j; without the weight, the share of a section is unweighted; without the time, there is no γ. So `mask_comments` gains a `carry` parameter (section, window, weight, event flags; never the author or the exact timestamp).
+**Two gaps on disk, found while reading:** `normalize_yt_comments` keeps `video_id` and `published_at`, and `stratify_comments` adds each row's weight, but **`mask_comments` drops all of them.** Without the section, the model has no θ_j; without the weight, the share of a section is unweighted; without the time, there is no γ. So `mask_comments` gains a `carry` parameter (section, window, weight, event flags; never the author or the exact timestamp). **Built (D-414):** a column travels only when a run names it and it is on the carry list; ids, authors and exact times never do; the video's id travels as `section_id`; and `n` is refused on a weighted draw. The carried columns stay on the masked comments: the grid joins them by `comment_row` within one masking, so nothing about a section passes through the reader's prompt.
 
 ## 13. Before and after: time as a choice
 
 - **Equal-time windows** (`window_comments`, built) keep the quiet periods addressable, so the draw is not only the spikes.
-- **Event flags** (`mark_events`, new) mark each comment after each dated event on the record card: the shooting, the verdict, the sentence, the appeal, the defamation verdict, the denial of review. Dates come from the case's record, so they are declared once.
-- **Stratifying by period** draws from before and after each event even where one side is thin.
+- **Event flags** (`mark_events`, built, D-413) place each comment against each dated event: the shooting, the verdict, the sentence, the appeal, the defamation verdict, the denial of review. The dates are declared once, in `megan_2022_events`, beside the case seed and never in it, because the record is prose the reader reads. Each event is a day in its own timezone; its day is its own era (`on_<event>`), and its `after_<event>` flag is blank that day. Every date names its source and a status, sourced or to_verify.
+- **Stratifying by period** draws from before and after each event even where one side is thin: `stratum_field: "window_index,era"` (built, D-415). The events fall in order, so one era column holds all six, and window by era has at most windows plus events strata.
 - **In the model:** γ compares a section's comments before and after an event (within-section); a section's publication date relative to the verdict is a section covariate in X_j.
 - **`temporal_dynamics`** asks it as a question, and `temporal_profile` answers it descriptively, window by window.
 
