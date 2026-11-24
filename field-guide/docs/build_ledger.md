@@ -2547,3 +2547,7 @@ Open for Kalli: MODEL-2, the recovery rule (proposal: coverage 0.85, r 0.8); MOD
 ## Discourse hand-off after group 5 (2026-11-24)
 
 field-guide/docs/progress/discourse/handoff-2026-11-24-group5.md: what group 5 built (the model, D-426 to D-431, CB-D45), the first recovery reads and the share-interval bug they found, what is open for Kalli (CB-D45, MODEL-1 to MODEL-3), what is carried forward (TOX-1, LOO by comment, X_j and DIF, AUD-1, E12), the steps left with their read-first commands (D-432, group 6, group 7), and six lessons. Next: D-432, the share fix, before group 6.
+
+## D-432, the share intervals (2026-11-24)
+
+D-432. A section's share is a share of comments, so measurement.realized_share_draws draws each comment's z from its pi inside every draw, seeded by the section's name; score_recovery and profile_sections use it. With pi known exactly, the old interval (weighted_share_draws, the mean of pi) covered the realized share 0% of the time and the new one 98.5% (200 constructed sections). Rescored without refitting: run A share coverage FILL_A (was 0.80), run B FILL_B (was 0.60). Also: a correlation over planted values that do not vary is blank; score_recovery writes not_comparable for rho, gamma, d and the loadings when the planted and fitted structures differ; the fit's defaults are 2000 tune, 2000 draws, target_accept 0.95, fixed before any real result. Lesson: a posterior mean of probabilities is not a posterior of outcomes. Next: D-433, group 6.

@@ -167,12 +167,13 @@ def profile(sec, rows, indicators, structures, joint, directions, draws, n_boot,
                         "note": "posterior mean, " + ms.INTERVAL_NOTE})
         members = np.arange(len(arrays["section_of"])) if sec == "all" else np.where(arrays["section_of"] == sec)[0]
         if len(members):
-            share = ms.weighted_share_draws(ms.flat(arrays["pi"]).astype(float), arrays["weight"], members)
+            share = ms.realized_share_draws(ms.flat(arrays["pi"]).astype(float), arrays["weight"], members, seed,
+                                            f"profile|{sec}|pi_share")
             lo, hi = ms.interval(share)
             out.append({"section_id": sec, "quantity": "pi_share", "value": ag.r3(share.mean()), "lo": ag.r3(lo),
                         "hi": ag.r3(hi), "n": len(members),
-                        "note": "weighted share of comments contributing at least one move, error rates carried; "
-                                + ms.INTERVAL_NOTE})
+                        "note": "weighted share of comments contributing at least one move, error rates and "
+                                "each comment's own outcome carried (D-432); " + ms.INTERVAL_NOTE})
     return out
 
 

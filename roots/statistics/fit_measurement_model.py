@@ -52,8 +52,12 @@ Contract: canopy/pr_io.py (three args, stdout metadata).
             "rates": {"se": .., "sp": ..} (a simulation: required),
             "rates_prior_n": null, "event": null, "min_fires": 3,
             "fallback": "general" | "none", "priors": {..},
-            "draws": 1000, "tune": 1000, "chains": 4,
-            "target_accept": 0.9, "seed": 7}
+            "draws": 2000, "tune": 2000, "chains": 4,
+            "target_accept": 0.95, "seed": 7}
+
+THE CHAINS (D-432). 2000 tuning steps, 2000 draws, target_accept 0.95, for
+every fit, fixed before any real result: the first recovery read missed
+R-hat by 0.0003 at 1000 and 1000, and converged cleanly at these.
 """
 import csv
 import math
@@ -298,8 +302,8 @@ def main():
         rates_all = beta_arrays(raw, [c for c in all_cells if c in raw]) if kind == "reading" else raw
         rate_cells = [c for c in all_cells if c in raw] if kind == "reading" else all_cells
         priors = {**PRIORS, **(get_param(p, "priors", {}) or {})}
-        settings = {"draws": int(get_param(p, "draws", 1000)), "tune": int(get_param(p, "tune", 1000)),
-                    "chains": int(get_param(p, "chains", 4)), "target_accept": float(get_param(p, "target_accept", 0.9)),
+        settings = {"draws": int(get_param(p, "draws", 2000)), "tune": int(get_param(p, "tune", 2000)),
+                    "chains": int(get_param(p, "chains", 4)), "target_accept": float(get_param(p, "target_accept", 0.95)),
                     "seed": int(get_param(p, "seed", 7))}
         if settings["chains"] < 4:
             w.warn(f"{settings['chains']} chain(s): the plan of record samples 4, and R-hat is weaker with fewer")

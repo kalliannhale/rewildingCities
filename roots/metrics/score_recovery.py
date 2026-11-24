@@ -14,6 +14,16 @@ report stands on: each section's theta, and each section's share of
 comments contributing to the pattern (pi summed, the estimand of
 CB-D35). Every other parameter is scored and never judged.
 
+A SECTION'S SHARE is scored from realized_share_draws (D-432): each draw
+flips each comment's coin from its pi, so the interval carries every
+comment's own outcome. The planted share is the share of planted comments
+whose true response fired, a realized share too.
+
+WHAT IS COMPARABLE. When the fitted structure is not the planted one, rho,
+gamma, the intercepts and the loadings are different quantities in the two
+models: they are written as not_comparable and never scored. theta and the
+shares are still scored.
+
 Per quantity, over its elements (sections, factors, cells):
   coverage     the share of true values inside their central 95% interval
   correlation  Pearson's r of the posterior means with the true values
@@ -59,20 +69,23 @@ def score(name, draws, true):
     lo, hi = ms.interval(draws, axis=0)
     mean = draws.mean(axis=0)
     cover = float(np.mean((true >= lo) & (true <= hi)))
-    corr = float(np.corrcoef(mean, true)[0, 1]) if len(true) > 2 and true.std() > 0 and mean.std() > 0 else None
+    varies = len(true) > 2 and np.ptp(true) > 1e-9 and np.ptp(mean) > 1e-12
+    corr = float(np.corrcoef(mean, true)[0, 1]) if varies else None
     bias = float(np.mean(mean - true))
     rmse = float(np.sqrt(np.mean((mean - true) ** 2)))
     return cover, corr, bias, rmse, len(true)
 
 
-def recovery(arrays, meta, truth, min_cov, min_corr):
+def recovery(arrays, meta, truth, min_cov, min_corr, seed=7):
     rows, verdicts = [], {}
+    same = meta.get("fitted_structure") == truth.get("structure")
     sections = list(arrays["sections"])
     quantities = [("theta_section", ms.flat(arrays["theta_section"]), sections, truth["theta_section"],
                    truth["sections"])]
     members = [np.where(arrays["section_of"] == s)[0] for s in sections]
     pi = ms.flat(arrays["pi"]).astype(float)
-    share = np.stack([ms.weighted_share_draws(pi, arrays["weight"], m) for m in members], axis=1)
+    share = np.stack([ms.realized_share_draws(pi, arrays["weight"], m, seed, f"recovery|{s}")
+                      for s, m in zip(sections, members)], axis=1)
     quantities.append(("section_share", share, sections, truth["section_share"], truth["sections"]))
     for key, names in (("g", "factors"), ("lam_target", "cells"), ("d", "cells"), ("a", "cells")):
         if key in arrays and key in truth:
@@ -82,6 +95,11 @@ def recovery(arrays, meta, truth, min_cov, min_corr):
         if key in arrays and truth.get(key) is not None:
             quantities.append((key, ms.flat(arrays[key]).reshape(-1, 1), [key], [truth[key]], [key]))
     for name, draws, nd, tv, nt in quantities:
+        if not same and name not in JUDGED:
+            rows.append({"quantity": name, "metric": "not_comparable", "value": "", "n": len(nt),
+                         "note": f"planted {truth.get('structure')}, fitted {meta.get('fitted_structure')}: "
+                                 f"a different quantity in each model"})
+            continue
         d, t = matched(draws, tv, nd, nt)
         s = score(name, d, t)
         if s is None:
@@ -125,8 +143,8 @@ def main():
         if meta.get("kind") != "simulated":
             primitive_failure("Not a simulation", "recovery is scored only for a fit to a simulated grid")
         if meta.get("fitted_structure") != truth.get("structure"):
-            w.warn(f"planted {truth.get('structure')}, fitted {meta.get('fitted_structure')}: loadings are not "
-                   f"comparable across structures, theta and the shares still are")
+            w.warn(f"planted {truth.get('structure')}, fitted {meta.get('fitted_structure')}: only theta and the "
+                   f"shares are scored; every other quantity is written as not_comparable")
         if not meta.get("converged"):
             w.critical("the fit did not converge; the recovery describes a sampler that had not settled")
         rows, verdicts = recovery(arrays, meta, truth, float(p["min_coverage"]), float(p["min_correlation"]))

@@ -28,6 +28,11 @@ here, so nothing that could drift between them is written twice:
                    audits.py writes out Spearman and the AUC
   intervals        every posterior interval is the central 95%, said in
                    every row; a library's default width is never used
+  shares           a section's share is a share of comments that do or do
+                   not contribute, so each draw flips each comment's coin
+                   (z from pi, seeded by the section's name): the interval
+                   carries every comment's own outcome, not only the
+                   uncertainty in its probability (D-432)
 
 The model (full_plan.md), with the true response z marginalized out so
 NUTS never samples a discrete variable:
@@ -46,6 +51,7 @@ loadings (a cell on its own structure) are positive; every cross-loading
 has a small-variance prior: the Bayesian form of ESEM, named as such.
 """
 import math
+import zlib
 
 import numpy as np
 
@@ -368,10 +374,24 @@ def interval(draws, axis=0):
 
 
 def weighted_share_draws(pi, weights, members):
-    """draws x N pi and the weights -> draws of the weighted share of the
-    comments at the given column indices. ~"""
+    """draws x N pi and the weights -> draws of the weighted mean of pi:
+    the expected share, without any comment's own outcome. Its interval
+    is too narrow for a share of comments (D-432); realized_share_draws is
+    the one a share is reported with. ~"""
     w = np.asarray(weights, dtype=float)[members]
     return (pi[:, members] * w[None, :]).sum(axis=1) / w.sum()
+
+
+def realized_share_draws(pi, weights, members, seed, cell):
+    """draws x N pi and the weights -> draws of the weighted share of the
+    comments that contribute: in every draw each comment's z is drawn from
+    its pi, from a generator seeded by the seed and the cell's name, so the
+    same section always draws the same coins (D-432). ~"""
+    w = np.asarray(weights, dtype=float)[members]
+    rng = np.random.default_rng(zlib.crc32(f"{seed}|{cell}".encode()))
+    p = pi[:, members]
+    z = rng.random(p.shape) < p
+    return (z * w[None, :]).sum(axis=1) / w.sum()
 
 
 def r3(x):

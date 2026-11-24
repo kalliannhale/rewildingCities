@@ -15,6 +15,10 @@ model honest before it ever meets the corpus:
     judged by numbers declared before the run
   ~ profiles are weighted, small sections are counts only, the balances
     point the way theta does, and the event's own day is in no contrast
+  ~ a share's interval carries each comment's own outcome (D-432): with
+    pi known exactly, it covers the realized share about 95% of the time
+  ~ a quantity that means something else in another structure is never
+    scored, and a correlation over values that do not vary is blank
   ~ the numpy likelihood is the PyMC model's own (run where PyMC is
     installed)
 Every primitive runs through the canopy/pr_io.py contract, offline.
@@ -240,6 +244,40 @@ def test_a_recovery_is_judged_by_declared_numbers(tmp_path):
     rows = {(r["quantity"], r["metric"]): r for r in read_csv(tmp_path / "r.csv")}
     assert float(rows[("theta_section", "coverage")]["value"]) == 1.0
     assert rows[("d", "coverage")]["threshold"] == ""
+
+
+def test_a_share_interval_carries_each_comments_own_outcome():
+    rng = np.random.default_rng(9)
+    hits_mean = hits_real = 0
+    sections = 200
+    for j in range(sections):
+        p = rng.uniform(0.05, 0.6, 30)
+        realized = float((rng.random(30) < p).mean())
+        pi = np.tile(p, (400, 1))
+        members = np.arange(30)
+        lo, hi = ms.interval(ms.weighted_share_draws(pi, np.ones(30), members))
+        hits_mean += lo <= realized <= hi
+        lo, hi = ms.interval(ms.realized_share_draws(pi, np.ones(30), members, 7, f"s{j}"))
+        hits_real += lo <= realized <= hi
+    assert hits_mean / sections < 0.2
+    assert 0.88 <= hits_real / sections <= 1.0
+    a = ms.realized_share_draws(pi, np.ones(30), members, 7, "same")
+    assert np.array_equal(a, ms.realized_share_draws(pi, np.ones(30), members, 7, "same"))
+
+
+def test_what_means_something_else_is_never_scored(tmp_path):
+    dp, tp = planted(tmp_path, 0.05)
+    truth = json.loads(Path(tp).read_text())
+    truth["structure"] = "higher_order"
+    truth["g"], truth["factors"] = [0.7, 0.7, 0.7], ["gender", "race", "carceral"]
+    Path(tp).write_text(json.dumps(truth))
+    meta, res = run("roots", "metrics/score_recovery.py", {"draws": dp, "truth": tp}, tmp_path / "r.csv",
+                    {"min_coverage": 0.8, "min_correlation": 0.9})
+    assert meta["status"] == "success", res.stderr
+    rows = {(r["quantity"], r["metric"]): r for r in read_csv(tmp_path / "r.csv")}
+    assert ("d", "not_comparable") in rows and ("d", "coverage") not in rows
+    assert ("theta_section", "coverage") in rows
+    assert ms.r3(None) == "" and np.ptp(np.array(truth["g"])) < 1e-9
 
 
 # -- comparison ----------------------------------------------------------------
