@@ -4,6 +4,11 @@
 # layer 4. this case is the control (CB-D31): its facts are documented, so
 # the instrument's signals can be checked against them. the codebook assumes
 # nothing about guilt in any other case.
+#
+# every line of the record is accounted for in megan_2022_criterion, as an
+# entry the check scores or as not_checked with its reason, and each says
+# its tier and its source there, never here: this file is prompt text, and a
+# source written here would reach the reader (D-433).
 
 id: megan_2022_case
 scope: case
@@ -30,6 +35,8 @@ record:
     - In December 2022 a Los Angeles jury convicted PERSON_B of three felonies, including assault with a semiautomatic firearm. He was sentenced to ten years in state prison.
     - In November 2025 the Court of Appeal affirmed the conviction. In February 2026 the California Supreme Court denied review.
     - In December 2025 a federal jury found a blogger liable for defaming PERSON_A, including claims that she lied at trial.
+    - The prosecution's evidence at trial, 47 exhibits, included X-rays of PERSON_A's feet, bullet casings, audio of the gunshots, blood evidence from the scene, video of her injuries, witness testimony, and text messages in which PERSON_B apologized to PERSON_A after the shooting.
+    - At trial OTHER_1 testified that she did not see who fired, departing from her earlier statement to prosecutors. Gunshot residue was found on the hands of both PERSON_B and OTHER_1; residue alone does not establish who fired.
   not_established:
     - That anyone other than PERSON_B fired the gun.
     - That PERSON_A lied about the shooting.

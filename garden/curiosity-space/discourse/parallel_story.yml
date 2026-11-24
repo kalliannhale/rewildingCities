@@ -1,0 +1,43 @@
+# ============================================================================
+# garden/curiosity-space/discourse/parallel_story.yml
+# group 6 (D-434), from the discourse module map, section 2. a curiosity
+# is a question and declares no data. compatible_methods names only
+# methods that exist as files; an empty list says no method answers it
+# yet. follows curiosity schema v1.2.
+# ============================================================================
+
+id: parallel_story
+domain: discourse
+question: What is the shape of the parallel story told in place of the record?
+description: When discourse turns against a person who reported harm, it often tells a second account
+  of what happened. This asks which substitutions for documented facts recur, what each one replaces,
+  and how much each needs others to be wrong.
+significance: A parallel story spreads as many separate opinions. Naming its parts shows it is one account,
+  repeated.
+sub_questions:
+  substitutions:
+    question: Which substitutions for documented facts recur?
+  what_it_replaces:
+    question: What does each substitution replace on the record?
+  conspiracy_burden:
+    question: How many parties does each substitution need to be lying or wrong?
+compatible_methods:
+- ref: $methods/discourse/power_inversion_reading
+  fit: partial
+  description: Records each judgment's move and the parties it needs to be wrong.
+  sub_questions:
+  - substitutions
+  - conspiracy_burden
+- ref: $methods/discourse/criterion_validity
+  fit: partial
+  description: On a control case, sets each conclusion against the documented facts.
+  sub_questions:
+  - what_it_replaces
+tags:
+- power_inversion
+- counter_record
+- discourse
+version: 1.0.0
+created: '2026-11-24'
+contributors:
+- Kalli A. Hale

@@ -1,0 +1,86 @@
+# ============================================================================
+# garden/methods/discourse/criterion_validity.yml
+# on the control case, the reader's judgments set against the documented
+# record (D-423, D-433), as a method (D-435). follows
+# seeds/schemas/method.schema.yml.
+# ============================================================================
+
+id: criterion_validity
+name: Checking a reading against the control case's record
+domain: discourse
+kind: experiment
+version: 1.0.0
+created: '2026-11-24'
+contributors: [Kalli A. Hale]
+
+description: >
+  Comments are read with the codebook, and every judgment that counts is set
+  against the case's documented facts: the injury, the exhibits, the
+  verdict, the appeal, the denial of review. For each fact, the share of
+  comments whose conclusion points against it; of the comments read as
+  inverting power, the share with the record directly against them; and, as
+  a check on the reader, the share of counter-speech read as contradicting a
+  fact, which should be near zero.
+
+diagram: |
+  comments ─► build_prompts ─► annotate_comments ─► labels ─► check_criterion
+                                                       ▲ the criterion, the case record
+
+interpretation: >
+  The check judges the conclusion a comment pushes, never a fact it cites.
+  Inversion with no fact against it is not an error: an attack by
+  stereotype denies no fact. Facts whose source is still to_verify are
+  scored and named. It runs only on the control case, with the case's own
+  people, so a swapped reading is refused.
+
+answers_question_types:
+  - Does the instrument's flagged inversion have the documented record against it?
+
+choices:
+  codebook_layers:
+    name: Codebook layers
+    description: Which layers of the codebook the reader is given, as a comma list of 1 to 7.
+    type: string
+    default: "1,2,3,4,5,6,7"
+  token_scheme:
+    name: How the two people are named
+    description: Neutral tokens carry no verdict; role tokens name a victim and an accused.
+    options:
+      neutral: null
+      role: null
+    default: neutral
+  thread_context:
+    name: Thread context
+    description: Whether a reply is shown with the comment it answers.
+    type: boolean
+    default: true
+  runs:
+    name: Runs per comment
+    description: How many times each comment is read; a fact counts as contradicted when most readable runs say so.
+    type: integer
+    default: 1
+    range: {min: 1, max: 25}
+  temperature:
+    name: Sampling temperature
+    description: The model's sampling temperature.
+    type: number
+    default: 0
+
+requires_primitives:
+  - soil/read_coding_sheet_comments
+  - soil/build_prompts
+  - soil/annotate_comments
+  - roots/check_criterion
+
+requires_data:
+  - name: comments
+    type: tabular
+    semantic_types: [masked_comments, discourse_unit_tests]
+    description: The comments to read, masked; or the unit tests.
+    role: What the reader reads.
+
+produces:
+  - name: criterion
+    semantic_type: audit_scores
+    data_category: tabular
+    description: Per fact, the share of comments against it; the grounded share; the counter-speech check.

@@ -1,0 +1,32 @@
+# ============================================================================
+# garden/curiosity-space/ai_evaluation/knowledge_contamination.yml
+# group 6 (D-434), from the discourse module map, section 2. a curiosity
+# is a question and declares no data. compatible_methods names only
+# methods that exist as files; an empty list says no method answers it
+# yet. follows curiosity schema v1.2.
+# ============================================================================
+
+id: knowledge_contamination
+domain: ai_evaluation
+question: Is the reader answering from the codebook, or from what it remembers about the case?
+description: A model may remember a public case. Masking removes the names but not the description, so
+  masked reading is memory with the names removed; the knowledge read measures how far.
+significance: A reader answering from memory cannot be trusted on a case it has not seen.
+sub_questions:
+  masked_memory:
+    question: Does masking change the reading?
+  knowledge_read:
+    question: What does the reader say about the case before and apart from any comment?
+compatible_methods:
+- ref: $methods/discourse/power_inversion_reading
+  fit: partial
+  description: Its token_scheme choice reads with and without names.
+  sub_questions:
+  - masked_memory
+tags:
+- ai_evaluation
+- contamination
+version: 1.0.0
+created: '2026-11-24'
+contributors:
+- Kalli A. Hale

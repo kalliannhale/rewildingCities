@@ -1,0 +1,35 @@
+# ============================================================================
+# garden/curiosity-space/discourse/inversion_mechanics.yml
+# group 6 (D-434), from the discourse module map, section 2. a curiosity
+# is a question and declares no data. compatible_methods names only
+# methods that exist as files; an empty list says no method answers it
+# yet. follows curiosity schema v1.2.
+# ============================================================================
+
+id: inversion_mechanics
+domain: discourse
+question: How does the distortion happen?
+description: 'A comment can deny the harm, attack the person who reported it, or recast the person reported
+  as the victim. This asks which moves drive which axes (credibility, concern, punishment, power), and
+  which patterns they produce: excusing violence, criminalizing the person who reported, upholding the
+  person reported.'
+significance: Knowing the mechanics is what lets an instrument, or a reader, see the pattern inside a
+  single comment.
+sub_questions:
+  moves_and_axes:
+    question: Which moves drive which axes?
+  patterns:
+    question: Which patterns (excusing violence, criminalizing the reporter, upholding the reported) do
+      the moves produce?
+compatible_methods:
+- ref: $methods/discourse/power_inversion_reading
+  fit: direct
+  description: Reads every judgment's axis, direction and move; written rules derive the patterns.
+tags:
+- power_inversion
+- darvo
+- discourse
+version: 1.0.0
+created: '2026-11-24'
+contributors:
+- Kalli A. Hale

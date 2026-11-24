@@ -68,3 +68,11 @@ methods:
   discourse:
     - id: power_inversion_reading
       path: discourse/power_inversion_reading.yml
+    - id: measurement_model
+      path: discourse/measurement_model.yml
+    - id: simulation_recovery
+      path: discourse/simulation_recovery.yml
+    - id: model_comparison
+      path: discourse/model_comparison.yml
+    - id: criterion_validity
+      path: discourse/criterion_validity.yml

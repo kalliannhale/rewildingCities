@@ -1,0 +1,46 @@
+# ============================================================================
+# garden/curiosity-space/discourse/section_intensity.yml
+# group 6 (D-434), from the discourse module map, section 2. a curiosity
+# is a question and declares no data. compatible_methods names only
+# methods that exist as files; an empty list says no method answers it
+# yet. follows curiosity schema v1.2.
+# ============================================================================
+
+id: section_intensity
+domain: discourse
+question: How intensely does each comment section invert power, and what predicts it?
+description: 'Each section gets a theta: how intensely its comments invert power, with an interval. This
+  asks what theta is, whether the model can recover it, and what predicts it, such as the channel or the
+  verdict.'
+significance: Ranking sections, not commenters, is how the instrument stays a tool for discourse and never
+  for surveillance.
+sub_questions:
+  theta:
+    question: How intensely does each section invert power?
+  recoverable:
+    question: Can the model recover a section's intensity from data like this, and with how many comments
+      per section?
+  channel_type:
+    question: Does the kind of channel predict intensity?
+  verdict_effect:
+    question: Do a section's comments invert more or less after the verdict (gamma)?
+compatible_methods:
+- ref: $methods/discourse/measurement_model
+  fit: partial
+  description: Gives theta per section and gamma; channel type needs section covariates, not built.
+  sub_questions:
+  - theta
+  - verdict_effect
+- ref: $methods/discourse/simulation_recovery
+  fit: partial
+  description: Fits the model to simulated sections whose theta is known.
+  sub_questions:
+  - recoverable
+tags:
+- power_inversion
+- theta
+- discourse
+version: 1.0.0
+created: '2026-11-24'
+contributors:
+- Kalli A. Hale

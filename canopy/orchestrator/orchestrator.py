@@ -426,10 +426,14 @@ class Orchestrator:
     def _declared_params(self, run: str, step_id: str) -> tuple[dict | None, str | None]:
         """a step's params as its run declares them today, resolved exactly as
         a run resolves them, or (None, why). the run is found by its id among
-        this plot's preparations/ and experiments/ (D-165)."""
+        this plot's preparations/ and experiments/ (D-165), at any depth:
+        the discourse runs live in folders under experiments/ (D-438), and a
+        top-level glob never saw them, so their freshness could not be told.
+        ids are unique across the plot (tests/test_discourse_garden.py), so
+        the first match is the only one."""
         folder = self.manifest.data_dir
         for sub in ("preparations", "experiments"):
-            for path in sorted((folder / sub).glob("*.yml")):
+            for path in sorted((folder / sub).rglob("*.yml")):
                 try:
                     doc = yaml.safe_load(path.read_text()) or {}
                 except Exception:

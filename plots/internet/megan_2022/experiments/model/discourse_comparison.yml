@@ -1,0 +1,91 @@
+# written by canopy/tools/discourse_conditions.py; edit the tool, not this file.
+# the discourse study (D-436). run: python -m canopy.cli.experiment <this file>
+id: discourse_comparison
+name: Higher-order against bifactor, on a planted higher-order world
+description: A higher_order world of 30 sections of 30 comments is simulated and fit twice, as higher_order
+  and as bifactor, with no fallback, so both fits are what was asked. PSIS-LOO should prefer the structure
+  that was planted; if it cannot, the comparison cannot be trusted on real comments.
+tags:
+- discourse
+- model
+- simulation
+- comparison
+- E17
+curiosity:
+  ref: $curiosity-space/discourse/structural_dominance
+  sub_question: structure_shape
+method:
+  ref: model_comparison
+city: megan_2022
+manifest: plots/internet/megan_2022/manifest.yml
+choices:
+  clear_margin_se: 2.0
+parameters: {}
+steps:
+- id: comparison_sim
+  primitive: roots/simulate_responses
+  inputs: {}
+  outputs:
+    grid: simulated_grid
+  params:
+    sections: 30
+    comments_per_section: 30
+    structures:
+      gender: 4
+      race: 4
+      carceral: 4
+    se: 0.85
+    sp: 0.97
+    d: 3.5
+    event: verdict
+    gamma: 0.4
+    seed: 7
+    structure: higher_order
+- id: comparison_fit_higher_order
+  primitive: roots/fit_measurement_model
+  inputs:
+    grid: $steps.comparison_sim.grid
+  outputs:
+    draws: posterior_draws
+  params:
+    rates: &id001
+      se: 0.85
+      sp: 0.97
+    rates_prior_n: 200
+    event: verdict
+    seed: 7
+    structure: higher_order
+    fallback: none
+- id: comparison_fit_bifactor
+  primitive: roots/fit_measurement_model
+  inputs:
+    grid: $steps.comparison_sim.grid
+  outputs:
+    draws: posterior_draws
+  params:
+    rates: *id001
+    rates_prior_n: 200
+    event: verdict
+    seed: 7
+    structure: bifactor
+    fallback: none
+- id: comparison_loo
+  primitive: roots/compare_models
+  inputs:
+    a: $steps.comparison_fit_higher_order.draws
+    b: $steps.comparison_fit_bifactor.draws
+  outputs:
+    comparison: model_comparison
+  params:
+    clear_margin_se: $choices.clear_margin_se
+expected_outputs:
+  primary:
+    semantic_type: model_comparison
+    description: PSIS-LOO for both fits, the difference, and whether bifactor is clearly better.
+limitations:
+- 'Simulated data: a recovery says the model can find a planted answer, never what real comments hold.'
+- The recovery rule and the comparison margin are proposals (MODEL-2, MODEL-3) until Kalli rules on them.
+version: 1.0.0
+created: '2026-11-24'
+contributors:
+- Kalli A. Hale

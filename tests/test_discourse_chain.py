@@ -4,10 +4,12 @@ tests/test_discourse_chain.py
 Codebook v2.0. The whole chain, offline: the unit-test experiment run end to
 end with a replay reader that gives the known answers must agree perfectly
 on every testable indicator, and a reader that fails some answers must leave
-them out rather than count them. The condition files must be ordinary
-experiments the orchestrator can read: their method is routed, their choices
-are the method's, every reference reaches an earlier step, and each matches
-the experiment schema.
+them out rather than count them. Every file in the plot's experiments/
+folders must be an ordinary experiment the orchestrator can read: its method
+is routed, its choices are its method's, every reference reaches an earlier
+step, it matches the experiment schema, and it is what the conditions tool
+writes (D-436). The criterion run, read with the known answers, must find no
+counter-speech contradicting the record.
 """
 
 import csv
@@ -23,7 +25,9 @@ sys.path.insert(0, str(ROOT / "tests"))
 import discourse_runner  # noqa: E402
 
 PLOT = ROOT / "plots/internet/megan_2022"
-CONDITIONS = PLOT / "experiments" / "conditions"
+EXPERIMENTS = PLOT / "experiments"
+CONDITIONS = EXPERIMENTS / "conditions"
+RUNS = sorted(EXPERIMENTS.rglob("*.yml"))
 TESTS = PLOT / "unit_tests" / "discourse_unit_tests.xlsx"
 SEEDS = {"axes": "discourse_judgment_axes", "structures": "kyriarchy_structures",
          "moves": "discourse_power_moves", "output_schema": "discourse_output_schema"}
@@ -81,16 +85,34 @@ def test_every_compounding_condition_builds_a_different_prompt(tmp_path):
     assert len(hashes) == 6
 
 
-@pytest.fixture(scope="module")
-def method():
-    return yaml.safe_load((ROOT / "garden/methods/discourse/power_inversion_reading.yml").read_text())
+def test_the_criterion_run_finds_no_counter_speech_against_the_record(tmp_path):
+    """the unit tests' known answers, read through the criterion: a
+    counter-speech test read as contradicting a fact is a fault of the
+    criterion's patterns, never of the comment (D-433). ~"""
+    _, out = discourse_runner.run(EXPERIMENTS / "audits" / "discourse_criterion_unit_tests.yml", tmp_path,
+                                  {"backend": "replay", "replay_file": known_answers(tmp_path)})
+    with open(out[("criterion_unit_tests_criterion", "criterion")], newline="", encoding="utf-8") as fh:
+        rows = {(r["indicator"], r["metric"]): r for r in csv.DictReader(fh)}
+    counter = rows.get(("(any fact)", "counter_contradicting"))
+    assert counter is None or counter["value"] == "0.0", counter
+    assert ("(any fact)", "grounded_share") in rows
+    assert ("fact:exhibits", "share_contradicting") in rows
+    assert ("(not checked)", "not_checked") in rows
 
 
-@pytest.mark.parametrize("path", sorted(CONDITIONS.glob("*.yml")), ids=lambda p: p.stem)
-def test_each_condition_is_an_ordinary_experiment(path, method):
+def method_of(exp):
+    index = yaml.safe_load((ROOT / "garden/methods/index.yml").read_text())["methods"]
+    routes = {m["id"]: m["path"] for entries in index.values() for m in entries}
+    return yaml.safe_load((ROOT / "garden/methods" / routes[exp["method"]["ref"]]).read_text())
+
+
+@pytest.mark.parametrize("path", RUNS, ids=lambda p: f"{p.parent.name}/{p.stem}")
+def test_each_condition_is_an_ordinary_experiment(path):
     exp = yaml.safe_load(path.read_text())
-    assert exp["method"]["ref"] == method["id"]
+    method = method_of(exp)
     assert set(exp["choices"]) <= set(method["choices"])
+    for step in exp["steps"]:
+        assert step["primitive"] in method["requires_primitives"], (path.name, step["primitive"])
     seen = set()
     for step in exp["steps"]:
         refs = [v for v in json.dumps(step.get("inputs", {})).split('"') if v.startswith("$steps.")]
@@ -102,7 +124,7 @@ def test_each_condition_is_an_ordinary_experiment(path, method):
 def test_the_conditions_match_the_experiment_schema():
     jsonschema = pytest.importorskip("jsonschema")
     schema = yaml.safe_load((ROOT / "seeds/schemas/experiment.schema.yml").read_text())
-    for path in sorted(CONDITIONS.glob("*.yml")):
+    for path in RUNS:
         jsonschema.validate(yaml.safe_load(path.read_text()), schema)
 
 
@@ -117,5 +139,6 @@ def test_the_method_matches_the_method_schema_and_is_routed():
 def test_the_condition_files_are_what_the_tool_writes(tmp_path):
     from canopy.tools.discourse_conditions import main
     names = main(["--out", str(tmp_path)])
+    assert sorted(names) == sorted(p.relative_to(EXPERIMENTS).as_posix() for p in RUNS)
     for name in names:
-        assert (tmp_path / name).read_text() == (CONDITIONS / name).read_text(), name
+        assert (tmp_path / name).read_text() == (EXPERIMENTS / name).read_text(), name

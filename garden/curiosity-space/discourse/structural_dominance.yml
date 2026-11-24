@@ -1,0 +1,51 @@
+# ============================================================================
+# garden/curiosity-space/discourse/structural_dominance.yml
+# group 6 (D-434), from the discourse module map, section 2. a curiosity
+# is a question and declares no data. compatible_methods names only
+# methods that exist as files; an empty list says no method answers it
+# yet. follows curiosity schema v1.2.
+# ============================================================================
+
+id: structural_dominance
+domain: discourse
+question: How is the distortion connected to structures of domination?
+description: 'Inversion leans on structures of domination: gender, race, sexuality, respectability, capital,
+  fame, the stakes of punishment, sanity, ability, language, age and kinship. This asks which structures
+  carry it, which travel together, and how gender with race (misogynoir) carries it.'
+significance: A structure that carries inversion is a place to intervene, in moderation, in reporting,
+  and in law.
+sub_questions:
+  carrying_structures:
+    question: Which structures carry power reversal?
+  kyriarchy_map:
+    question: Which structures travel together?
+  misogynoir:
+    question: How does gender with race carry the reversal?
+  structure_shape:
+    question: Is power reversal one pattern above the structures, or a pattern beside them?
+compatible_methods:
+- ref: $methods/discourse/power_inversion_reading
+  fit: partial
+  description: Records the structures each judgment leans on.
+  sub_questions:
+  - carrying_structures
+- ref: $methods/discourse/measurement_model
+  fit: partial
+  description: Fits each structure as a factor, with power reversal above them.
+  sub_questions:
+  - kyriarchy_map
+  - misogynoir
+- ref: $methods/discourse/model_comparison
+  fit: partial
+  description: Compares the higher-order and bifactor structures.
+  sub_questions:
+  - structure_shape
+tags:
+- power_inversion
+- kyriarchy
+- misogynoir
+- discourse
+version: 1.0.0
+created: '2026-11-24'
+contributors:
+- Kalli A. Hale

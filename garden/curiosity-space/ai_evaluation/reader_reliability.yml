@@ -1,0 +1,30 @@
+# ============================================================================
+# garden/curiosity-space/ai_evaluation/reader_reliability.yml
+# group 6 (D-434), from the discourse module map, section 2. a curiosity
+# is a question and declares no data. compatible_methods names only
+# methods that exist as files; an empty list says no method answers it
+# yet. follows curiosity schema v1.2.
+# ============================================================================
+
+id: reader_reliability
+domain: ai_evaluation
+question: How reliably does a language model read power inversion, overt and coded?
+description: A reading is scored against known answers (unit tests) or a blind human coding, indicator
+  by indicator, with overt and coded reported apart.
+significance: Every power answer is only as good as the reader.
+sub_questions:
+  overall:
+    question: How well does the reader agree with known answers?
+  coded_gap:
+    question: How much worse is it on coded inversion than on overt?
+compatible_methods:
+- ref: $methods/discourse/power_inversion_reading
+  fit: direct
+  description: Scores a reading against the unit tests or a human coding, by register.
+tags:
+- ai_evaluation
+- reliability
+version: 1.0.0
+created: '2026-11-24'
+contributors:
+- Kalli A. Hale

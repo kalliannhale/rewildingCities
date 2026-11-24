@@ -19,6 +19,15 @@ flips each comment's coin from its pi, so the interval carries every
 comment's own outcome. The planted share is the share of planted comments
 whose true response fired, a realized share too.
 
+WHERE THE TRUTH IS (D-437). simulate_responses writes its truth beside its
+grid (<grid stem>_truth.json), because a step has one output and the
+orchestrator registers only that one. So a run names the simulated grid,
+and the truth is found beside it by simulate_responses' own truth_path, the
+one definition of the name; it is refused unless its sections are the
+grid's sections and its cells are among the grid's columns. A truth named
+directly (by hand) is read as before. Naming both is refused: two answers
+to one question.
+
 WHAT IS COMPARABLE. When the fitted structure is not the planted one, rho,
 gamma, the intercepts and the loadings are different quantities in the two
 models: they are written as not_comparable and never scored. theta and the
@@ -33,7 +42,8 @@ Per quantity, over its elements (sections, factors, cells):
                numbers (judged quantities only)
 
 Contract: canopy/pr_io.py (three args, stdout metadata).
-  inputs : {"draws": <posterior_draws>, "truth": <simulation_truth .json>}
+  inputs : {"draws": <posterior_draws>, and one of "grid": <simulated_grid> (the truth is
+            found beside it) or "truth": <simulation_truth .json>}
   output : recovery_scores (.csv): quantity, metric, value, threshold, n, note
   params : {"min_coverage": <required>, "min_correlation": <required>}
 """
@@ -50,10 +60,42 @@ except ImportError:
                        primitive_success, primitive_failure, primitive_error_handling)
 
 from roots._shared import measurement as ms
+from roots.statistics.simulate_responses import truth_path
 
 PRIMITIVE = "score_recovery"
 FIELDS = ["quantity", "metric", "value", "threshold", "n", "note"]
 JUDGED = ("theta_section", "section_share")
+
+
+def truth_problems(grid_path, truth):
+    """why a truth found beside a grid is not that grid's truth, or []. ~"""
+    with open(grid_path, newline="", encoding="utf-8") as fh:
+        rd = csv.DictReader(fh)
+        columns = set(rd.fieldnames or [])
+        sections = {r.get("section_id", "") for r in rd}
+    problems = []
+    if sections != {str(x) for x in truth.get("sections", [])}:
+        problems.append("its sections are not the grid's sections")
+    missing = [c for c in truth.get("cells", []) if c not in columns]
+    if missing:
+        problems.append(f"{len(missing)} of its cells are not columns of the grid")
+    return problems
+
+
+def find_truth(inputs):
+    """the truth's path and how it was found, from a grid or named. ~"""
+    grid = get_input(inputs, "grid", required=False)
+    named = get_input(inputs, "truth", required=False)
+    if grid and named:
+        primitive_failure("Two truths", "name the simulated grid or its truth, not both")
+    if not grid and not named:
+        primitive_failure("No truth", "name the simulated grid (its truth is found beside it) or the truth")
+    if named:
+        return named, None
+    tp = truth_path(grid)
+    if not tp.exists():
+        primitive_failure("No truth beside the grid", f"{tp.name} is not beside {grid}; was it written by simulate_responses?")
+    return str(tp), grid
 
 
 def matched(draws, truth, names_draw, names_truth):
@@ -138,8 +180,13 @@ def main():
             primitive_failure("No declared rule", f"{', '.join(missing)} have no default: a recovery is judged by "
                                                   f"numbers written in the run's params before it runs")
         arrays, meta = ms.load_draws(get_input(args["inputs"], "draws"))
-        with open(get_input(args["inputs"], "truth"), encoding="utf-8") as fh:
+        tpath, grid = find_truth(args["inputs"])
+        with open(tpath, encoding="utf-8") as fh:
             truth = json.load(fh)
+        if grid:
+            problems = truth_problems(grid, truth)
+            if problems:
+                primitive_failure("Not this grid's truth", f"{tpath}: " + "; ".join(problems))
         if meta.get("kind") != "simulated":
             primitive_failure("Not a simulation", "recovery is scored only for a fit to a simulated grid")
         if meta.get("fitted_structure") != truth.get("structure"):
@@ -155,7 +202,7 @@ def main():
         primitive_success({"output_path": args["output"], "semantic_type": "recovery_scores",
                            "data_category": "tabular", "passed": verdicts,
                            "min_coverage": float(p["min_coverage"]), "min_correlation": float(p["min_correlation"]),
-                           "fitted_structure": meta.get("fitted_structure")}, warnings=w)
+                           "fitted_structure": meta.get("fitted_structure"), "truth_path": tpath}, warnings=w)
 
 
 if __name__ == "__main__":

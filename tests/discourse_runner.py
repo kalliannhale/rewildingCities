@@ -6,7 +6,12 @@ references a discourse experiment uses ($manifest, $steps, $choices,
 $parameters, $crosswalks) and runs each step's primitive through the
 canopy/pr_io.py contract, in order. It exists so the whole chain can be
 tested offline with the replay backend; real runs go through
-python -m canopy.cli.experiment. ~
+python -m canopy.cli.experiment.
+
+It names each output as the orchestrator does (D-437): <step>_<output>.<format>,
+the format from the vocabulary in seeds/schemas, never from a list kept here,
+so a new type (posterior_draws as .npz, a sheet as .xlsx) needs no edit, and
+a step with more than one output is refused, as the orchestrator refuses it. ~
 """
 import json
 import os
@@ -20,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from canopy.orchestrator.references import load_crosswalk          # noqa: E402
 from canopy.orchestrator.registry import load_registry             # noqa: E402
+from canopy.vocabulary import Vocabulary                           # noqa: E402
 
 
 def run(experiment_path, out_dir, param_overrides=None):
@@ -28,6 +34,7 @@ def run(experiment_path, out_dir, param_overrides=None):
     plot_dir = (ROOT / exp["manifest"]).parent
     params = {**exp.get("parameters", {}), **(param_overrides or {})}
     regs = {"soil": load_registry("soil", ROOT), "roots": load_registry("roots", ROOT)}
+    vocab = Vocabulary.load(ROOT / "seeds" / "schemas")
     outputs = {}
 
     def resolve(v):
@@ -55,9 +62,10 @@ def run(experiment_path, out_dir, param_overrides=None):
         layer, name = step["primitive"].split("/")
         spec = regs[layer][name]
         path = ROOT / layer / spec.path
+        if len(step["outputs"]) != 1:
+            raise ValueError(f"step {step['id']} has {len(step['outputs'])} outputs; the orchestrator runs one")
         (out_name, stype), = step["outputs"].items()
-        ext = "json" if stype in ("annotation_prompts", "comment_labels") else "csv"
-        out = Path(out_dir) / f"{step['id']}_{out_name}.{ext}"
+        out = Path(out_dir) / f"{step['id']}_{out_name}.{vocab.get_format(stype)}"
         inputs = {k: resolve(v) for k, v in step.get("inputs", {}).items()}
         res = subprocess.run([sys.executable, str(path), json.dumps(inputs), str(out),
                               json.dumps(resolve(step.get("params", {})))],

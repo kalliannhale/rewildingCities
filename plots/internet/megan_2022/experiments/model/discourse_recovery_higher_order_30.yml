@@ -1,0 +1,79 @@
+# written by canopy/tools/discourse_conditions.py; edit the tool, not this file.
+# the discourse study (D-436). run: python -m canopy.cli.experiment <this file>
+id: discourse_recovery_higher_order_30
+name: Simulation recovery, higher_order, 30 comments per section
+description: A higher_order world of 30 sections of 30 comments is simulated, the same structure is fit,
+  and the fit is scored against what was planted (a matched recovery).
+tags:
+- discourse
+- model
+- simulation
+- recovery_higher_order_30
+- E15
+curiosity:
+  ref: $curiosity-space/discourse/section_intensity
+  sub_question: recoverable
+method:
+  ref: simulation_recovery
+city: megan_2022
+manifest: plots/internet/megan_2022/manifest.yml
+choices:
+  structure: higher_order
+  comments_per_section: 30
+  sections: 30
+parameters: {}
+steps:
+- id: recovery_higher_order_30_sim
+  primitive: roots/simulate_responses
+  inputs: {}
+  outputs:
+    grid: simulated_grid
+  params:
+    sections: $choices.sections
+    comments_per_section: $choices.comments_per_section
+    structures:
+      gender: 4
+      race: 4
+      carceral: 4
+    se: 0.85
+    sp: 0.97
+    d: 3.5
+    event: verdict
+    gamma: 0.4
+    seed: 7
+    structure: $choices.structure
+- id: recovery_higher_order_30_fit
+  primitive: roots/fit_measurement_model
+  inputs:
+    grid: $steps.recovery_higher_order_30_sim.grid
+  outputs:
+    draws: posterior_draws
+  params:
+    rates:
+      se: 0.85
+      sp: 0.97
+    rates_prior_n: 200
+    event: verdict
+    seed: 7
+    structure: $choices.structure
+- id: recovery_higher_order_30_recovery
+  primitive: roots/score_recovery
+  inputs:
+    draws: $steps.recovery_higher_order_30_fit.draws
+    grid: $steps.recovery_higher_order_30_sim.grid
+  outputs:
+    recovery: recovery_scores
+  params:
+    min_coverage: 0.85
+    min_correlation: 0.8
+expected_outputs:
+  primary:
+    semantic_type: recovery_scores
+    description: Coverage, correlation, bias and rmse against the planted values.
+limitations:
+- 'Simulated data: a recovery says the model can find a planted answer, never what real comments hold.'
+- The recovery rule and the comparison margin are proposals (MODEL-2, MODEL-3) until Kalli rules on them.
+version: 1.0.0
+created: '2026-11-24'
+contributors:
+- Kalli A. Hale

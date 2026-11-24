@@ -1,0 +1,44 @@
+# ============================================================================
+# garden/curiosity-space/discourse/criminalization_of_trauma.yml
+# group 6 (D-434), from the discourse module map, section 2. a curiosity
+# is a question and declares no data. compatible_methods names only
+# methods that exist as files; an empty list says no method answers it
+# yet. follows curiosity schema v1.2.
+# ============================================================================
+
+id: criminalization_of_trauma
+domain: discourse
+question: How likely is each comment to criminalize the trauma of the person who reported harm, and how
+  much of a section does?
+description: The baseline is that a marginalized person who reports harm most likely experienced it. This
+  asks how likely each comment is to treat that harm, or her response to it, as guilt, and what share
+  of a comment section does.
+significance: A share per section is evidence a survivor or advocate can use about a body of discourse,
+  without scoring any person in it.
+sub_questions:
+  per_comment:
+    question: How likely is each comment to contribute to the pattern (pi)?
+  per_section:
+    question: What share of a section's comments contribute to it?
+  trauma_as_guilt:
+    question: How often is a trauma response (fear, delay, a first account) read as guilt?
+compatible_methods:
+- ref: $methods/discourse/measurement_model
+  fit: partial
+  description: Gives pi per comment and the share per section, with the reader's errors in the intervals.
+  sub_questions:
+  - per_comment
+  - per_section
+- ref: $methods/discourse/power_inversion_reading
+  fit: partial
+  description: Records the trauma_as_guilt move.
+  sub_questions:
+  - trauma_as_guilt
+tags:
+- power_inversion
+- criminalization
+- discourse
+version: 1.0.0
+created: '2026-11-24'
+contributors:
+- Kalli A. Hale

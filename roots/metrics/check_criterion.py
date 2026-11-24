@@ -32,7 +32,9 @@ that resample clusters (a unit-test pair, or a comment):
 
 Entries the declaration lists as not_checked are reported as such, with no
 value. An entry still marked drafted or waiting on Kalli is scored and said
-to be.
+to be. Each row's note names the fact's tier (adjudicated, documentary,
+testimony, not_established), and a fact whose source is still to_verify is
+scored and named in a warning (D-433).
 
 Contract: canopy/pr_io.py (three args, stdout metadata).
   inputs : {"labels": <comment_labels .json>, any reader's}
@@ -122,7 +124,9 @@ def check(doc, criterion, n_boot=1000, seed=7):
         out.append({"indicator": f"fact:{e['id']}", "group": "all", "group_value": "all",
                     "metric": "share_contradicting", "value": ag.r3(v), "lo": ag.r3(lo), "hi": ag.r3(hi),
                     "n": len(keys), "n_clusters": n_cl, "ref_pos": sum(u[1] for u in units), "testable": 1,
-                    "note": f"from the record's {e['from']}" + (f"; {status}" if status else "")})
+                    "note": f"from the record's {e['from']}" + (f"; {e['tier']}" if e.get("tier") else "")
+                            + (f"; {status}" if status else "")
+                            + ("; source to_verify" if e.get("source_status") == "to_verify" else "")})
     for metric, which, what in (("grounded_share", 1, "comments whose reading inverts"),
                                 ("counter_contradicting", 2, "comments read as counter-speech")):
         ks = [k for k in keys if per[k][which]]
@@ -160,6 +164,9 @@ def main():
         if criterion.get("status") == "drafted" or waiting:
             w.warn(f"the criterion is drafted, not yet reviewed by Kalli"
                    + (f"; waiting on her call: {', '.join(waiting)}" if waiting else ""))
+        unverified = [e["id"] for e in criterion.get("entries", []) if e.get("source_status") == "to_verify"]
+        if unverified:
+            w.warn(f"scored against facts whose source is still to_verify: {', '.join(unverified)}")
         rows, n = check(doc, criterion, int(get_param(p, "bootstrap", 1000)), int(get_param(p, "seed", 7)))
         if not n:
             primitive_failure("Nothing readable", "no comment has a readable answer")

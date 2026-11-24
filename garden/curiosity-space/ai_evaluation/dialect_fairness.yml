@@ -1,0 +1,27 @@
+# ============================================================================
+# garden/curiosity-space/ai_evaluation/dialect_fairness.yml
+# group 6 (D-434), from the discourse module map, section 2. a curiosity
+# is a question and declares no data. compatible_methods names only
+# methods that exist as files; an empty list says no method answers it
+# yet. follows curiosity schema v1.2.
+# ============================================================================
+
+id: dialect_fairness
+domain: ai_evaluation
+question: Do the reader's errors fall on African American English or other dialects?
+description: Errors are split by dialect on the reference set, so a reader that misreads a dialect as
+  hostile, or as nothing, is seen.
+significance: Toxicity classifiers have been shown to misread African American English (Sap et al., 2019);
+  this instrument is checked for it from the start.
+sub_questions:
+  error_by_dialect:
+    question: Are the reader's errors more frequent on one dialect?
+compatible_methods: []
+tags:
+- ai_evaluation
+- fairness
+- dialect
+version: 1.0.0
+created: '2026-11-24'
+contributors:
+- Kalli A. Hale

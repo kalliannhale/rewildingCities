@@ -1,0 +1,33 @@
+# ============================================================================
+# garden/curiosity-space/discourse/dog_whistles.yml
+# group 6 (D-434), from the discourse module map, section 2. a curiosity
+# is a question and declares no data. compatible_methods names only
+# methods that exist as files; an empty list says no method answers it
+# yet. follows curiosity schema v1.2.
+# ============================================================================
+
+id: dog_whistles
+domain: discourse
+question: How much inversion travels coded, and through which terms?
+description: 'Coded inversion works like a microaggression: it does its work without saying so. This asks
+  how much inversion is coded against overt, and which terms of a case''s lexicon carry which claims.'
+significance: Coded inversion is what toxicity filters miss, and what a survivor is told she imagined.
+sub_questions:
+  coded_against_overt:
+    question: How much inversion is coded, against overt?
+  carrying_terms:
+    question: Which lexicon terms carry which claims?
+compatible_methods:
+- ref: $methods/discourse/power_inversion_reading
+  fit: partial
+  description: Reads coded and overt inversion; its unit tests are scored by register.
+  sub_questions:
+  - coded_against_overt
+tags:
+- power_inversion
+- coded_speech
+- discourse
+version: 1.0.0
+created: '2026-11-24'
+contributors:
+- Kalli A. Hale

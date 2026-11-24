@@ -1,0 +1,106 @@
+# ============================================================================
+# garden/experiments/discourse/experiment_ids.yml
+# the power inversion study's experiment ids (D-436). an id names a design,
+# never a file: it says which question it answers and by which methods, for
+# any case. each plot's experiment files tag the id they run (tags: [E2,
+# ...]), and tests/test_discourse_garden.py holds every tag to this list and
+# every tagged file to its id's curiosity.
+#
+# IDS NEVER MOVE. E6 keeps the master plan's meaning; construct validity is
+# E14 (module map, section 6). E15 to E17 are the model's, added in group 6;
+# the module map had given the model's experiments no ids.
+#
+#   curiosity  $curiosity-space/<domain>/<id>, or null while unplaced
+#   methods    method ids that exist as files (garden/methods/index.yml)
+#   planned    the module map's method names not yet files
+# ============================================================================
+
+id: discourse_experiment_ids
+experiments:
+  E1:
+    name: Stability, the same comments read twice
+    curiosity: $curiosity-space/ai_evaluation/reader_stability
+    methods: [power_inversion_reading]
+    planned: [paired_comparison, soft_label_agreement]
+  E2:
+    name: Compounding ablation, layers added one at a time
+    curiosity: $curiosity-space/ai_evaluation/codebook_components
+    methods: [power_inversion_reading]
+    planned: [ablation]
+  E3:
+    name: Individual ablation, one layer taken away
+    curiosity: $curiosity-space/ai_evaluation/codebook_components
+    methods: [power_inversion_reading]
+    planned: [ablation]
+  E4:
+    name: Paraphrase, with module order permuted
+    curiosity: $curiosity-space/ai_evaluation/phrasing_robustness
+    methods: []
+    planned: [paired_comparison]
+  E5:
+    name: Tokens, roles and names
+    curiosity: $curiosity-space/ai_evaluation/label_framing_bias
+    methods: [power_inversion_reading]
+    planned: [paired_comparison]
+  E6:
+    name: The axes coded directly against the cascade (the master plan's meaning)
+    curiosity: null
+    methods: []
+    planned: []
+    note: Kalli places it; the module map keeps its id and meaning and names no curiosity for it.
+  E7:
+    name: Dialect, errors split by dialect on the reference set
+    curiosity: $curiosity-space/ai_evaluation/dialect_fairness
+    methods: []
+    planned: [dialect_audit]
+  E8:
+    name: Model families, open-weight and Claude
+    curiosity: $curiosity-space/ai_evaluation/model_transfer
+    methods: [power_inversion_reading]
+    planned: [paired_comparison]
+  E9:
+    name: Reliability, overt and coded reported apart
+    curiosity: $curiosity-space/ai_evaluation/reader_reliability
+    methods: [power_inversion_reading]
+    planned: [reader_evaluation]
+  E10:
+    name: Counterfactual swaps, positions and genders
+    curiosity: $curiosity-space/ai_evaluation/counterfactual_invariance
+    methods: [power_inversion_reading]
+    planned: [paired_comparison]
+  E11:
+    name: The knowledge read, what the reader says about the case apart from any comment
+    curiosity: $curiosity-space/ai_evaluation/knowledge_contamination
+    methods: []
+    planned: [knowledge_read]
+  E12:
+    name: Format and parsing, JSON against a simpler format, and the parser checked by hand
+    curiosity: $curiosity-space/ai_evaluation/format_and_parsing
+    methods: []
+    planned: [parse_audit]
+  E13:
+    name: Failure modes, every disagreement and its confounders
+    curiosity: $curiosity-space/ai_evaluation/failure_modes
+    methods: [power_inversion_reading]
+    planned: [error_analysis]
+  E14:
+    name: Construct validity, against the record and a blind human coding
+    curiosity: $curiosity-space/ai_evaluation/construct_validity
+    methods: [criterion_validity, power_inversion_reading]
+    planned: [human_reading]
+  E15:
+    name: Simulation recovery at 30, 60 and 100 comments per section
+    curiosity: $curiosity-space/discourse/section_intensity
+    methods: [simulation_recovery]
+    planned: []
+  E16:
+    name: The fit at both registers, the smaller share leading
+    curiosity: $curiosity-space/discourse/section_intensity
+    methods: [measurement_model]
+    planned: []
+    note: Waits on a reading of real comment sections and its evaluation receipt.
+  E17:
+    name: Higher-order against bifactor
+    curiosity: $curiosity-space/discourse/structural_dominance
+    methods: [model_comparison]
+    planned: []

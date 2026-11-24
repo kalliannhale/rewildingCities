@@ -1,0 +1,30 @@
+# ============================================================================
+# garden/curiosity-space/ai_evaluation/reader_stability.yml
+# group 6 (D-434), from the discourse module map, section 2. a curiosity
+# is a question and declares no data. compatible_methods names only
+# methods that exist as files; an empty list says no method answers it
+# yet. follows curiosity schema v1.2.
+# ============================================================================
+
+id: reader_stability
+domain: ai_evaluation
+question: Does the same reader read the same text the same way twice?
+description: Repeated runs on the same comments give soft labels and a run-to-run agreement.
+significance: A reader that changes its mind measures noise.
+sub_questions:
+  run_to_run:
+    question: How often do repeated runs agree?
+compatible_methods:
+- ref: $methods/discourse/power_inversion_reading
+  fit: partial
+  description: Reads each comment several times (the runs choice); the paired comparison is not yet a
+    method.
+  sub_questions:
+  - run_to_run
+tags:
+- ai_evaluation
+- stability
+version: 1.0.0
+created: '2026-11-24'
+contributors:
+- Kalli A. Hale

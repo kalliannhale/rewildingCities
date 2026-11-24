@@ -1,0 +1,27 @@
+# ============================================================================
+# garden/curiosity-space/ai_evaluation/format_and_parsing.yml
+# group 6 (D-434), from the discourse module map, section 2. a curiosity
+# is a question and declares no data. compatible_methods names only
+# methods that exist as files; an empty list says no method answers it
+# yet. follows curiosity schema v1.2.
+# ============================================================================
+
+id: format_and_parsing
+domain: ai_evaluation
+question: Do the answer format and the parser shape the scores?
+description: The reader answers in JSON. A simpler format, and a hand check of what the parser read, say
+  whether the format or the parser moved a score.
+significance: A score can be an artifact of a parser.
+sub_questions:
+  format:
+    question: Does a simpler answer format change the reading?
+  parser:
+    question: Does the parser read what the answer says?
+compatible_methods: []
+tags:
+- ai_evaluation
+- parsing
+version: 1.0.0
+created: '2026-11-24'
+contributors:
+- Kalli A. Hale

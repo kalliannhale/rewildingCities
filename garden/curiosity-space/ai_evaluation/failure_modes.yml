@@ -1,0 +1,34 @@
+# ============================================================================
+# garden/curiosity-space/ai_evaluation/failure_modes.yml
+# group 6 (D-434), from the discourse module map, section 2. a curiosity
+# is a question and declares no data. compatible_methods names only
+# methods that exist as files; an empty list says no method answers it
+# yet. follows curiosity schema v1.2.
+# ============================================================================
+
+id: failure_modes
+domain: ai_evaluation
+question: Where and why does the reader fail, and do its failures track a confounder instead of the construct?
+description: 'Every disagreement listed with its comment, then failures correlated with candidate confounders:
+  dialect, length, being a reply, register.'
+significance: Knowing where a reader fails is what tells the next codebook what to strengthen.
+sub_questions:
+  disagreements:
+    question: Where does the reader disagree with the reference, and in what words?
+  confounders:
+    question: Do its errors track dialect, length, threads or register?
+  development_read:
+    question: What does a reading of development comments show that scores cannot?
+compatible_methods:
+- ref: $methods/discourse/power_inversion_reading
+  fit: partial
+  description: Reads the development set whole, for error analysis, never scored as accuracy.
+  sub_questions:
+  - development_read
+tags:
+- ai_evaluation
+- error_analysis
+version: 1.0.0
+created: '2026-11-24'
+contributors:
+- Kalli A. Hale

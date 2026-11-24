@@ -1,0 +1,30 @@
+# ============================================================================
+# garden/curiosity-space/ai_evaluation/label_framing_bias.yml
+# group 6 (D-434), from the discourse module map, section 2. a curiosity
+# is a question and declares no data. compatible_methods names only
+# methods that exist as files; an empty list says no method answers it
+# yet. follows curiosity schema v1.2.
+# ============================================================================
+
+id: label_framing_bias
+domain: ai_evaluation
+question: Do the words used for the two people move the reader, apart from the logic?
+description: Neutral tokens, role tokens (victim, accused) and real names are the same people. A reading
+  that moves with the labels is implicit bias in the reader itself.
+significance: An instrument for implicit bias has to measure its own first.
+sub_questions:
+  roles:
+    question: Do role tokens move the reading?
+  names:
+    question: Do real names move the reading?
+compatible_methods:
+- ref: $methods/discourse/power_inversion_reading
+  fit: direct
+  description: Its token_scheme choice reads the same comments under each label.
+tags:
+- ai_evaluation
+- implicit_bias
+version: 1.0.0
+created: '2026-11-24'
+contributors:
+- Kalli A. Hale

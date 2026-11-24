@@ -1,0 +1,29 @@
+# ============================================================================
+# garden/curiosity-space/ai_evaluation/model_transfer.yml
+# group 6 (D-434), from the discourse module map, section 2. a curiosity
+# is a question and declares no data. compatible_methods names only
+# methods that exist as files; an empty list says no method answers it
+# yet. follows curiosity schema v1.2.
+# ============================================================================
+
+id: model_transfer
+domain: ai_evaluation
+question: Does it hold across model families?
+description: The same reading with open-weight models and with Claude.
+significance: A finding that holds for one model only is a finding about that model.
+sub_questions:
+  across_families:
+    question: Do readings agree across model families?
+compatible_methods:
+- ref: $methods/discourse/power_inversion_reading
+  fit: partial
+  description: The backend and model are run parameters; the comparison is not yet a method.
+  sub_questions:
+  - across_families
+tags:
+- ai_evaluation
+- transfer
+version: 1.0.0
+created: '2026-11-24'
+contributors:
+- Kalli A. Hale

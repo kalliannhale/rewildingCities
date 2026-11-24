@@ -1,0 +1,39 @@
+# ============================================================================
+# garden/curiosity-space/ai_evaluation/construct_validity.yml
+# group 6 (D-434), from the discourse module map, section 2. a curiosity
+# is a question and declares no data. compatible_methods names only
+# methods that exist as files; an empty list says no method answers it
+# yet. follows curiosity schema v1.2.
+# ============================================================================
+
+id: construct_validity
+domain: ai_evaluation
+question: Does the instrument measure what it says it measures?
+description: Against the control case's record, against a blind human coding, and against the patterns
+  a human coder would derive.
+significance: Construct validity is the difference between a measurement and a number.
+sub_questions:
+  criterion:
+    question: Does flagged inversion have the documented record against it?
+  convergent:
+    question: Does the reading agree with a blind human coding?
+  derived_patterns:
+    question: Do the derived patterns match a human coder's judgment?
+compatible_methods:
+- ref: $methods/discourse/criterion_validity
+  fit: partial
+  description: Sets a reading against the control case's documented record.
+  sub_questions:
+  - criterion
+- ref: $methods/discourse/power_inversion_reading
+  fit: partial
+  description: Scores a reading against a blind human coding.
+  sub_questions:
+  - convergent
+tags:
+- ai_evaluation
+- validity
+version: 1.0.0
+created: '2026-11-24'
+contributors:
+- Kalli A. Hale

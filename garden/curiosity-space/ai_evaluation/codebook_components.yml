@@ -1,0 +1,30 @@
+# ============================================================================
+# garden/curiosity-space/ai_evaluation/codebook_components.yml
+# group 6 (D-434), from the discourse module map, section 2. a curiosity
+# is a question and declares no data. compatible_methods names only
+# methods that exist as files; an empty list says no method answers it
+# yet. follows curiosity schema v1.2.
+# ============================================================================
+
+id: codebook_components
+domain: ai_evaluation
+question: Which parts of the codebook make the reader better, and which only add length?
+description: The codebook is read in layers. Adding them one at a time, or taking one away from the whole,
+  measures what each layer does.
+significance: A codebook that grows without measuring its parts teaches the reader nothing new.
+sub_questions:
+  compounding:
+    question: What does each layer add, taken in order?
+  individual:
+    question: What is lost when one layer is taken away?
+compatible_methods:
+- ref: $methods/discourse/power_inversion_reading
+  fit: direct
+  description: Its codebook_layers choice runs the compounding and individual ablations.
+tags:
+- ai_evaluation
+- ablation
+version: 1.0.0
+created: '2026-11-24'
+contributors:
+- Kalli A. Hale

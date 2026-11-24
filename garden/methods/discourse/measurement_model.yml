@@ -1,0 +1,103 @@
+# ============================================================================
+# garden/methods/discourse/measurement_model.yml
+# the measurement model of the power inversion study (group 5, D-426 to
+# D-429), as a method (D-435). follows seeds/schemas/method.schema.yml.
+# the module map's higher_order_esem and bifactor_esem are one method here:
+# the structure is a choice of the same primitive, and the pre-committed
+# fallback (the general factor) lives inside that primitive, so splitting
+# them would write the ladder twice.
+# ============================================================================
+
+id: measurement_model
+name: The measurement model of power inversion in comment sections
+domain: discourse
+kind: experiment
+version: 1.0.0
+created: '2026-11-24'
+contributors: [Kalli A. Hale]
+
+description: >
+  A judgment grid is fit by a Bayesian factor model. Each comment's cells
+  (axis by structure) are noisy signs of the structures of domination it
+  leans on, and the structures are signs of power reversal above them. The
+  reader's error rates, measured against a reference, enter as priors, so a
+  section's intensity (theta) and its share of comments that invert power
+  carry the reader's mistakes in their intervals. When a fit does not
+  converge, the general factor alone is fit in its place, and the receipt
+  says so.
+
+diagram: |
+  grid ─► fit_measurement_model ─► posterior draws ─► profile_sections
+           ▲ structure, register,      (theta, pi, shares)
+           │ error rates from an evaluation receipt
+
+interpretation: >
+  Theta ranks sections by how intensely their comments invert power, with an
+  interval. The share is the weighted share of a section's comments that
+  invert power, counted as outcomes, not averaged as chances (D-432). Neither
+  says what happened in the case, and neither scores a commenter. Every real
+  fit runs at both registers, and the smaller share leads (D-429).
+
+answers_question_types:
+  - How intensely does each comment section invert power?
+  - Which structures of domination does the inversion run through?
+
+references:
+  - citation: Asparouhov, T., and Muthén, B. (2009). Exploratory structural equation modeling. Structural Equation Modeling 16(3).
+    note: ESEM; cross-loadings are given small-variance priors here, its Bayesian form.
+
+choices:
+  structure:
+    name: Model structure
+    description: >
+      higher_order is the plan of record: structure factors with power
+      reversal above them. bifactor is the comparison: power reversal beside
+      the structure factors. general is the pre-committed fallback, one
+      factor alone, and is what a non-converging fit is replaced by.
+    options:
+      higher_order: null
+      bifactor: null
+      general: null
+    default: higher_order
+  register:
+    name: Which register's error rates
+    description: >
+      The reader's sensitivity and specificity on overt or on coded
+      inversion, from the evaluation receipt. Every real fit is run at both;
+      the smaller share leads, because a lower sensitivity assumes more
+      missed positives and raises the share (D-429).
+    options:
+      overt: null
+      coded: null
+    default: overt
+
+requires_primitives:
+  - roots/fit_measurement_model
+  - roots/profile_sections
+
+requires_data:
+  - name: grid
+    type: tabular
+    semantic_types: [judgment_grid]
+    description: A reading of real comments, one row of cells per comment.
+    role: What the model is fit to.
+  - name: comments
+    type: tabular
+    semantic_types: [masked_comments]
+    description: The masked comments the grid was read from, carrying section and weight.
+    role: Which section each comment belongs to, and its weight.
+  - name: scores
+    type: tabular
+    semantic_types: [agreement_scores]
+    description: The reader's evaluation receipt.
+    role: The reader's error rates, as priors.
+
+produces:
+  - name: draws
+    semantic_type: posterior_draws
+    data_category: tabular
+    description: Posterior draws, comment-level, so aggregate-only.
+  - name: profiles
+    semantic_type: section_profile
+    data_category: tabular
+    description: One profile per section.

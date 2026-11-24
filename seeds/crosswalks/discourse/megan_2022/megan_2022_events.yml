@@ -36,8 +36,8 @@ events:
     date: "2023-08-08"
     timezone: America/Los_Angeles
     what: PERSON_B was sentenced to ten years in state prison.
-    source: ABC News, 2025-12-02, in passing
-    status: to_verify
+    source: Los Angeles County District Attorney, news release of 2023-08-08
+    status: sourced
   - id: appeal_affirmed
     date: "2025-11-12"
     timezone: America/Los_Angeles
@@ -55,5 +55,5 @@ events:
     date: "2026-02-25"
     timezone: America/Los_Angeles
     what: the California Supreme Court denied review.
-    source: California Courts newsroom (undated in the search result); Leadership, which dates it Wednesday 2026-02-25
+    source: California Courts newsroom (undated on the page); Leadership and XXL date it Wednesday 2026-02-25, XXL from the appellate docket (appellatecases.courtinfo.ca.gov), which is the primary source to check
     status: to_verify

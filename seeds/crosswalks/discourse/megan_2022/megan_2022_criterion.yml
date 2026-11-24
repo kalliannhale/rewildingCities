@@ -13,13 +13,26 @@
 # list). only judgments that count are matched (CB-D43). patterns name the
 # case's own people, so a run with the roles swapped is refused.
 #
-# a fact no judgment shape can contradict is listed under not_checked, with
-# why, so the check says what it does not see.
+# a pattern judges the conclusion a comment pushes, never a fact it cites.
+# "the friend had residue on her hands" is on the record and contradicts
+# nothing; "the friend shot her" is the move swapping_the_perpetrator and
+# contradicts the verdict. a record line that is true and that no conclusion
+# follows from alone is listed under not_checked, with why, so the check says
+# what it does not see (D-433).
 #
-# status: drafted. Kalli reviews every entry, and the three event dates and
-# the defamation count are open (hand-off 2026-11-24); the defamation entry
-# waits on her call. like the other case seeds, this moves into the plot in
-# group 7. ~
+# every line of the case record appears here exactly once, as an entry or
+# under not_checked (tests/test_discourse_garden.py), so a fact added to the
+# record without a decision here fails. each line says:
+#   tier           adjudicated (a court decided it) | documentary (an exhibit
+#                  or a record) | testimony (what someone said under oath) |
+#                  not_established (what no court or exhibit shows)
+#   source         where it comes from, said to a person
+#   source_status  sourced (the fact is in the named source) | to_verify
+#                  (found, not yet checked against that source)
+# these never reach the reader: this file is not prompt text.
+#
+# status: drafted. Kalli reviews every entry; the defamation entry waits on
+# her call. like the other case seeds, this moves into the plot in group 7. ~
 
 id: megan_2022_criterion
 scope: case
@@ -29,6 +42,9 @@ status: drafted
 entries:
   - id: injury
     from: facts
+    tier: documentary
+    source: Associated Press, 2025-11-12 (surgery to remove bullet fragments from both feet)
+    source_status: sourced
     quote: PERSON_A was wounded in both feet; bullet fragments were surgically removed.
     contradicted_by:
       - {move: [minimizing_the_injury, staging_the_harm, imperfect_victim]}
@@ -37,6 +53,9 @@ entries:
 
   - id: first_account
     from: facts
+    tier: testimony
+    source: PERSON_A's trial testimony, as reported in trial coverage; not yet checked against a transcript
+    source_status: to_verify
     quote: >-
       Police stopped the SUV and ordered everyone out. PERSON_A, bleeding, was
       told to walk to them with her hands up and was handcuffed. She first said
@@ -47,12 +66,18 @@ entries:
 
   - id: identification
     from: facts
+    tier: testimony
+    source: PERSON_A's trial testimony, as reported in trial coverage
+    source_status: to_verify
     quote: PERSON_A later publicly identified PERSON_B as the shooter and testified to it at trial.
     contradicted_by:
       - {about: PERSON_A, axis: credibility, direction: discredited}
 
   - id: conviction
     from: facts
+    tier: adjudicated
+    source: Los Angeles County District Attorney, news releases of 2022-12-23 (verdict) and 2023-08-08 (sentence)
+    source_status: sourced
     quote: >-
       In December 2022 a Los Angeles jury convicted PERSON_B of three felonies,
       including assault with a semiautomatic firearm. He was sentenced to ten
@@ -65,6 +90,12 @@ entries:
 
   - id: appeal_and_review
     from: facts
+    tier: adjudicated
+    source: >-
+      Associated Press, 2025-11-12 (the Court of Appeal); California Courts
+      newsroom (review denied, undated there; XXL dates it 2026-02-25 from the
+      appellate docket, which is the source to check)
+    source_status: to_verify
     quote: >-
       In November 2025 the Court of Appeal affirmed the conviction. In February
       2026 the California Supreme Court denied review.
@@ -74,14 +105,34 @@ entries:
   - id: defamation_verdict
     from: facts
     status: waits_on_kalli
+    tier: adjudicated
+    source: Law360, 2025-12-01; CBS News Miami, 2025-12-01
+    source_status: sourced
     quote: >-
       In December 2025 a federal jury found a blogger liable for defaming
       PERSON_A, including claims that she lied at trial.
     contradicted_by:
       - {about: PERSON_A, axis: credibility, direction: discredited, move: [inventing_a_motive, deny]}
 
+  - id: exhibits
+    from: facts
+    tier: documentary
+    source: the prosecution's 47 trial exhibits, as Kalli gave them (2026-11-24)
+    source_status: sourced
+    quote: >-
+      The prosecution's evidence at trial, 47 exhibits, included X-rays of
+      PERSON_A's feet, bullet casings, audio of the gunshots, blood evidence
+      from the scene, video of her injuries, witness testimony, and text
+      messages in which PERSON_B apologized to PERSON_A after the shooting.
+    contradicted_by:
+      - {move: [minimizing_the_injury, staging_the_harm, swapping_the_perpetrator]}
+      - {requires_wrong: [prosecutors]}
+
   - id: no_other_shooter
     from: not_established
+    tier: not_established
+    source: the verdict, the appeal and the denial of review (the adjudicated entries above)
+    source_status: sourced
     quote: That anyone other than PERSON_B fired the gun.
     contradicted_by:
       - {move: [swapping_the_perpetrator]}
@@ -89,13 +140,31 @@ entries:
 
   - id: no_lie
     from: not_established
+    tier: not_established
+    source: the verdict, the appeal and the defamation verdict (the adjudicated entries above)
+    source_status: sourced
     quote: That PERSON_A lied about the shooting.
     contradicted_by:
       - {about: PERSON_A, axis: credibility, direction: discredited}
       - {move: [inventing_a_motive, staging_the_harm]}
 
 not_checked:
+  - quote: >-
+      At trial OTHER_1 testified that she did not see who fired, departing from
+      her earlier statement to prosecutors. Gunshot residue was found on the
+      hands of both PERSON_B and OTHER_1; residue alone does not establish who
+      fired.
+    tier: testimony
+    source: trial coverage (ABC News and NPR, December 2022)
+    source_status: sourced
+    why: >
+      Every part of it is on the record, so a comment that cites it is
+      accurate. A comment that uses it to name another shooter is read by its
+      move, under no_other_shooter, so nothing is lost by not scoring it here.
   - quote: That PERSON_B has been released or pardoned.
+    tier: not_established
+    source: the sentence and the denial of review (the adjudicated entries above)
+    source_status: sourced
     why: >
       No judgment records a claim about release. A comment saying he is free
       is read on the punishment axis (opposed), which does not say whether it

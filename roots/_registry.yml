@@ -963,10 +963,12 @@ primitives:
     description: >
       A fit to a simulated grid against its truth: coverage, correlation,
       bias and rmse per quantity; theta and the section shares judged by
-      numbers the run must declare.
+      numbers the run must declare. The truth is named, or found beside the
+      simulated grid a run names (D-437); exactly one of the two.
     inputs:
       - {name: draws, semantic_types: [posterior_draws], required: true}
-      - {name: truth, semantic_types: [simulation_truth], required: true}
+      - {name: grid, semantic_types: [simulated_grid], required: false}
+      - {name: truth, semantic_types: [simulation_truth], required: false}
     outputs: {semantic_type: recovery_scores, data_category: tabular}
     params:
       min_coverage: {type: number, required: true}

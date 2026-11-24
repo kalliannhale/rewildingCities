@@ -1,0 +1,44 @@
+# ============================================================================
+# garden/curiosity-space/discourse/base_rate_distortion.yml
+# group 6 (D-434), from the discourse module map, section 2. a curiosity
+# is a question and declares no data. compatible_methods names only
+# methods that exist as files; an empty list says no method answers it
+# yet. follows curiosity schema v1.2.
+# ============================================================================
+
+id: base_rate_distortion
+domain: discourse
+question: How far does the discourse go against the base rates and the record?
+description: Distortion is measured against measurable base rates of power and violence, and on a control
+  case against its documented record. This asks how far comments make rarer harms larger, how many parties
+  their accounts need to be wrong, and how often their conclusions point against a documented fact.
+significance: Distance from the base rates is what turns an opinion into a measurable distortion.
+sub_questions:
+  scale_inversion:
+    question: How often are rarer harms (a false report) made larger than common ones?
+  conspiracy_burden:
+    question: How many parties does an account need to be lying or wrong?
+  record_discredited:
+    question: How often does a comment's conclusion point against a documented fact?
+compatible_methods:
+- ref: $methods/discourse/power_inversion_reading
+  fit: partial
+  description: Records the inverting_the_scale move and the parties an account needs to be wrong.
+  sub_questions:
+  - scale_inversion
+  - conspiracy_burden
+- ref: $methods/discourse/criterion_validity
+  fit: partial
+  description: On a control case, the share of comments whose conclusion points against each documented
+    fact.
+  sub_questions:
+  - record_discredited
+tags:
+- power_inversion
+- base_rates
+- record
+- discourse
+version: 1.0.0
+created: '2026-11-24'
+contributors:
+- Kalli A. Hale

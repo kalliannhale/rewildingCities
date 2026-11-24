@@ -1,5 +1,5 @@
 # written by canopy/tools/discourse_conditions.py; edit the tool, not this file.
-# codebook v2.0 (CB-D37). run: python -m canopy.cli.experiment <this file>
+# the discourse study (D-436). run: python -m canopy.cli.experiment <this file>
 id: discourse_unit_tests_e2_l2
 name: Discourse unit tests, e2_l2
 description: 'E2, compounding: layers 1 to 2. The reader reads the unit tests; its grid is scored against
@@ -9,9 +9,10 @@ tags:
 - codebook_v2
 - unit_tests
 - e2_l2
+- E2
 curiosity:
-  ref: $curiosity-space/discourse/power_inversion_in_discourse
-  sub_question: reader_reliability
+  ref: $curiosity-space/ai_evaluation/codebook_components
+  sub_question: compounding
 method:
   ref: power_inversion_reading
 city: megan_2022

@@ -1,5 +1,5 @@
 # ═══════════════════════════════════════════════════════════════════════════════
-# CURIOSITY SCHEMA v1.1
+# CURIOSITY SCHEMA v1.2
 # A curiosity declares what we want to know — domain-specific but method-agnostic.
 # Pure inquiry, no implementation details.
 # seeds/schemas/curiosity.schema.yml
@@ -10,6 +10,13 @@
 # them. The schema stays open (no additionalProperties: false), because
 # existing curiosities carry fields such as `references` that are not yet
 # declared; closing it is a separate decision.
+#
+# v1.2 (2026-11-24, D-434): the ai_evaluation domain, for questions about an
+# instrument that reads text with a language model (is the reader reliable,
+# stable, fair across dialects), asked of any reader and any body of text.
+# Its curiosities are answered by methods of other domains, as the reader
+# family is by the discourse methods; no method needs the domain yet, so the
+# method schema is unchanged.
 # ═══════════════════════════════════════════════════════════════════════════════
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
@@ -35,7 +42,7 @@ properties:
 
   domain:
     type: string
-    enum: [thermal, landscape, hydrology, biodiversity, equity, air_quality, perception, policy, information, discourse]
+    enum: [thermal, landscape, hydrology, biodiversity, equity, air_quality, perception, policy, information, discourse, ai_evaluation]
     description: Scientific domain this curiosity belongs to
 
   tags:

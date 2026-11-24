@@ -1,0 +1,61 @@
+# ============================================================================
+# garden/methods/discourse/model_comparison.yml
+# two fits of the same comments and cells, compared by PSIS-LOO (group 5,
+# D-428), as a method (D-435). follows seeds/schemas/method.schema.yml.
+# ============================================================================
+
+id: model_comparison
+name: Comparing two structures of the measurement model
+domain: discourse
+kind: experiment
+version: 1.0.0
+created: '2026-11-24'
+contributors: [Kalli A. Hale]
+
+description: >
+  The same grid is fit twice, as higher_order and as bifactor, and the two
+  are compared by leave-one-out predictive accuracy (PSIS-LOO, written out
+  and checked against exact leave-one-out). The second is clearly better
+  only when it wins by more than the declared margin, in standard errors.
+  The general factor fits different cells, so that pair is refused.
+
+diagram: |
+  grid ─┬─► fit (higher_order) ─┐
+        └─► fit (bifactor) ─────┴─► compare_models ─► model_comparison
+
+interpretation: >
+  Says which structure predicts held-out comments better, by how much, and
+  whether that clears the margin declared before the run (MODEL-3). A high
+  Pareto k count means leave-one-out by comment is unreliable for this fit,
+  and K-fold by section is the remedy (carried forward).
+
+answers_question_types:
+  - Is power inversion better described as one pattern above the structures, or as a pattern beside them?
+
+choices:
+  clear_margin_se:
+    name: The margin, in standard errors
+    description: >
+      How many standard errors of the difference the second fit must win by
+      to be clearly better. The primitive has no default on purpose; a run
+      writes the number before it runs. Claude's proposal is 2 (MODEL-3,
+      Kalli's call).
+    type: number
+
+requires_primitives:
+  - roots/simulate_responses
+  - roots/fit_measurement_model
+  - roots/compare_models
+
+requires_data:
+  - name: grid
+    type: tabular
+    semantic_types: [judgment_grid, simulated_grid]
+    description: A reading of real comments, or a simulated grid.
+    role: What both fits are fit to.
+
+produces:
+  - name: comparison
+    semantic_type: model_comparison
+    data_category: tabular
+    description: PSIS-LOO for both fits, the difference, its standard error and the verdict.

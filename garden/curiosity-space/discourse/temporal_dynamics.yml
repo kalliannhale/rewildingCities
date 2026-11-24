@@ -1,0 +1,36 @@
+# ============================================================================
+# garden/curiosity-space/discourse/temporal_dynamics.yml
+# group 6 (D-434), from the discourse module map, section 2. a curiosity
+# is a question and declares no data. compatible_methods names only
+# methods that exist as files; an empty list says no method answers it
+# yet. follows curiosity schema v1.2.
+# ============================================================================
+
+id: temporal_dynamics
+domain: discourse
+question: How does inversion move over time, around the events of the case?
+description: 'Discourse rises and falls around the events of a case: a verdict, an appeal, a civil verdict,
+  a denial of review. This asks how inversion moves before and after each event, in quiet periods against
+  spikes, and within a section over time.'
+significance: If inversion rises after the record grows stronger, the record is not what drives it.
+sub_questions:
+  around_events:
+    question: How does inversion change before and after each event?
+  quiet_and_spikes:
+    question: Do quiet periods invert differently from spikes?
+  within_section_drift:
+    question: Do a section's later comments invert more than its earlier ones?
+compatible_methods:
+- ref: $methods/discourse/measurement_model
+  fit: partial
+  description: Gives gamma, the before and after contrast for one event.
+  sub_questions:
+  - around_events
+tags:
+- power_inversion
+- time
+- discourse
+version: 1.0.0
+created: '2026-11-24'
+contributors:
+- Kalli A. Hale

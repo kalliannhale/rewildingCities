@@ -15,7 +15,7 @@ The model: everything between a judgment grid and a section's θ (D-426 to D-431
 | one profile per section | `roots/metrics/profile_sections.py` | section_profile |
 | indicators over time | `roots/metrics/profile_time.py` | temporal_profile |
 
-Shared code: `roots/_shared/measurement.py` (the items, the three-cell rule, error rates from a receipt, one numpy predictor for the three structures, π, R-hat and PSIS-LOO written out, the draws file). `soil/transform/derive_judgments.py` gained `directions_of`, beside the grid and never in it. Tests: `tests/test_discourse_model.py` (17, two of them only where PyMC is installed).
+Shared code: `roots/_shared/measurement.py` (the items, the three-cell rule, error rates from a receipt, one numpy predictor for the three structures, π, R-hat and PSIS-LOO written out, the draws file). `soil/transform/derive_judgments.py` gained `directions_of`, beside the grid and never in it. Tests: `tests/test_discourse_model.py` (19 after D-432, two of them only where PyMC is installed).
 
 **The ladder (D-426).** higher_order is the plan of record, bifactor its comparison, the general factor alone the pre-committed fallback, fit in its place when any R-hat is above 1.01 or there is any divergence. Descriptive profiles sit beneath both and need no fit.
 
@@ -29,7 +29,7 @@ Shared code: `roots/_shared/measurement.py` (the items, the three-cell rule, err
 | A: 30 x 30, general planted, general fit, 2000/2000 chains | converged; θ coverage 0.967, r 0.665; share bias -0.004, coverage 0.80, r 0.755 |
 | B: 30 x 30, higher_order planted and fit, 2000/2000 chains | converged (R-hat 1.005); θ coverage 0.933, r 0.783; share bias +0.052, coverage 0.60, r 0.879 |
 
-**Found, not yet fixed: the share intervals are too narrow (D-432).** `measurement.weighted_share_draws` averages each comment's π inside a draw, so the interval holds the uncertainty in the probabilities but not the coin flip of each comment's outcome. Run A is the proof: the model fit the world it assumes, its share was unbiased (-0.004), and coverage was still 0.80. The fix draws each comment's z from its π inside every draw, seeded. Also: a correlation over planted values that do not vary must be blank (g printed 0.0 from floating-point noise); `score_recovery` must write "not comparable" for ρ, γ, d and the loadings when the planted and fitted structures differ; and 2000 tune, 2000 draws, target_accept 0.95 become the fit's defaults (run B converged cleanly with them). Add a test: a matched simulation whose share coverage is checked.
+**Found and fixed: the share intervals were too narrow (D-432).** `measurement.weighted_share_draws` averaged each comment's π inside a draw, so the interval held the uncertainty in the probabilities but not the coin flip of each comment's outcome. Run A was the proof: the model fit the world it assumes, its share was unbiased (-0.004), and coverage was still 0.80. `realized_share_draws` now draws each comment's z from its π inside every draw, seeded by the section's name; `score_recovery` and `profile_sections` use it. With π known exactly, the old interval covered the realized share 0% of the time and the new one 98.5% (200 constructed sections). Also in D-432: a correlation over planted values that do not vary is blank; `score_recovery` writes not_comparable for ρ, γ, d and the loadings when the planted and fitted structures differ; 2000 tune, 2000 draws and target_accept 0.95 are the fit's defaults. Runs A and B are rescored under the fix in the D-432 ledger entry.
 
 **Read, not a bug:** θ intervals are honest (coverage above 0.93) but 30 comments per section ranks sections only moderately (r 0.67 to 0.78). Simulating 60 and 100 comments per section tells the report how many a section needs. ρ came back high in B (+0.29) under the Beta(2,2) prior with 30 sections; it belongs in MODEL-1.
 
@@ -43,7 +43,6 @@ Shared code: `roots/_shared/measurement.py` (the items, the three-cell rule, err
 
 ## Carried forward
 
-- **D-432 first**, before group 6: the share fix and the three small ones above.
 - **TOX-1.** `compare_toxicity` writes 0 for both "beyond" and "inconclusive"; only its note tells them apart.
 - **LOO by comment** can run high Pareto k (each comment has its own latents); the count is reported, K-fold by section is the remedy.
 - **The general factor and a structured fit use different cells**, so `compare_models` refuses that pair; higher_order against bifactor is unaffected.
@@ -51,12 +50,6 @@ Shared code: `roots/_shared/measurement.py` (the items, the three-cell rule, err
 - **AUD-1, E12's format comparison, the runner's xlsx** (from group 4).
 
 ## The steps left
-
-**D-432, the share fix.** Small; one zip. Read first:
-
-```
-zip ~/Downloads/share_fix_read.zip roots/_shared/measurement.py roots/metrics/score_recovery.py roots/metrics/profile_sections.py roots/statistics/fit_measurement_model.py tests/test_discourse_model.py field-guide/docs/progress/discourse/group-5-model.md
-```
 
 **Group 6, the garden.** The curiosities (power and reader families) and methods of the module map as files, one experiment-id registry (ids never move: E6 the cascade check, E11 the knowledge read, E12 format and parsing, E13 failure modes, E14 construct validity), then experiment files for the audits and the model: simulation recovery at 30, 60 and 100 comments per section; the fit at both registers; the higher_order against bifactor comparison. The open fork: whether these live as new condition kinds in `canopy/tools/discourse_conditions.py` or as hand-written experiments beside it. Read first:
 
@@ -74,7 +67,7 @@ zip ~/Downloads/plot_refs_read.zip canopy/orchestrator/references.py canopy/orch
 
 ## How Kalli works (the parts that matter here)
 
-Unchanged: design first, about four forks as a tree with intuitions; revise each against error and drift when she says go; Claude writes the code until delivery and delivers zips to `~/Documents`; read zips go to `~/Downloads`; read every schema, registry, test and caller first; a baseline checker before every full unzip; numbered commands, each explained in plain words; guarded commits; ledger entries with `cat >>`; grep before minting. No em dashes, no inline shell comments, quote every glob, and a data check is a read. Primitives run by hand need `PYTHONPATH=.` from the repo root. To print a long table, use `python -c "import csv,sys; [print(' | '.join(r)) for r in csv.reader(open(sys.argv[1]))]" <file>`, since `column` collapses empty cells. Next: **D-432**.
+Unchanged: design first, about four forks as a tree with intuitions; revise each against error and drift when she says go; Claude writes the code until delivery and delivers zips to `~/Documents`; read zips go to `~/Downloads`; read every schema, registry, test and caller first; a baseline checker before every full unzip; numbered commands, each explained in plain words; guarded commits; ledger entries with `cat >>`; grep before minting. No em dashes, no inline shell comments, quote every glob, and a data check is a read. Primitives run by hand need `PYTHONPATH=.` from the repo root. To print a long table, use `python -c "import csv,sys; [print(' | '.join(r)) for r in csv.reader(open(sys.argv[1]))]" <file>`, since `column` collapses empty cells. Next: **D-433**, group 6.
 
 ## What not to redo (lessons from group 5)
 

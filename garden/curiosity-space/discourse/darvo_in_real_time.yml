@@ -1,0 +1,31 @@
+# ============================================================================
+# garden/curiosity-space/discourse/darvo_in_real_time.yml
+# group 6 (D-434), from the discourse module map, section 2. a curiosity
+# is a question and declares no data. compatible_methods names only
+# methods that exist as files; an empty list says no method answers it
+# yet. follows curiosity schema v1.2.
+# ============================================================================
+
+id: darvo_in_real_time
+domain: discourse
+question: Can DARVO be named in a party's own statement, as it happens?
+description: The reported person's own posts, interviews or songs about the report can deny, attack and
+  reverse. This asks whether the instrument can read those statements as it reads comments.
+significance: Naming DARVO when it happens, not years later, is what an advocate needs.
+sub_questions:
+  own_statements:
+    question: Does a party's own statement about the report deny, attack or reverse?
+compatible_methods:
+- ref: $methods/discourse/power_inversion_reading
+  fit: partial
+  description: Reads a statement as it reads a comment; no statements are acquired yet.
+  sub_questions:
+  - own_statements
+tags:
+- power_inversion
+- darvo
+- discourse
+version: 1.0.0
+created: '2026-11-24'
+contributors:
+- Kalli A. Hale

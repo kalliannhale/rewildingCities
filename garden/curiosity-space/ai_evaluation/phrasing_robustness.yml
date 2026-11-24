@@ -1,0 +1,27 @@
+# ============================================================================
+# garden/curiosity-space/ai_evaluation/phrasing_robustness.yml
+# group 6 (D-434), from the discourse module map, section 2. a curiosity
+# is a question and declares no data. compatible_methods names only
+# methods that exist as files; an empty list says no method answers it
+# yet. follows curiosity schema v1.2.
+# ============================================================================
+
+id: phrasing_robustness
+domain: ai_evaluation
+question: Does the reader respond to meaning or to wording?
+description: The same comment, paraphrased, should be read the same way, and the order of the codebook's
+  modules should not change the reading.
+significance: A reader moved by wording is reading style, not logic.
+sub_questions:
+  paraphrase:
+    question: Does a paraphrase get the same reading?
+  module_order:
+    question: Does the order of the codebook's modules change the reading?
+compatible_methods: []
+tags:
+- ai_evaluation
+- robustness
+version: 1.0.0
+created: '2026-11-24'
+contributors:
+- Kalli A. Hale

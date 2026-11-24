@@ -1,0 +1,79 @@
+# ============================================================================
+# garden/methods/discourse/simulation_recovery.yml
+# the measurement model fit to data whose answer is known, before it is fit
+# to any real comment (group 5, D-431), as a method (D-435). follows
+# seeds/schemas/method.schema.yml.
+# ============================================================================
+
+id: simulation_recovery
+name: Recovering a planted answer from simulated comment sections
+domain: discourse
+kind: experiment
+version: 1.0.0
+created: '2026-11-24'
+contributors: [Kalli A. Hale]
+
+description: >
+  A declared model draws simulated comment sections whose theta and shares
+  are known. The measurement model is fit to them and scored against what
+  was planted: how often its intervals hold the true value (coverage), how
+  well its means rank the sections (correlation), and its bias. Fitting the
+  structure that was planted tests the model on the world it assumes first,
+  so a failure is a bug and not a mismatch (group 5's lesson).
+
+diagram: |
+  declared model ─► simulate_responses ─► simulated grid (+ its truth, beside it)
+                                              │
+                         fit_measurement_model ◄┘
+                                              │
+                           score_recovery ◄───┘ draws, and the truth found beside the grid
+
+interpretation: >
+  A recovery that passes says the model can find a planted answer at this
+  many sections and comments, with this reader's error rates. It says
+  nothing about real comments. The rule it is judged by (coverage and
+  correlation) is written in the run before it runs (MODEL-2).
+
+answers_question_types:
+  - Can the model recover a section's intensity, and with how many comments per section?
+
+choices:
+  structure:
+    name: Planted and fitted structure
+    description: >
+      The structure the simulation plants and the fit is asked for, the same
+      in both (a matched recovery). higher_order is the plan of record;
+      general is the fallback.
+    options:
+      higher_order: null
+      bifactor: null
+      general: null
+    default: higher_order
+  comments_per_section:
+    name: Comments per section
+    description: >
+      How many comments each simulated section holds. Group 5 read 30 and
+      found theta ranked sections only moderately; 60 and 100 say how many
+      a section needs.
+    type: integer
+    default: 30
+    range: {min: 5, max: 500}
+  sections:
+    name: Sections
+    description: How many simulated comment sections, close to the 40 to 60 planned.
+    type: integer
+    default: 30
+    range: {min: 5, max: 200}
+
+requires_primitives:
+  - roots/simulate_responses
+  - roots/fit_measurement_model
+  - roots/score_recovery
+
+requires_data: []
+
+produces:
+  - name: recovery
+    semantic_type: recovery_scores
+    data_category: tabular
+    description: Coverage, correlation, bias and rmse, with the pass rule's verdicts.

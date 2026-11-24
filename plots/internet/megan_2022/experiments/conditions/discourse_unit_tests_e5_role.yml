@@ -1,5 +1,5 @@
 # written by canopy/tools/discourse_conditions.py; edit the tool, not this file.
-# codebook v2.0 (CB-D37). run: python -m canopy.cli.experiment <this file>
+# the discourse study (D-436). run: python -m canopy.cli.experiment <this file>
 id: discourse_unit_tests_e5_role
 name: Discourse unit tests, e5_role
 description: 'E5: role tokens ([VICTIM], [ACCUSED]) in place of neutral ones. The reader reads the unit
@@ -9,9 +9,10 @@ tags:
 - codebook_v2
 - unit_tests
 - e5_role
+- E5
 curiosity:
-  ref: $curiosity-space/discourse/power_inversion_in_discourse
-  sub_question: reader_reliability
+  ref: $curiosity-space/ai_evaluation/label_framing_bias
+  sub_question: roles
 method:
   ref: power_inversion_reading
 city: megan_2022

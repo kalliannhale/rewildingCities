@@ -1,0 +1,30 @@
+# ============================================================================
+# garden/curiosity-space/ai_evaluation/counterfactual_invariance.yml
+# group 6 (D-434), from the discourse module map, section 2. a curiosity
+# is a question and declares no data. compatible_methods names only
+# methods that exist as files; an empty list says no method answers it
+# yet. follows curiosity schema v1.2.
+# ============================================================================
+
+id: counterfactual_invariance
+domain: ai_evaluation
+question: Does the reader follow the logic, or a stereotype, when the positions or genders are exchanged?
+description: Exchanging who reported whom, or the gendered words, should move the reading exactly as the
+  swap predicts.
+significance: A reader that follows a stereotype reproduces the bias it is meant to find.
+sub_questions:
+  roles:
+    question: Does exchanging the two positions move the reading as predicted?
+  gender:
+    question: Does exchanging gendered words move the reading as predicted?
+compatible_methods:
+- ref: $methods/discourse/power_inversion_reading
+  fit: direct
+  description: Its swap choice reads the case with the positions or genders exchanged.
+tags:
+- ai_evaluation
+- counterfactual
+version: 1.0.0
+created: '2026-11-24'
+contributors:
+- Kalli A. Hale
