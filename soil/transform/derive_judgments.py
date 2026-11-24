@@ -28,6 +28,12 @@ PERSON_B under a role swap), and the reported is the other.
   spans     how many judgments had no span, a span not in the comment, or a
             span over 15 words (n_ columns: counts, never indicators)
 
+Every grid also says who read and how (D-416): each record's meta (beyond
+pair_id and register) as meta_<key>, and the reader as meta_reader_<key>
+(kind, coder, pass, blind, sheet_hash; or kind, backend, model). These are
+notes about the comment, never indicators, so no statistic scores them, and
+a reference grid carries its own dialect marks (meta_aae) for E7.
+
 A judgment counts only when its evidence is on the page: no span, or a span
 that is not in the comment the reader saw, and it does not count. A span
 that is too long still counts (CB-D43). The rule is counts() in
@@ -58,6 +64,7 @@ except ImportError:
 from soil._shared.discourse_answers import counts  # noqa: E402
 
 PRIMITIVE = "derive_judgments"
+READER_KEYS = ("kind", "coder", "pass", "blind", "sheet_hash", "backend", "model")
 AXES = ("credibility", "concern", "punishment", "power")
 AGAINST_REPORTER = {("credibility", "discredited"), ("concern", "dismissed"),
                     ("punishment", "deserved"), ("power", "threat")}
@@ -126,6 +133,7 @@ def indicators_of(labels, reporter, structures):
 
 def derive(doc, structures, reporter="auto"):
     reporter = doc.get("reporter", "PERSON_A") if reporter in (None, "auto") else reporter
+    reader = doc.get("reader") or {}
     by_row, meta = {}, {}
     for rec in doc["records"]:
         by_row.setdefault(rec["comment_row"], []).append(rec)
@@ -148,6 +156,12 @@ def derive(doc, structures, reporter="auto"):
                 out[n] = int(share >= 0.5)
                 if len(recs) > 1:
                     out[f"p_{n}"] = round(share, 3)
+        for k, v in sorted((meta[key] or {}).items()):
+            if k not in ("pair_id", "register"):
+                out[f"meta_{k}"] = v
+        for k in READER_KEYS:
+            if k in reader:
+                out[f"meta_reader_{k}"] = reader[k]
         rows.append(out)
         fields = fields or list(out)
     return rows, reporter

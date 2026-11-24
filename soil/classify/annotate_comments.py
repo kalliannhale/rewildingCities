@@ -14,6 +14,10 @@ checker read_coding_sheet uses for Kalli's coding, against the comment as
 the reader saw it (the prompt's `shown`), so a quoted span that is not in
 the comment is flagged (CB-D43).
 
+A comment a blind coding sheet holds is never sent to a model until the
+sheet is sealed (D-417): given the plot's holds file, this step refuses the
+whole run if any prompt's text_check is held, before asking anything.
+
 Backends (one function each, so a new one is one function):
   openrouter         the hosted API the pilot used; key from OPENROUTER_API_KEY
   openai_compatible  any server that speaks /v1/chat/completions, such as
@@ -52,6 +56,7 @@ except ImportError:
                        primitive_error_handling)
 
 from soil._shared.discourse_answers import check_answer  # noqa: E402
+from soil._shared import blind_holds  # noqa: E402
 
 PRIMITIVE = "annotate_comments"
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
@@ -158,6 +163,16 @@ def main():
         p = args["params"]
         with open(get_input(args["inputs"], "prompts"), encoding="utf-8") as fh:
             doc = json.load(fh)
+        holds_path = get_input(args["inputs"], "holds", required=False)
+        if holds_path:
+            held = blind_holds.held_checks(blind_holds.load(holds_path))
+            hit = [pr["comment_row"] for pr in doc["prompts"] if pr.get("text_check") in held]
+            if hit:
+                primitive_failure("Held for a blind sheet",
+                                  f"{len(hit)} comment(s) are held for a blind coding sheet that is not sealed "
+                                  f"(first: {', '.join(hit[:5])}); no model reads them until it is")
+        else:
+            w.warn("no holds file was given, so no comment was checked against a blind sheet")
         backend, ask = make_backend(p)
         runs = int(get_param(p, "runs", 1))
         # a replay asks no server, so it waits for none

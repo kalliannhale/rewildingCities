@@ -72,6 +72,7 @@ steps:
   primitive: soil/annotate_comments
   inputs:
     prompts: $steps.e3_minus6_prompts.prompts
+    holds: $manifest.blind_holds
   outputs:
     labels: comment_labels
   params:
@@ -113,14 +114,18 @@ steps:
   params:
     structures: $crosswalks.kyriarchy_structures
 - id: e3_minus6_scores
-  primitive: roots/score_agreement
+  primitive: roots/evaluate_llm_reader
   inputs:
     predicted: $steps.e3_minus6_grid.grid
     reference: $steps.e3_minus6_reference.grid
+    holds: $manifest.blind_holds
   outputs:
     scores: agreement_scores
   params:
     bootstrap: 1000
+    seed: 7
+    groups:
+    - register
     min_positives: $parameters.min_positives
 expected_outputs:
   primary:

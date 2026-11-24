@@ -35,6 +35,8 @@ prompts, so annotate and derive never guess them. Each prompt also carries
 `shown`: the comment exactly as the reader sees it, after masking, the token
 scheme and any swap, so a quoted span is checked against what was really on
 the page (CB-D43). It is not part of the system text, so no hash moves.
+And each carries its comment's text_check, so annotate_comments can refuse a
+comment a blind sheet holds (D-417).
 
 Contract: canopy/pr_io.py (three args, stdout metadata).
   inputs : {"comments": <masked_comments .csv>}
@@ -60,6 +62,7 @@ except ImportError:
                        primitive_error_handling)
 
 from soil._shared.discourse_answers import module_hash, vocabulary  # noqa: E402
+from soil._shared.coding_sheet import text_check  # noqa: E402
 
 PRIMITIVE = "build_prompts"
 ALL_LAYERS = (1, 2, 3, 4, 5, 6, 7)
@@ -244,6 +247,7 @@ def build(rows, modules, masking, layers, scheme="neutral", swap="none", thread=
         shown = normalize(r["text"])
         user += f"comment: {shown}"
         prompts.append({"comment_row": r["comment_row"], "user": user, "shown": shown,
+                        "text_check": text_check(r["text"]),
                         "parent_row": parent, "meta": {k: r[k] for k in ("pair_id", "register") if r.get(k)}})
 
     reporter = "PERSON_B" if swap == "roles" else "PERSON_A"

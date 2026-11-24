@@ -1583,7 +1583,7 @@ primitives:
   # the reading chain: prompts composed from seeds -> the reader's judgments
   # -> indicators by written rule. a human reads through a coding sheet
   # (write_coding_sheet, read_coding_sheet, D-411); the unit tests are one.
-  # scoring is roots/score_agreement.
+  # scoring is roots/evaluate_llm_reader (D-416).
 
   write_coding_sheet:
     path: transform/write_coding_sheet.py
@@ -1666,8 +1666,11 @@ primitives:
       openrouter, any OpenAI-compatible server (vLLM on Explorer), or a
       replay of earlier answers. Stores every raw answer; records parse
       failures, refusals and request failures as such, never as zeros.
+      Refuses to send a comment a blind sheet holds until it is sealed
+      (D-417).
     inputs:
       - {name: prompts, semantic_types: [annotation_prompts], required: true}
+      - {name: holds, semantic_types: [blind_holds], required: false}
     outputs: {semantic_type: comment_labels, data_category: tabular}
     params:
       backend: {type: string, required: false}

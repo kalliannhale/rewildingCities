@@ -32,6 +32,8 @@ TIERS = {
     "judgment_grid": "aggregate-only",
     "agreement_scores": "public",
     "discourse_unit_tests": "public",
+    "power_table": "public",
+    "blind_holds": "public",
     "coding_sheet": "aggregate-only",
     "section_profile": "public",
 }
@@ -64,10 +66,16 @@ def test_each_comment_step_is_registered_over_declared_types(domain, step):
     assert used <= set(domain), f"{step} uses undeclared types {sorted(used - set(domain))}"
 
 
-def test_score_agreement_is_registered_over_declared_types(domain):
-    spec = load_registry("roots", ROOT)["score_agreement"]
+STATISTICS = ["cohen_kappa", "brennan_prediger_kappa", "classification_metrics", "count_agreement",
+              "bootstrap_interval", "soft_label_agreement", "kappa_power", "evaluate_llm_reader",
+              "compare_readings"]
+
+
+@pytest.mark.parametrize("step", STATISTICS)
+def test_each_statistic_is_registered_over_declared_types(domain, step):
+    spec = load_registry("roots", ROOT)[step]
     used = {t for i in spec.inputs for t in i["semantic_types"]} | {spec.outputs["semantic_type"]}
-    assert used <= set(domain)
+    assert used <= set(domain), f"{step} uses undeclared types {sorted(used - set(domain))}"
 
 
 def test_the_codebook_points_to_the_crosswalk_and_holds_no_name_list():

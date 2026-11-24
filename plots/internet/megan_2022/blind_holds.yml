@@ -1,0 +1,4 @@
+# written by canopy/tools/discourse_holds.py (D-417): hashes and times only, never text.
+# a held comment is never sent to a model until its sheet is sealed.
+holds: []
+seals: []

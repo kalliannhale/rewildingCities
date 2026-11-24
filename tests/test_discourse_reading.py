@@ -13,7 +13,6 @@ import json
 
 import pytest
 
-from roots.metrics.score_agreement import kappas, score
 from soil._shared.discourse_answers import check_answer as check
 from soil.classify.annotate_comments import annotate
 from soil.transform.derive_judgments import derive, indicators_of
@@ -100,16 +99,3 @@ def test_several_runs_become_soft_labels_and_a_failed_comment_stays_empty():
     r1, r2 = rows
     assert r1["p_any_reversal"] == pytest.approx(0.667, abs=1e-3) and r1["any_reversal"] == 1
     assert r2["any_reversal"] == "" and r2["n_ok"] == 0
-
-
-def test_kappa_matches_a_hand_computed_table():
-    pairs = [(1, 1)] * 20 + [(1, 0)] * 5 + [(0, 1)] * 10 + [(0, 0)] * 15
-    cohen, bp = kappas(pairs)
-    assert cohen == pytest.approx(0.4, abs=1e-9) and bp == pytest.approx(0.4, abs=1e-9)
-
-
-def test_an_indicator_with_too_few_positives_is_untestable_and_blanks_are_left_out():
-    pred = [{"comment_row": f"c{i}", "x": str(int(i < 2)), "register": ""} for i in range(10)]
-    ref = [{"comment_row": f"c{i}", "x": str(int(i < 2)) if i != 9 else "", "register": ""} for i in range(10)]
-    (row,) = [r for r in score(pred, ref, n_boot=0, min_pos=5) if r["indicator"] == "x"]
-    assert row["n"] == 9 and row["ref_pos"] == 2 and row["testable"] == 0

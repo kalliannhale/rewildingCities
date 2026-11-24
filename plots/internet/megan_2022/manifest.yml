@@ -52,6 +52,18 @@ datasets:
     cache:
       path: unit_tests/discourse_unit_tests.xlsx
 
+  # the holds and seals of blind coding sheets (D-417): hashes and times,
+  # never text, so in git. written only by canopy.tools.discourse_holds.
+  blind_holds:
+    available: true
+    semantic_type: blind_holds
+    format: yaml
+    description: >
+      The comments no model may read until their blind sheet is sealed, and
+      the seals that released them.
+    cache:
+      path: blind_holds.yml
+
   # the pilot's 83 comments, masked in October under the role scheme. the
   # development set: anchors come from here, so it is never scored as
   # accuracy. build_prompts rewrites its role tokens to the chosen scheme.

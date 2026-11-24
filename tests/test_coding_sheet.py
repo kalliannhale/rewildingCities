@@ -24,7 +24,7 @@ from soil.classify.annotate_comments import annotate
 from soil.transform.derive_judgments import derive
 from soil.transform.write_coding_sheet import PrefillRefused, build_workbook
 from soil.validate.read_coding_sheet import SheetRefused, read_workbook
-from roots.metrics.score_agreement import score
+from roots._shared.agreement import evaluate
 
 ROOT = Path(__file__).resolve().parents[1]
 CW = ROOT / "seeds" / "crosswalks"
@@ -189,11 +189,12 @@ def test_a_human_and_a_model_reading_the_same_answers_give_the_same_grid(tmp_pat
     structures = vocab["structures"]
     h_rows, _ = derive(human, structures)
     m_rows, _ = derive(model, structures)
-    strip = lambda rows: [{k: v for k, v in r.items() if k not in ("pair_id", "register")} for r in rows]
+    strip = lambda rows: [{k: v for k, v in r.items() if k not in ("pair_id", "register")
+                           and not k.startswith("meta_")} for r in rows]
     assert strip(h_rows) == strip(m_rows)
 
 
 def test_count_columns_are_never_scored():
     rows = [{"comment_row": f"c{i}", "any_reversal": str(i % 2), "n_spans_not_found": str(i % 3),
              "n_ok": "1"} for i in range(12)]
-    assert {r["indicator"] for r in score(rows, rows, n_boot=0)} == {"any_reversal"}
+    assert {r["indicator"] for r in evaluate(rows, rows, n_boot=0)} == {"any_reversal"}

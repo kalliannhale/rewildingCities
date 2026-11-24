@@ -166,6 +166,9 @@ def carried_value(r, c):
 
 def mask_rows(rows, decl, seed=7, n=None, scheme="neutral", carry=()):
     """rows with comment_id, text, parent_id -> (masked rows, keymap rows)."""
+    if n and rows and "weight" in rows[0]:
+        raise ValueError("n on a weighted draw would leave its weights wrong; draw n rows in "
+                         "stratify_comments instead (D-414)")
     compiled = compile_masking(decl, scheme)
     rows = [r for r in rows if (r.get("text") or "").strip()]
     random.Random(seed).shuffle(rows)

@@ -94,9 +94,27 @@ types:
     resolution_tier: public
     aggregates: true
     description: >
-      Agreement between two judgment grids, one row per indicator and
-      register: kappas, precision, recall, positives, bootstrap intervals.
+      How two judgment grids agree, as one long table (D-416): one row per
+      indicator, group and metric, with its value, interval, n, positives
+      on each side and whether it is testable; and how the reading went.
       Counts only, never a comment.
+
+  power_table:
+    category: tabular
+    format: csv
+    resolution_tier: public
+    description: >
+      Simulated: how many reference comments a kappa interval of a given
+      width needs, by prevalence and true kappa (D-418). No data is read.
+
+  blind_holds:
+    category: tabular
+    format: yaml
+    resolution_tier: public
+    description: >
+      The comments held for blind coding sheets, as text hashes, and the
+      seals that released them, as sheet hashes and times (D-417). Never
+      text, so it lives in git.
 
   discourse_unit_tests:
     category: tabular

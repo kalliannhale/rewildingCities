@@ -59,6 +59,7 @@ steps:
   primitive: soil/annotate_comments
   inputs:
     prompts: $steps.pilot_alone_prompts.prompts
+    holds: $manifest.blind_holds
   outputs:
     labels: comment_labels
   params:

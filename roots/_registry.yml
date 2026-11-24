@@ -621,25 +621,154 @@ primitives:
       - provenance_contains: standardize_indicator
       - no_unresolved_critical: true
 
-  # ── discourse: codebook v2.0 (CB-D37) ─────────────────────────────────────
+  # ── discourse: the reader's statistics (D-416) ───────────────────────────
+  # thin primitives over roots/_shared/agreement.py, one long table for all.
 
-  score_agreement:
-    path: metrics/score_agreement.py
+  cohen_kappa:
+    path: statistics/cohen_kappa.py
     version: 1.0.0
     description: >
-      Agreement between two judgment grids over the same comments, one row
-      per indicator, overall and by register: precision, recall, F1, Cohen's
-      and Brennan-Prediger kappa, positives on each side, and a bootstrap
-      interval resampling whole pairs. An indicator under the minimum number
-      of positives is untestable, never failed; an unreadable comment is
-      left out, never zero.
+      Cohen's kappa between a reader's grid and a reference, per indicator
+      and group. Point estimates; bootstrap_interval gives the interval.
     inputs:
       - {name: predicted, semantic_types: [judgment_grid], required: true}
       - {name: reference, semantic_types: [judgment_grid], required: true}
     outputs: {semantic_type: agreement_scores, data_category: tabular}
     params:
+      groups: {type: array, required: false}
+      min_positives: {type: integer, required: false}
       columns: {type: array, required: false}
+
+  brennan_prediger_kappa:
+    path: statistics/brennan_prediger_kappa.py
+    version: 1.0.0
+    description: >
+      Brennan-Prediger kappa, which does not collapse when an indicator is
+      rare. Point estimates.
+    inputs:
+      - {name: predicted, semantic_types: [judgment_grid], required: true}
+      - {name: reference, semantic_types: [judgment_grid], required: true}
+    outputs: {semantic_type: agreement_scores, data_category: tabular}
+    params:
+      groups: {type: array, required: false}
+      min_positives: {type: integer, required: false}
+      columns: {type: array, required: false}
+
+  classification_metrics:
+    path: statistics/classification_metrics.py
+    version: 1.0.0
+    description: >
+      Precision, recall, F1 and percent agreement against a reference, with
+      the positives on each side. Point estimates.
+    inputs:
+      - {name: predicted, semantic_types: [judgment_grid], required: true}
+      - {name: reference, semantic_types: [judgment_grid], required: true}
+    outputs: {semantic_type: agreement_scores, data_category: tabular}
+    params:
+      groups: {type: array, required: false}
+      min_positives: {type: integer, required: false}
+      columns: {type: array, required: false}
+
+  count_agreement:
+    path: statistics/count_agreement.py
+    version: 1.0.0
+    description: >
+      Exact agreement and mean absolute difference on a count (the
+      conspiracy burden). Point estimates.
+    inputs:
+      - {name: predicted, semantic_types: [judgment_grid], required: true}
+      - {name: reference, semantic_types: [judgment_grid], required: true}
+    outputs: {semantic_type: agreement_scores, data_category: tabular}
+    params:
+      groups: {type: array, required: false}
+
+  bootstrap_interval:
+    path: statistics/bootstrap_interval.py
+    version: 1.0.0
+    description: >
+      A metric's 95% interval, resampling whole pairs or comments, from the
+      same plan evaluate_llm_reader uses.
+    inputs:
+      - {name: predicted, semantic_types: [judgment_grid], required: true}
+      - {name: reference, semantic_types: [judgment_grid], required: true}
+    outputs: {semantic_type: agreement_scores, data_category: tabular}
+    params:
+      metric: {type: string, required: false}
       bootstrap: {type: integer, required: false}
       seed: {type: integer, required: false}
       cluster: {type: string, required: false}
+      groups: {type: array, required: false}
       min_positives: {type: integer, required: false}
+      columns: {type: array, required: false}
+
+  soft_label_agreement:
+    path: statistics/soft_label_agreement.py
+    version: 1.0.0
+    description: >
+      Brier score and expected calibration error of a reader's soft labels
+      (several runs) against a reference, with intervals.
+    inputs:
+      - {name: predicted, semantic_types: [judgment_grid], required: true}
+      - {name: reference, semantic_types: [judgment_grid], required: true}
+    outputs: {semantic_type: agreement_scores, data_category: tabular}
+    params:
+      bootstrap: {type: integer, required: false}
+      seed: {type: integer, required: false}
+      cluster: {type: string, required: false}
+      groups: {type: array, required: false}
+      min_positives: {type: integer, required: false}
+
+  kappa_power:
+    path: statistics/kappa_power.py
+    version: 1.0.0
+    description: >
+      How many reference comments a kappa interval of a given width needs,
+      by simulation across prevalences and true kappas; reads nothing (D-418).
+    inputs: []
+    outputs: {semantic_type: power_table, data_category: tabular}
+    params:
+      prevalences: {type: array, required: false}
+      kappas: {type: array, required: false}
+      widths: {type: array, required: false}
+      n_grid: {type: array, required: false}
+      sims: {type: integer, required: false}
+      seed: {type: integer, required: false}
+
+  evaluate_llm_reader:
+    path: metrics/evaluate_llm_reader.py
+    version: 1.0.0
+    description: >
+      The full report on a reader against a reference: every metric with
+      its interval, every group, the reading's failures, what the reference
+      is; a blind reference must match a seal (D-417).
+    inputs:
+      - {name: predicted, semantic_types: [judgment_grid], required: true}
+      - {name: reference, semantic_types: [judgment_grid], required: true}
+      - {name: holds, semantic_types: [blind_holds], required: false}
+    outputs: {semantic_type: agreement_scores, data_category: tabular}
+    params:
+      bootstrap: {type: integer, required: false}
+      seed: {type: integer, required: false}
+      cluster: {type: string, required: false}
+      groups: {type: array, required: false}
+      min_positives: {type: integer, required: false}
+      columns: {type: array, required: false}
+
+  compare_readings:
+    path: metrics/compare_readings.py
+    version: 1.0.0
+    description: >
+      Two readings of the same comments compared with paired intervals:
+      their agreement and shift, or each metric's change against a reference.
+    inputs:
+      - {name: a, semantic_types: [judgment_grid], required: true}
+      - {name: b, semantic_types: [judgment_grid], required: true}
+      - {name: reference, semantic_types: [judgment_grid], required: false}
+    outputs: {semantic_type: agreement_scores, data_category: tabular}
+    params:
+      bootstrap: {type: integer, required: false}
+      seed: {type: integer, required: false}
+      cluster: {type: string, required: false}
+      groups: {type: array, required: false}
+      min_positives: {type: integer, required: false}
+      metrics: {type: array, required: false}

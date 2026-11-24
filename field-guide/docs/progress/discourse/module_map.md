@@ -271,3 +271,11 @@ That is what the database work after this hand-off investigates.
 ## 15. A correction to v2.0
 
 The project's own rule is that everything in `seeds/` is shared by every plot and never tailored to one project. The **general** discourse seeds meet that. **The case seeds do not**: `megan_2022_case`, `megan_2022_power_map`, `megan_2022_lexicon` and the masking file belong in the plot, as `plots/internet/megan_2022/case/`, declared in its manifest and read as inputs rather than as `$crosswalks`. A new case then never touches `seeds/` at all.
+
+## 16. Built so far
+
+- **Group 1, the meeting point** (D-411, D-412, CB-D43): `write_coding_sheet`, `read_coding_sheet`, one checker for both readers, the unit tests as a sheet.
+- **Group 2, the chain** (D-413, D-414, D-415): `mark_events` and the case's dated events, `mask_comments` carry (default-deny), crossed strata.
+- **Group 3, the statistics** (D-416, D-417, D-418): `roots/_shared/agreement.py` and the thin primitives over it (`cohen_kappa`, `brennan_prediger_kappa`, `classification_metrics`, `count_agreement`, `bootstrap_interval`, `soft_label_agreement`, `kappa_power`, `evaluate_llm_reader`, `compare_readings`), one long table for every result, resample plans shared per cell so comparisons are paired, and the blindness rule as holds and seals. `score_agreement` is retired.
+- **Corrected in group 3:** group 1 said the blindness rule could be enforced from the receipts' times. It cannot: `read_at` is when a sheet was read, not when it was coded. Holds and seals replace that plan (D-417).
+- **Left alone on purpose:** `tests/llm_experiment.py`, the Sprint 01.6 tool for codebooks v1.0 and v1.1, with its own Fleiss' kappa. Its results are that sprint's record.

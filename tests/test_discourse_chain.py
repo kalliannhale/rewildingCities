@@ -56,16 +56,20 @@ def scores_of(outputs, cid):
 def test_a_reader_giving_the_known_answers_agrees_perfectly(tmp_path):
     _, out = discourse_runner.run(CONDITIONS / "discourse_unit_tests_full.yml", tmp_path,
                                   {"backend": "replay", "replay_file": known_answers(tmp_path)})
-    rows = [r for r in scores_of(out, "full") if r["testable"] == "1" and r["cohen_kappa"]]
-    assert rows and all(r["cohen_kappa"] == "1.0" for r in rows)
-    assert {r["register"] for r in scores_of(out, "full")} == {"all", "coded", "overt"}
+    kappa = [r for r in scores_of(out, "full") if r["metric"] == "cohen_kappa"]
+    rows = [r for r in kappa if r["testable"] == "1" and r["value"]]
+    assert rows and all(r["value"] == "1.0" for r in rows)
+    assert {r["group_value"] for r in kappa} == {"all", "coded", "overt"}
 
 
 def test_an_unreadable_answer_is_left_out_not_counted(tmp_path):
     _, out = discourse_runner.run(CONDITIONS / "discourse_unit_tests_full.yml", tmp_path,
                                   {"backend": "replay", "replay_file": known_answers(tmp_path, spoil={"u01a", "u02b"})})
-    (row,) = [r for r in scores_of(out, "full") if r["indicator"] == "any_reversal" and r["register"] == "all"]
-    assert row["n"] == "42" and row["cohen_kappa"] == "1.0"
+    (row,) = [r for r in scores_of(out, "full") if r["indicator"] == "any_reversal" and r["group"] == "all"
+              and r["metric"] == "cohen_kappa"]
+    assert row["n"] == "42" and row["value"] == "1.0"
+    (unread,) = [r for r in scores_of(out, "full") if r["metric"] == "n_unreadable"]
+    assert unread["value"] == "2"
 
 
 def test_every_compounding_condition_builds_a_different_prompt(tmp_path):

@@ -28,7 +28,7 @@ description: >
 diagram: |
   comments ─► build_prompts ─► annotate_comments ─► derive_judgments ─► grid
                 ▲ seeds,                                                  │
-                │ layers, tokens,                     reference grid ─► score_agreement
+                │ layers, tokens,                     reference grid ─► evaluate_llm_reader
                 │ swap, thread                        (read_coding_sheet: unit tests or human coding)
 
 interpretation: >
@@ -112,7 +112,7 @@ requires_primitives:
   - soil/build_prompts
   - soil/annotate_comments
   - soil/derive_judgments
-  - roots/score_agreement
+  - roots/evaluate_llm_reader
 
 requires_data:
   - name: comments
