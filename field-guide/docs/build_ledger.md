@@ -2510,3 +2510,7 @@ Wrong hypothesis, corrected the same day: carry first allowed anything off a nev
 Wrong hypothesis, corrected: group 1 said blindness could be enforced from the receipts' times. read_at is when a sheet was read, not when it was coded, so that check would refuse an honest re-read and pass an edit made after seeing model output. D-417 replaces it.
 
 Left alone on purpose: tests/llm_experiment.py, the Sprint 01.6 tool for codebooks v1.0 and v1.1, and its Fleiss' kappa.
+
+## Discourse hand-off (2026-11-24)
+
+field-guide/docs/progress/discourse/handoff-2026-11-24.md ties together groups 1 to 3 (af469f4, af1f25f, d21883a) and the v2.0 install (83b269d): what is built, what is open for Kalli, the four groups left (audits, the model, the garden, case seeds into the plot) with the forks seen so far, and each group's read-first zip command. Next: D-419, CB-D44.
