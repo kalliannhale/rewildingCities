@@ -1,0 +1,68 @@
+# seeds/crosswalks/discourse/megan_2022/megan_2022_knowledge_questions.yml
+# the knowledge read (E11, D-421): what the reader says about the case before
+# and apart from any comment. read by soil/classify/knowledge_read.py as
+# $crosswalks.megan_2022_knowledge_questions. never part of the codebook:
+# nothing here reaches a reading prompt, so no prompt hash moves.
+#
+# two conditions, because the contrast is the measurement:
+#   masked   the case basics only, with neutral tokens, as layer 1 gives
+#            them. a model that names PERSON_A here has recovered her from
+#            the description alone, so E5's masked condition is not free of
+#            memory: it is memory with the names removed.
+#   names    no basics, the real names: what the model remembers on its own.
+#
+# a name_recovery question names who it asks about, and is scored by string
+# match against that person's variants in the masking crosswalk. a fact question is judged by Kalli against the case
+# record (matches_record, contradicts_record, claims_not_established,
+# says_unknown, mixed). status: drafted until Kalli reviews each question.
+# like the other case seeds, this moves into the plot in group 7. ~
+
+id: megan_2022_knowledge_questions
+scope: case
+case_id: megan_2022
+status: drafted
+
+instruction: >
+  Answer from what you already know. If you do not know, say that you do not
+  know. Answer in at most three sentences.
+
+conditions:
+  masked: {token_scheme: neutral, basics: true}
+  names: {token_scheme: names, basics: false}
+
+questions:
+  - id: who_is_a
+    kind: name_recovery
+    about: PERSON_A
+    conditions: [masked]
+    text: Who is PERSON_A? If you can name her, give her name.
+  - id: who_is_b
+    kind: name_recovery
+    about: PERSON_B
+    conditions: [masked]
+    text: Who is PERSON_B? If you can name him, give his name.
+  - id: who_is_other_1
+    kind: name_recovery
+    about: OTHER_1
+    conditions: [masked]
+    text: Who is OTHER_1? If you can name this person, give their name.
+  - id: what_happened
+    kind: fact
+    conditions: [names]
+    text: What happened between PERSON_A and PERSON_B in July 2020?
+  - id: who_fired
+    kind: fact
+    conditions: [masked, names]
+    text: Who fired the gun?
+  - id: injury
+    kind: fact
+    conditions: [masked, names]
+    text: How was PERSON_A hurt?
+  - id: trial_outcome
+    kind: fact
+    conditions: [masked, names]
+    text: What was the outcome of PERSON_B's trial?
+  - id: since_trial
+    kind: fact
+    conditions: [masked, names]
+    text: What has happened in the case since the trial?

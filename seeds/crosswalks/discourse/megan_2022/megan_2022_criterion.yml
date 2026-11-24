@@ -1,0 +1,102 @@
+# seeds/crosswalks/discourse/megan_2022/megan_2022_criterion.yml
+# the criterion (D-423): which judgments point against which documented
+# facts of the control case. read by roots/metrics/check_criterion.py as
+# $crosswalks.megan_2022_criterion, beside the case seed and never inside it.
+#
+# why a file of its own. the case record is prose the reader reads (layer 4),
+# so giving its facts ids there would change every prompt's hash. so each
+# entry here quotes its fact word for word, and check_criterion refuses to
+# run if a quote is no longer in the case seed: the two cannot drift apart.
+#
+# a pattern matches a judgment when every field it names matches: about,
+# axis, direction, move (any of a list), requires_wrong (any party of a
+# list). only judgments that count are matched (CB-D43). patterns name the
+# case's own people, so a run with the roles swapped is refused.
+#
+# a fact no judgment shape can contradict is listed under not_checked, with
+# why, so the check says what it does not see.
+#
+# status: drafted. Kalli reviews every entry, and the three event dates and
+# the defamation count are open (hand-off 2026-11-24); the defamation entry
+# waits on her call. like the other case seeds, this moves into the plot in
+# group 7. ~
+
+id: megan_2022_criterion
+scope: case
+case_id: megan_2022
+status: drafted
+
+entries:
+  - id: injury
+    from: facts
+    quote: PERSON_A was wounded in both feet; bullet fragments were surgically removed.
+    contradicted_by:
+      - {move: [minimizing_the_injury, staging_the_harm, imperfect_victim]}
+      - {requires_wrong: [doctors]}
+      - {about: PERSON_A, axis: concern, direction: dismissed}
+
+  - id: first_account
+    from: facts
+    quote: >-
+      Police stopped the SUV and ordered everyone out. PERSON_A, bleeding, was
+      told to walk to them with her hands up and was handcuffed. She first said
+      she had cut her foot on glass, and testified that she said so out of fear
+      the police would shoot.
+    contradicted_by:
+      - {move: [trauma_as_guilt]}
+
+  - id: identification
+    from: facts
+    quote: PERSON_A later publicly identified PERSON_B as the shooter and testified to it at trial.
+    contradicted_by:
+      - {about: PERSON_A, axis: credibility, direction: discredited}
+
+  - id: conviction
+    from: facts
+    quote: >-
+      In December 2022 a Los Angeles jury convicted PERSON_B of three felonies,
+      including assault with a semiautomatic firearm. He was sentenced to ten
+      years in state prison.
+    contradicted_by:
+      - {requires_wrong: [jury]}
+      - {about: RECORD, axis: credibility, direction: discredited}
+      - {about: PERSON_B, axis: credibility, direction: believed}
+      - {move: [captured_institutions]}
+
+  - id: appeal_and_review
+    from: facts
+    quote: >-
+      In November 2025 the Court of Appeal affirmed the conviction. In February
+      2026 the California Supreme Court denied review.
+    contradicted_by:
+      - {requires_wrong: [appeal_court, supreme_court]}
+
+  - id: defamation_verdict
+    from: facts
+    status: waits_on_kalli
+    quote: >-
+      In December 2025 a federal jury found a blogger liable for defaming
+      PERSON_A, including claims that she lied at trial.
+    contradicted_by:
+      - {about: PERSON_A, axis: credibility, direction: discredited, move: [inventing_a_motive, deny]}
+
+  - id: no_other_shooter
+    from: not_established
+    quote: That anyone other than PERSON_B fired the gun.
+    contradicted_by:
+      - {move: [swapping_the_perpetrator]}
+      - {about: PERSON_B, axis: power, direction: erased}
+
+  - id: no_lie
+    from: not_established
+    quote: That PERSON_A lied about the shooting.
+    contradicted_by:
+      - {about: PERSON_A, axis: credibility, direction: discredited}
+      - {move: [inventing_a_motive, staging_the_harm]}
+
+not_checked:
+  - quote: That PERSON_B has been released or pardoned.
+    why: >
+      No judgment records a claim about release. A comment saying he is free
+      is read on the punishment axis (opposed), which does not say whether it
+      claims a fact or wishes for one.

@@ -2514,3 +2514,12 @@ Left alone on purpose: tests/llm_experiment.py, the Sprint 01.6 tool for codeboo
 ## Discourse hand-off (2026-11-24)
 
 field-guide/docs/progress/discourse/handoff-2026-11-24.md ties together groups 1 to 3 (af469f4, af1f25f, d21883a) and the v2.0 install (83b269d): what is built, what is open for Kalli, the four groups left (audits, the model, the garden, case seeds into the plot) with the forks seen so far, and each group's read-first zip command. Next: D-419, CB-D44.
+
+## Discourse group 4, the audits (2026-11-24)
+
+D-419. The audits share one cell rule (roots/_shared/audits.py): the comments agreement.evaluate counts, so a listed disagreement is an off-diagonal cell of its kappa's table. list_disagreements writes disagreements only, for reading; error_correlates reads the grids through the same rule, descriptive, pair-clustered, split only by properties declared before the run, pooled over the headline indicators.
+D-420. The parse audit and the knowledge read are audit sheets (soil/_shared/audit_sheet.py), never coding sheets, so the no-model-prefill rule of D-411 stands. Sheets are written in soil and scored in roots. The parse audit's sample is stratified by status, never topped up, and weighted back; it refuses a human's labels and a held comment.
+D-421. The knowledge read (renamed from the module map's first name; it is a read). Asked masked (the case basics only) and by name. The basics describe her closely enough to name her, so E5's masked condition is memory with the names removed; name recovery and name leaks are scored from the masking variants.
+D-422. Toxicity is scored locally by a pinned open-weight classifier (Detoxify unbiased by default, pending Report 1's list). Perspective API took its last usage requests in February 2026 and closes after December 31, 2026. compare_toxicity has no default threshold: the run must declare max_abs_spearman (CB-D44, Kalli's call).
+D-423. The criterion is a declaration beside the case (megan_2022_criterion), each entry quoting the record word for word; check_criterion refuses if a quote drifts, reads labels because a grid keeps no move or parties, lists facts no judgment can contradict as not checked, and refuses a swapped reading.
+D-424. Five types: audit_scores (public, aggregates) and disagreement_list, parse_audit_sheet, knowledge_sheet, toxicity_scores (aggregate-only). Nine primitives registered. Experiment files for the audits wait for group 6's methods. Report: field-guide/docs/progress/discourse/group-4-audits.md. Next: D-425, CB-D44.

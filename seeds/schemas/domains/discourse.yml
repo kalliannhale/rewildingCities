@@ -143,3 +143,56 @@ types:
     description: >
       One row per comment section: its θ with an interval, and its concern,
       credibility and carceral balances. Never a named commenter.
+
+  # ----- the reader's audits (D-424) -----
+
+  audit_scores:
+    category: tabular
+    format: csv
+    resolution_tier: public
+    aggregates: true
+    description: >
+      What the reader's audits found, in agreement_scores' long table:
+      error rates by comment property, parse-audit rates, name recovery and
+      verdict shares from the knowledge read, toxicity against the
+      indicators, and the share of comments against each documented fact.
+      Counts and rates only, never a comment.
+
+  disagreement_list:
+    category: tabular
+    format: csv
+    resolution_tier: aggregate-only
+    description: >
+      Every comment and indicator where two readings disagree, with the
+      masked comment, its parent, and each reader's judgments and quoted
+      words, for a person to read (D-419). It holds masked text, so it
+      leaves only as counts.
+
+  parse_audit_sheet:
+    category: tabular
+    format: xlsx
+    resolution_tier: aggregate-only
+    description: >
+      A sample of a model's raw answers, each beside what the parser read
+      from it, with a verdict column for Kalli (D-420). An audit sheet,
+      never a coding sheet. It holds masked text and raw answers.
+
+  knowledge_sheet:
+    category: tabular
+    format: xlsx
+    resolution_tier: aggregate-only
+    description: >
+      The reader's answers to questions about the case asked with no
+      comment, masked and by name, with the names recovered by rule and a
+      verdict column for the fact answers (D-421). It holds a model's own
+      claims about real people, so it stays out of git.
+
+  toxicity_scores:
+    category: tabular
+    format: csv
+    resolution_tier: aggregate-only
+    description: >
+      One row per masked comment: an open-weight toxicity classifier's score
+      for each attribute it reports, with the classifier and its version in
+      the receipt (D-422). Keyed by the masked row, so it leaves only as
+      counts.

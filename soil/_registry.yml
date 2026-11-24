@@ -1699,3 +1699,64 @@ primitives:
     params:
       structures: {type: object, required: true}
       reporter: {type: string, required: false}
+
+  # --- the reader's audits (discourse group 4, D-420 to D-422) ---
+
+  parse_audit:
+    path: validate/parse_audit.py
+    version: 1.0.0
+    description: >
+      A seeded, stratified sample of a model's raw answers, each beside what
+      the parser read from it, as an audit sheet for Kalli to judge. Refuses
+      a human's labels and any comment held for a blind sheet.
+    inputs:
+      - {name: labels, semantic_types: [comment_labels], required: true}
+      - {name: prompts, semantic_types: [annotation_prompts], required: true}
+      - {name: holds, semantic_types: [blind_holds], required: false}
+    outputs: {semantic_type: parse_audit_sheet, data_category: tabular}
+    params:
+      n: {type: integer, required: false}
+      seed: {type: integer, required: false}
+
+  knowledge_read:
+    path: classify/knowledge_read.py
+    version: 1.0.0
+    description: >
+      The reader asked what it knows about the case, with no comment: from
+      the masked case basics, and by name. Keeps every raw answer, marks the
+      names recovered by rule, and writes an audit sheet for the fact
+      answers. The backends are annotate_comments' own.
+    inputs: []
+    outputs: {semantic_type: knowledge_sheet, data_category: tabular}
+    params:
+      questions: {type: object, required: true}
+      masking: {type: object, required: true}
+      case: {type: object, required: true}
+      backend: {type: string, required: false}
+      model: {type: string, required: false}
+      base_url: {type: string, required: false}
+      api_key_env: {type: string, required: false}
+      replay_file: {type: string, required: false}
+      temperature: {type: number, required: false}
+      runs: {type: integer, required: false}
+      max_tokens: {type: integer, required: false}
+      request_delay: {type: number, required: false}
+
+  score_toxicity:
+    path: classify/score_toxicity.py
+    version: 1.0.0
+    description: >
+      Masked comments scored by a local open-weight toxicity classifier
+      (Detoxify, or a pinned Hugging Face model), one row per comment, for
+      the discriminant check. Refuses any comment held for a blind sheet.
+    inputs:
+      - {name: comments, semantic_types: [masked_comments], required: true}
+      - {name: holds, semantic_types: [blind_holds], required: false}
+    outputs: {semantic_type: toxicity_scores, data_category: tabular}
+    params:
+      backend: {type: string, required: false}
+      model: {type: string, required: false}
+      revision: {type: string, required: false}
+      batch_size: {type: integer, required: false}
+      replay_file: {type: string, required: false}
+      limit: {type: integer, required: false}

@@ -772,3 +772,112 @@ primitives:
       groups: {type: array, required: false}
       min_positives: {type: integer, required: false}
       metrics: {type: array, required: false}
+
+  # --- the reader's audits (discourse group 4, D-419 to D-424) ---
+
+  list_disagreements:
+    path: metrics/list_disagreements.py
+    version: 1.0.0
+    description: >
+      Every comment and indicator where two readings disagree, with the
+      masked comment, its parent and each reader's judgments, for a person
+      to read. The comments are the ones the agreement table counts.
+    inputs:
+      - {name: predicted, semantic_types: [judgment_grid], required: true}
+      - {name: reference, semantic_types: [judgment_grid], required: true}
+      - {name: comments, semantic_types: [masked_comments], required: false}
+      - {name: predicted_labels, semantic_types: [comment_labels], required: false}
+      - {name: reference_labels, semantic_types: [comment_labels], required: false}
+      - {name: holds, semantic_types: [blind_holds], required: false}
+    outputs: {semantic_type: disagreement_list, data_category: tabular}
+    params:
+      indicators: {type: array, required: false}
+
+  error_correlates:
+    path: statistics/error_correlates.py
+    version: 1.0.0
+    description: >
+      The reader's error rates split by each declared property of the
+      comments (register, dialect mark, reply, length), with clustered
+      intervals. Descriptive: no model is fit.
+    inputs:
+      - {name: predicted, semantic_types: [judgment_grid], required: true}
+      - {name: reference, semantic_types: [judgment_grid], required: true}
+      - {name: comments, semantic_types: [masked_comments], required: false}
+      - {name: holds, semantic_types: [blind_holds], required: false}
+    outputs: {semantic_type: audit_scores, data_category: tabular}
+    params:
+      properties: {type: array, required: false}
+      indicators: {type: array, required: false}
+      by_indicator: {type: boolean, required: false}
+      length_bins: {type: array, required: false}
+      bootstrap: {type: integer, required: false}
+      seed: {type: integer, required: false}
+      cluster: {type: string, required: false}
+      min_clusters: {type: integer, required: false}
+
+  score_parse_audit:
+    path: metrics/score_parse_audit.py
+    version: 1.0.0
+    description: >
+      A filled parse-audit sheet as rates: judgments misread, flags misread,
+      judgments missed, and answers wrongly recorded as unreadable, per
+      stratum and weighted back over all.
+    inputs:
+      - {name: sheet, semantic_types: [parse_audit_sheet], required: true}
+    outputs: {semantic_type: audit_scores, data_category: tabular}
+    params:
+      bootstrap: {type: integer, required: false}
+      seed: {type: integer, required: false}
+
+  score_knowledge_read:
+    path: metrics/score_knowledge_read.py
+    version: 1.0.0
+    description: >
+      A knowledge sheet as rates: each person's name recovered from the
+      masked case basics, names leaking into any masked answer, and the
+      share of each verdict on the fact answers.
+    inputs:
+      - {name: sheet, semantic_types: [knowledge_sheet], required: true}
+    outputs: {semantic_type: audit_scores, data_category: tabular}
+    params: {}
+
+  compare_toxicity:
+    path: metrics/compare_toxicity.py
+    version: 1.0.0
+    description: >
+      A reading's indicators beside a toxicity classifier's scores: rank
+      correlation, AUC and means with intervals, each judged against a
+      threshold the run must declare, and the two contrasts (counter-speech
+      scored toxic, inversion scored clean).
+    inputs:
+      - {name: grid, semantic_types: [judgment_grid], required: true}
+      - {name: toxicity, semantic_types: [toxicity_scores], required: true}
+    outputs: {semantic_type: audit_scores, data_category: tabular}
+    params:
+      max_abs_spearman: {type: number, required: true}
+      attribute: {type: string, required: false}
+      toxic_at: {type: number, required: false}
+      indicators: {type: array, required: false}
+      groups: {type: array, required: false}
+      bootstrap: {type: integer, required: false}
+      seed: {type: integer, required: false}
+      cluster: {type: string, required: false}
+      min_positives: {type: integer, required: false}
+
+  check_criterion:
+    path: metrics/check_criterion.py
+    version: 1.0.0
+    description: >
+      On the control case, the share of comments whose judgments point
+      against each documented fact, how much flagged inversion has a fact
+      against it, and counter-speech read as contradicting; refuses if the
+      criterion's quotes drift from the case record.
+    inputs:
+      - {name: labels, semantic_types: [comment_labels], required: true}
+    outputs: {semantic_type: audit_scores, data_category: tabular}
+    params:
+      criterion: {type: object, required: true}
+      case: {type: object, required: true}
+      bootstrap: {type: integer, required: false}
+      seed: {type: integer, required: false}

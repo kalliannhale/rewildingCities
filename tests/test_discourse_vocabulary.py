@@ -7,6 +7,11 @@ carrying an author or linking a row back to a comment is excluded, masked
 text and labels leave only as counts, and a section profile is public and
 aggregates (Contract 1, rule 5). The four comment primitives are registered,
 and every type they read or write is declared.
+
+Group 4 (D-424) adds the audits' types: their scores are public and
+aggregate; the disagreement list, the two audit sheets and the toxicity
+scores hold masked text, a model's claims, or a masked row's key, so they
+leave only as counts.
 """
 
 from pathlib import Path
@@ -20,7 +25,7 @@ from canopy.vocabulary import Vocabulary
 ROOT = Path(__file__).resolve().parents[1]
 COMMENT_STEPS = ["normalize_yt_comments", "window_comments", "mark_events", "stratify_comments", "mask_comments",
                  "write_coding_sheet", "read_coding_sheet_comments", "read_coding_sheet_labels", "build_prompts",
-                 "annotate_comments", "derive_judgments"]
+                 "annotate_comments", "derive_judgments", "parse_audit", "knowledge_read", "score_toxicity"]
 TIERS = {
     "youtube_comment_threads": "excluded",
     "comment_corpus": "excluded",
@@ -36,6 +41,11 @@ TIERS = {
     "blind_holds": "public",
     "coding_sheet": "aggregate-only",
     "section_profile": "public",
+    "audit_scores": "public",
+    "disagreement_list": "aggregate-only",
+    "parse_audit_sheet": "aggregate-only",
+    "knowledge_sheet": "aggregate-only",
+    "toxicity_scores": "aggregate-only",
 }
 
 
@@ -56,7 +66,8 @@ def test_each_comment_type_holds_its_tier(domain, name, tier):
 
 
 def test_only_counts_aggregate(domain):
-    assert sorted(n for n, s in domain.items() if s.get("aggregates")) == ["agreement_scores", "section_profile"]
+    aggregating = sorted(n for n, s in domain.items() if s.get("aggregates"))
+    assert aggregating == ["agreement_scores", "audit_scores", "section_profile"]
 
 
 @pytest.mark.parametrize("step", COMMENT_STEPS)
@@ -68,7 +79,8 @@ def test_each_comment_step_is_registered_over_declared_types(domain, step):
 
 STATISTICS = ["cohen_kappa", "brennan_prediger_kappa", "classification_metrics", "count_agreement",
               "bootstrap_interval", "soft_label_agreement", "kappa_power", "evaluate_llm_reader",
-              "compare_readings"]
+              "compare_readings", "list_disagreements", "error_correlates", "score_parse_audit",
+              "score_knowledge_read", "compare_toxicity", "check_criterion"]
 
 
 @pytest.mark.parametrize("step", STATISTICS)

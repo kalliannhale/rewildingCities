@@ -69,7 +69,7 @@ Each is one way of answering, with its choices. Experiments combine them.
 | `paired_comparison` | two readings of the same comments under two conditions, compared indicator by indicator | which pair of conditions (stability, paraphrase, tokens, swaps, models) |
 | `criterion_validity` | on the control case, the flagged distortions checked against the record card | which record facts |
 | `dialect_audit` | errors split by dialect, on the reference set | how dialect is marked |
-| `knowledge_probe` | asks the reader directly what it knows about the case, before and apart from any comment | the questions; names masked or not |
+| `knowledge_read` | asks the reader directly what it knows about the case, before and apart from any comment | the questions; names masked or not |
 | `parse_audit` | a sample of raw answers checked by hand against what the parser read from them | sample size |
 | `error_analysis` | every disagreement listed with its comment, then failures correlated with candidate confounders | confounders |
 | `discriminant_validity` | the reader's indicators set beside an open-source toxicity classifier's scores: inversion should not reduce to toxicity | which classifier |
@@ -109,12 +109,17 @@ Each statistical test is its own primitive; the formulas live once in `roots/_sh
 | `bootstrap_interval` | roots/statistics | two grids, a metric name | that metric's interval, resampling clusters | every evaluation |
 | `soft_label_agreement` | roots/statistics | a reader's soft labels, a reference | Brier score and calibration, so variability is scored, not collapsed to one point | `reader_stability`, `reader_reliability` |
 | `kappa_power` | roots/statistics | positives, sample size, target width | the sample a kappa interval needs, by simulation | `power_analysis` |
-| `list_disagreements` | roots/metrics | two grids, the masked text | every disagreement with its comment (the Sprint 01 read, generalized) | `error_analysis`, `parse_audit` |
-| `error_correlates` | roots/statistics | disagreements, comment properties | how errors vary with dialect, length, thread, register | `error_analysis`, `dialect_audit` |
-| `score_toxicity` | soil | masked comments | an open-source toxicity score per comment | `discriminant_validity` |
+| `list_disagreements` | roots/metrics | two grids, the masked text, both readers' labels | every disagreement with its comment and each reader's words (the Sprint 01 read, generalized; built, D-419) | `error_analysis` |
+| `error_correlates` | roots/statistics | two grids, the masked comments | error rates by each declared property (dialect, length, reply, register), descriptive, pair-clustered (built, D-419). **Corrected:** it reads the grids, not the disagreement list, through the same cell rule, so a filter on the list can never change a denominator | `error_analysis`, `dialect_audit` |
+| `parse_audit` | soil | a model's labels, its prompts | a stratified, weighted sample of raw answers beside what was parsed, as an audit sheet (built, D-420) | `parse_audit` |
+| `score_parse_audit` | roots/metrics | a filled parse-audit sheet | misread, missed and wrongly-unreadable rates, per stratum and weighted back (built, D-420) | `parse_audit` |
+| `knowledge_read` | soil | the questions, the masking, the case | the reader's answers with no comment, masked and by name, names recovered by rule, as an audit sheet (built, D-421) | `knowledge_read` |
+| `score_knowledge_read` | roots/metrics | a judged knowledge sheet | name recovery, name leaks, verdict shares (built, D-421) | `knowledge_read` |
+| `score_toxicity` | soil | masked comments | a local open-weight toxicity score per comment (built, D-422) | `discriminant_validity` |
+| `compare_toxicity` | roots/metrics | a grid, the toxicity scores | rank correlation and AUC with intervals, judged against a threshold the run must declare; the two contrasts (built, D-422) | `discriminant_validity` |
 | `evaluate_llm_reader` | roots/metrics | a reader's grid, a reference grid | the full reader report: every metric, every group, the minimum-positives rule, parse and span failures | `reader_evaluation`, `ablation` |
 | `compare_readings` | roots/metrics | two grids of the same comments | per-indicator change between conditions, with intervals | `paired_comparison` |
-| `check_criterion` | roots/metrics | a grid, the record card | flagged distortions against documented facts | `criterion_validity` |
+| `check_criterion` | roots/metrics | labels, the criterion, the case | per documented fact, the share of comments against it; the grounded share of flagged inversion (built, D-423). **Corrected:** it reads labels, not a grid, because a grid keeps no move and no parties | `criterion_validity` |
 | `fit_measurement_model` | roots/statistics | grids, error rates | posterior draws | both ESEMs |
 | `simulate_responses` | roots/statistics | a model specification | simulated grids | `simulation_recovery` |
 | `compare_models` | roots/statistics | two fits | LOO-CV | `model_comparison` |
@@ -159,7 +164,7 @@ Rows are curiosities; columns are the methods that answer them. A mark means an 
 | format_and_parsing | ● | ● | ● | | ● | | | | | |
 | failure_modes | ● | ● | ● | | | | ● | | | |
 
-Four rows were missing from the first draft and are added: `temporal_dynamics` (answered by `temporal_profile` and the model's γ), `knowledge_contamination` (E5, and E11's `knowledge_probe`), `format_and_parsing` (E12 and `parse_audit`) and `failure_modes` (`error_analysis`). Columns for the methods not drawn here (`knowledge_probe`, `parse_audit`, `error_analysis`, `discriminant_validity`, `power_analysis`, `temporal_profile`) come with the groups that build them.
+Four rows were missing from the first draft and are added: `temporal_dynamics` (answered by `temporal_profile` and the model's γ), `knowledge_contamination` (E5, and E11's `knowledge_read`), `format_and_parsing` (E12 and `parse_audit`) and `failure_modes` (`error_analysis`). Columns for the methods not drawn here (`knowledge_read`, `parse_audit`, `error_analysis`, `discriminant_validity`, `power_analysis`, `temporal_profile`) come with the groups that build them.
 
 **Experiment ids never move.** E6 keeps the master plan's meaning (axes coded directly against the cascade); construct validity, which the first draft of this map called E6, is E14.
 
@@ -190,7 +195,7 @@ The paper's eight recommendations and their checklist items, against this map. *
 | 1. Define the phenomenon | a precise, operational definition | the primer, the judgment axes, the question in section 1 |
 | | the scope, and what is excluded | **an apophatic definition in the primer: not intent, not truth, not toxicity, not any individual** |
 | | sub-components measured separately | the twelve structures and four axes as separate cells; each structure its own factor |
-| 2. Measure only the phenomenon | control for unrelated tasks | **E11, the knowledge probe:** what the reader knows about the case apart from any comment; E5 masking |
+| 2. Measure only the phenomenon | control for unrelated tasks | **E11, the knowledge read:** what the reader knows about the case apart from any comment; E5 masking |
 | | the impact of format constraints | **E12: the JSON format against a simpler one on the unit tests** |
 | | validate the output parser | **`parse_audit`: raw answers checked by hand against what was read from them** |
 | 3. A representative dataset | sampling strategies | `window_comments` and `stratify_comments`: equal-time windows, stratified draws with weights |
@@ -223,7 +228,7 @@ The paper's validity types, named: **face** (Kalli's and community review of the
 | individual ablation | E3, `ablation` with individual |
 | several open models, repeated runs at their recommended temperature | E8; the `runs` and `temperature` choices |
 | unit tests as the score | the minimal pairs, read through `read_coding_sheet` |
-| what the model already knows outweighs the docs | E11, the knowledge probe, and E5 |
+| what the model already knows outweighs the docs | E11, the knowledge read, and E5 |
 
 ## 12. From acquisition to the model
 
@@ -279,3 +284,6 @@ The project's own rule is that everything in `seeds/` is shared by every plot an
 - **Group 3, the statistics** (D-416, D-417, D-418): `roots/_shared/agreement.py` and the thin primitives over it (`cohen_kappa`, `brennan_prediger_kappa`, `classification_metrics`, `count_agreement`, `bootstrap_interval`, `soft_label_agreement`, `kappa_power`, `evaluate_llm_reader`, `compare_readings`), one long table for every result, resample plans shared per cell so comparisons are paired, and the blindness rule as holds and seals. `score_agreement` is retired.
 - **Corrected in group 3:** group 1 said the blindness rule could be enforced from the receipts' times. It cannot: `read_at` is when a sheet was read, not when it was coded. Holds and seals replace that plan (D-417).
 - **Left alone on purpose:** `tests/llm_experiment.py`, the Sprint 01.6 tool for codebooks v1.0 and v1.1, with its own Fleiss' kappa. Its results are that sprint's record.
+- **Group 4, the audits** (D-419 to D-424): `roots/_shared/audits.py` (the cell rule, the headline indicators, clustered ratios, Spearman and AUC, the blind rule), `list_disagreements`, `error_correlates`, `parse_audit` and `score_parse_audit`, `knowledge_read` and `score_knowledge_read`, `score_toxicity` and `compare_toxicity`, `check_criterion`; `soil/_shared/audit_sheet.py`; the criterion and the knowledge questions beside the case; five new types, of which only `audit_scores` is public.
+- **Corrected in group 4:** The method that asks the reader what it remembers is named `knowledge_read`, a read. The case basics alone describe her closely enough to name her, so E5's masked condition is memory with the names removed, not memory removed; the knowledge read measures how far (D-421). E12's format comparison (JSON against a simpler format) is still to build; `parse_audit` covers the parser only.
+- **Not yet experiments:** the audits are primitives with tests. Their experiment files come with group 6, when their methods exist as files, because every condition file names a method the garden routes.
