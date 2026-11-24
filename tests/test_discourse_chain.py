@@ -24,16 +24,25 @@ import discourse_runner  # noqa: E402
 
 PLOT = ROOT / "plots/internet/megan_2022"
 CONDITIONS = PLOT / "experiments" / "conditions"
-TESTS = PLOT / "unit_tests" / "discourse_unit_tests.csv"
+TESTS = PLOT / "unit_tests" / "discourse_unit_tests.xlsx"
+SEEDS = {"axes": "discourse_judgment_axes", "structures": "kyriarchy_structures",
+         "moves": "discourse_power_moves", "output_schema": "discourse_output_schema"}
+
+
+def sheet_answers():
+    from canopy.orchestrator.references import load_crosswalk
+    from soil.validate.read_coding_sheet import read_workbook
+    modules = {k: load_crosswalk(v, ROOT / "seeds" / "crosswalks") for k, v in SEEDS.items()}
+    _, doc, _ = read_workbook(TESTS, modules)
+    return {r["comment_row"]: r["labels"] for r in doc["records"]}
 
 
 def known_answers(tmp_path, spoil=()):
-    with open(TESTS, newline="", encoding="utf-8") as fh:
-        rows = list(csv.DictReader(fh))
     answers = {}
-    for r in rows:
-        key = f"u{r['pair_id']}{r['member']}"
-        answers[key] = "not json" if key in spoil else json.dumps({"comment_row": key, **json.loads(r["expected"])})
+    for key, labels in sheet_answers().items():
+        obj = {"comment_row": key, **{k: v for k, v in labels.items() if k != "judgments"},
+               "judgments": [{k: v for k, v in j.items() if k != "flags"} for j in labels["judgments"]]}
+        answers[key] = "not json" if key in spoil else json.dumps(obj)
     path = tmp_path / "replay.json"
     path.write_text(json.dumps(answers))
     return str(path)

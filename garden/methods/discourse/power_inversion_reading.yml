@@ -29,7 +29,7 @@ diagram: |
   comments ─► build_prompts ─► annotate_comments ─► derive_judgments ─► grid
                 ▲ seeds,                                                  │
                 │ layers, tokens,                     reference grid ─► score_agreement
-                │ swap, thread                        (unit tests or human coding)
+                │ swap, thread                        (read_coding_sheet: unit tests or human coding)
 
 interpretation: >
   The method reads the logic of a response to an accusation, and assumes
@@ -107,8 +107,8 @@ choices:
     default: 0
 
 requires_primitives:
-  - soil/prepare_unit_test_comments
-  - soil/prepare_unit_test_answers
+  - soil/read_coding_sheet_comments
+  - soil/read_coding_sheet_labels
   - soil/build_prompts
   - soil/annotate_comments
   - soil/derive_judgments

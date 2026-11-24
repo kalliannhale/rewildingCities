@@ -33,12 +33,17 @@ parameters:
   replay_file: null
 steps:
 - id: e5_names_tests
-  primitive: soil/prepare_unit_test_comments
+  primitive: soil/read_coding_sheet_comments
   inputs:
-    tests: $manifest.discourse_unit_tests
+    sheet: $manifest.discourse_unit_tests
   outputs:
     comments: masked_comments
   params:
+    modules:
+      axes: $crosswalks.discourse_judgment_axes
+      structures: $crosswalks.kyriarchy_structures
+      moves: $crosswalks.discourse_power_moves
+      output_schema: $crosswalks.discourse_output_schema
     emit: comments
 - id: e5_names_prompts
   primitive: soil/build_prompts
@@ -87,13 +92,18 @@ steps:
   params:
     structures: $crosswalks.kyriarchy_structures
 - id: e5_names_answers
-  primitive: soil/prepare_unit_test_answers
+  primitive: soil/read_coding_sheet_labels
   inputs:
-    tests: $manifest.discourse_unit_tests
+    sheet: $manifest.discourse_unit_tests
   outputs:
     answers: comment_labels
   params:
-    emit: expected
+    modules:
+      axes: $crosswalks.discourse_judgment_axes
+      structures: $crosswalks.kyriarchy_structures
+      moves: $crosswalks.discourse_power_moves
+      output_schema: $crosswalks.discourse_output_schema
+    emit: labels
 - id: e5_names_reference
   primitive: soil/derive_judgments
   inputs:

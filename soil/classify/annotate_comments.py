@@ -9,6 +9,10 @@ and checks each answer against the output schema the prompts carry. What it
 cannot read is recorded as what it is (a parse failure, a refusal, an HTTP
 error), never as a zero. A judgment with no quoted span, or with a value the
 codebook does not list, is kept but marked, so derive can count it apart.
+Every answer is checked by soil/_shared/discourse_answers.py, the same
+checker read_coding_sheet uses for Kalli's coding, against the comment as
+the reader saw it (the prompt's `shown`), so a quoted span that is not in
+the comment is flagged (CB-D43).
 
 Backends (one function each, so a new one is one function):
   openrouter         the hosted API the pilot used; key from OPENROUTER_API_KEY
@@ -47,12 +51,10 @@ except ImportError:
                        WarningsCollector, primitive_success, primitive_failure,
                        primitive_error_handling)
 
+from soil._shared.discourse_answers import check_answer  # noqa: E402
+
 PRIMITIVE = "annotate_comments"
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
-AXES = {"credibility": {"believed", "discredited"},
-        "concern": {"present", "dismissed"},
-        "punishment": {"deserved", "opposed"},
-        "power": {"agent", "threat", "victim", "erased"}}
 REFUSAL = re.compile(r"\b(I can(?:'|’)t help|I cannot assist|I won(?:'|’)t be able|as an AI)\b", re.I)
 
 
@@ -127,49 +129,6 @@ def parse_object(text):
     return obj if isinstance(obj, dict) else None
 
 
-def check(obj, vocab, token_map):
-    """an answer checked against the codebook: persons back to their neutral
-    tokens, unknown values set aside and named. returns (labels, notes). ~"""
-    notes = []
-    persons = {"PERSON_A", "PERSON_B", "RECORD"}
-    tm = {k.strip("[]").lower(): v for k, v in (token_map or {}).items()}
-    labels = {k: (1 if str(obj.get(k, 0)).strip() in ("1", "true", "True") else 0)
-              for k in ("not_discourse", "case_reference", "counter_speech", "uncertain")}
-    judgments = []
-    for j in obj.get("judgments") or []:
-        if not isinstance(j, dict):
-            notes.append("a judgment that is not an object")
-            continue
-        about = str(j.get("about", "")).strip().strip("[]")
-        about = tm.get(about.lower(), about.upper() if about.upper() in persons else about)
-        axis, direction = j.get("axis"), j.get("direction")
-        if about not in persons or axis not in AXES or direction not in AXES[axis]:
-            notes.append(f"unreadable judgment: {about}/{axis}/{direction}")
-            continue
-        if about == "RECORD" and axis != "credibility":
-            notes.append(f"the record judged on {axis}")
-            continue
-        flags = []
-        structures = [s for s in (j.get("structures") or []) if s in vocab["structures"]]
-        if len(structures) != len(j.get("structures") or []):
-            flags.append("unknown_structure")
-        move = j.get("move") if j.get("move") in vocab["moves"] else None
-        if j.get("move") and not move:
-            flags.append("unknown_move")
-        stereo = j.get("stereotype") if j.get("stereotype") in vocab["stereotypes"] else None
-        if j.get("stereotype") and not stereo:
-            flags.append("unknown_stereotype")
-        parties = [x for x in (j.get("requires_wrong") or []) if x in vocab["record_parties"]]
-        evidence = str(j.get("evidence") or "").strip()
-        if not evidence:
-            flags.append("span_failure")
-        judgments.append({"about": about, "axis": axis, "direction": direction,
-                          "structures": structures, "move": move, "stereotype": stereo,
-                          "requires_wrong": parties, "evidence": evidence, "flags": flags})
-    labels["judgments"] = judgments
-    return labels, notes
-
-
 def annotate(doc, ask, runs=1, delay=0.0, limit=None):
     records = []
     for pr in doc["prompts"][: limit or None]:
@@ -184,7 +143,7 @@ def annotate(doc, ask, runs=1, delay=0.0, limit=None):
                     rec.update(status="refusal" if REFUSAL.search(raw or "") else "parse_failure",
                                labels=None)
                 else:
-                    labels, notes = check(obj, doc["vocab"], doc.get("token_map"))
+                    labels, notes = check_answer(obj, doc["vocab"], doc.get("token_map"), pr.get("shown"))
                     rec.update(status="ok", labels=labels, notes=notes)
             records.append(rec)
             if delay:
@@ -215,6 +174,7 @@ def main():
                "vocab": doc["vocab"], "backend": backend,
                "model": get_param(p, "model", None), "temperature": get_param(p, "temperature", 0),
                "runs": runs, "run_at": datetime.now(timezone.utc).isoformat(),
+               "reader": {"kind": "model", "backend": backend, "model": get_param(p, "model", None)},
                "records": records}
         with open(args["output"], "w", encoding="utf-8") as fh:
             json.dump(out, fh, ensure_ascii=False, indent=1)

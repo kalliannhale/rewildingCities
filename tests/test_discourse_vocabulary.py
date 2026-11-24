@@ -19,7 +19,7 @@ from canopy.vocabulary import Vocabulary
 
 ROOT = Path(__file__).resolve().parents[1]
 COMMENT_STEPS = ["normalize_yt_comments", "window_comments", "stratify_comments", "mask_comments",
-                 "prepare_unit_test_comments", "prepare_unit_test_answers", "build_prompts",
+                 "write_coding_sheet", "read_coding_sheet_comments", "read_coding_sheet_labels", "build_prompts",
                  "annotate_comments", "derive_judgments"]
 TIERS = {
     "youtube_comment_threads": "excluded",
@@ -32,6 +32,7 @@ TIERS = {
     "judgment_grid": "aggregate-only",
     "agreement_scores": "public",
     "discourse_unit_tests": "public",
+    "coding_sheet": "aggregate-only",
     "section_profile": "public",
 }
 

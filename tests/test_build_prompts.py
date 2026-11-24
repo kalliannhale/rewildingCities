@@ -100,3 +100,12 @@ def test_the_same_choices_build_the_same_prompt(mods, masking):
     b = build(ROWS, mods, masking, "1,4,7")
     assert a["system_hash"] == b["system_hash"]
     assert a["system_hash"] != build(ROWS, mods, masking, "1,4")["system_hash"]
+
+
+@pytest.mark.parametrize("scheme, swap", [("neutral", "none"), ("role", "none"), ("names", "none"),
+                                          ("neutral", "roles"), ("neutral", "gender")])
+def test_each_prompt_carries_the_comment_exactly_as_the_reader_sees_it(mods, masking, scheme, swap):
+    doc = build(ROWS, mods, masking, "1,2,3,4,5,6,7", scheme=scheme, swap=swap)
+    for pr in doc["prompts"]:
+        assert pr["user"].endswith(f"comment: {pr['shown']}")
+

@@ -8,7 +8,6 @@ relation of the harm and covers every structure, and no unit test borrows a
 codebook anchor's words.
 """
 
-import csv
 import json
 from pathlib import Path
 
@@ -19,7 +18,7 @@ from canopy.orchestrator.references import load_crosswalk
 
 ROOT = Path(__file__).resolve().parents[1]
 CW = ROOT / "seeds" / "crosswalks"
-TESTS = ROOT / "plots/internet/megan_2022/unit_tests/discourse_unit_tests.csv"
+TESTS = ROOT / "plots/internet/megan_2022/unit_tests/discourse_unit_tests.xlsx"
 SEEDS = ["discourse_primer", "discourse_judgment_axes", "discourse_output_schema",
          "discourse_coding_rules", "kyriarchy_structures", "discourse_power_moves",
          "gbv_base_rates", "megan_2022_case", "megan_2022_power_map", "megan_2022_lexicon",
@@ -32,9 +31,15 @@ def s():
 
 
 @pytest.fixture(scope="module")
-def tests():
-    with open(TESTS, newline="", encoding="utf-8") as fh:
-        return list(csv.DictReader(fh))
+def tests(s):
+    """the unit tests as rows, each with its answer as JSON, read from the
+    coding sheet through read_coding_sheet (D-411). ~"""
+    from soil.validate.read_coding_sheet import read_workbook
+    modules = {"axes": s["discourse_judgment_axes"], "structures": s["kyriarchy_structures"],
+               "moves": s["discourse_power_moves"], "output_schema": s["discourse_output_schema"]}
+    rows, doc, _ = read_workbook(TESTS, modules)
+    answers = {r["comment_row"]: r["labels"] for r in doc["records"]}
+    return [{**r, "expected": json.dumps(answers[r["comment_row"]])} for r in rows]
 
 
 def test_every_seed_is_found_by_its_name_alone(s):

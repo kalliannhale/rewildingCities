@@ -40,7 +40,7 @@ Two families. The **power** curiosities ask about discourse. The **reader** curi
 | `phrasing_robustness` | Does the reader respond to meaning or to wording? | E4 |
 | `label_framing_bias` | Do the words used for the two people (tokens, roles, names) move the reader apart from the logic? This is implicit bias in the reader itself. | E5 |
 | `counterfactual_invariance` | Does the reader follow the logic, or a stereotype, when the positions or genders are exchanged? | E10 |
-| `construct_validity` | Does the instrument measure power inversion? (criterion against the control's record; agreement with Kalli; whether the derived patterns match her judgment) | E6 |
+| `construct_validity` | Does the instrument measure power inversion? (criterion against the control's record; agreement with Kalli; whether the derived patterns match her judgment) | E14 |
 | `dialect_fairness` | Do the reader's errors fall on African American English? | E7 |
 | `model_transfer` | Does it hold across model families (open-weight, Claude)? | E8 |
 | `knowledge_contamination` | Is the reader answering from the codebook, or from what it remembers about the case? | E5, E11 |
@@ -99,7 +99,8 @@ Each statistical test is its own primitive; the formulas live once in `roots/_sh
 | `mask_comments` | soil | a comment sample | masked comments, now carrying the section, window, weight and event flags | every reading (built; gains `carry`) |
 | `build_prompts` | soil | masked comments, seeds | prompts | `llm_reading` (built) |
 | `annotate_comments` | soil | prompts | labels (JSON) | `llm_reading` (built; gains an `anthropic` backend) |
-| `read_coding_sheet` | soil | a human coding sheet | labels (JSON), same shape as the model's | `human_reading`, the unit tests, the reference set, any future coder |
+| `write_coding_sheet` | soil | masked comments, seeds, optional prefill | a coding sheet (.xlsx) with every dropdown from the seeds | `human_reading`, the reference set (built, D-411) |
+| `read_coding_sheet` | soil | a filled coding sheet | the comments, or labels (JSON) in the model's shape, checked by the shared checker | `human_reading`, the unit tests, the reference set, any future coder (built, D-411) |
 | `derive_judgments` | soil | labels | judgment grid | every reading (built) |
 | `cohen_kappa` | roots/statistics | two grids | one row per indicator and group | every evaluation |
 | `brennan_prediger_kappa` | roots/statistics | two grids | as above | every evaluation |
@@ -126,7 +127,7 @@ Each statistical test is its own primitive; the formulas live once in `roots/_sh
 
 ## 5. Seeds
 
-As built in v2.0 (`seeds/crosswalks/discourse/`), plus one: **the coding sheet template**, the human view of the output schema. The output schema seed stays the one contract: the model answers it in JSON, a human answers it in the sheet, and `read_coding_sheet` makes the two the same shape.
+As built in v2.0 (`seeds/crosswalks/discourse/`). **Corrected (D-411): there is no coding-sheet seed.** A template kept by hand would drift from the seeds the first time a move is added, so `write_coding_sheet` generates each sheet from the seeds, and the output schema seed stays the one contract: the model answers it in JSON, a human answers it in the sheet, and `read_coding_sheet` makes the two the same shape. The sheet's layout lives once, in `soil/_shared/coding_sheet.py`.
 
 ---
 
@@ -153,6 +154,14 @@ Rows are curiosities; columns are the methods that answer them. A mark means an 
 | construct_validity | ● | ● | ● | | | ● | | | | |
 | dialect_fairness | ● | ● | ● | | | | ● | | | |
 | model_transfer | ● | ● | ● | | ● | | | | | |
+| temporal_dynamics | ● | | | | | | | ● | ● | |
+| knowledge_contamination | ● | | | | ● | | | | | |
+| format_and_parsing | ● | ● | ● | | ● | | | | | |
+| failure_modes | ● | ● | ● | | | | ● | | | |
+
+Four rows were missing from the first draft and are added: `temporal_dynamics` (answered by `temporal_profile` and the model's γ), `knowledge_contamination` (E5, and E11's `knowledge_probe`), `format_and_parsing` (E12 and `parse_audit`) and `failure_modes` (`error_analysis`). Columns for the methods not drawn here (`knowledge_probe`, `parse_audit`, `error_analysis`, `discriminant_validity`, `power_analysis`, `temporal_profile`) come with the groups that build them.
+
+**Experiment ids never move.** E6 keeps the master plan's meaning (axes coded directly against the cascade); construct validity, which the first draft of this map called E6, is E14.
 
 ---
 

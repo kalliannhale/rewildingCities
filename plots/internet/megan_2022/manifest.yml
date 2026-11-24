@@ -39,16 +39,18 @@ datasets:
       reason, because choosing videos is a sampling stage.
 
   # the constructed unit tests, in git: public, no real person named
-  # (codebook v2.0, CB-D37). drafted 2026-11-24; Kalli reviews every answer.
+  # (codebook v2.0, CB-D37). drafted 2026-11-24; Kalli reviews every answer
+  # in the sheet, where each starts drafted until she codes it (D-411).
   discourse_unit_tests:
     available: true
     semantic_type: discourse_unit_tests
-    format: csv
+    format: xlsx
     description: >
       Constructed comments in minimal pairs, each with its register (overt or
-      coded) and the judgments it was written to have.
+      coded) and the judgments it was written to have, held as a coding
+      sheet: read by read_coding_sheet, coded in Google Sheets.
     cache:
-      path: unit_tests/discourse_unit_tests.csv
+      path: unit_tests/discourse_unit_tests.xlsx
 
   # the pilot's 83 comments, masked in October under the role scheme. the
   # development set: anchors come from here, so it is never scored as

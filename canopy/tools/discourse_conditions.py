@@ -41,6 +41,8 @@ MODULES = {
     "rules": "$crosswalks.discourse_coding_rules",
     "output_schema": "$crosswalks.discourse_output_schema",
 }
+# the seeds a coding sheet is read against: the same values the prompt names
+SHEET_MODULES = {k: MODULES[k] for k in ("axes", "structures", "moves", "output_schema")}
 
 
 def conditions():
@@ -74,9 +76,10 @@ def unit_test_run(cid, about, choices, params):
         "choices": c,
         "parameters": {k: v for k, v in params.items() if k not in ("runs", "temperature")},
         "steps": [
-            {"id": s("tests"), "primitive": "soil/prepare_unit_test_comments",
-             "inputs": {"tests": "$manifest.discourse_unit_tests"},
-             "outputs": {"comments": "masked_comments"}, "params": {"emit": "comments"}},
+            {"id": s("tests"), "primitive": "soil/read_coding_sheet_comments",
+             "inputs": {"sheet": "$manifest.discourse_unit_tests"},
+             "outputs": {"comments": "masked_comments"},
+             "params": {"modules": dict(SHEET_MODULES), "emit": "comments"}},
             {"id": s("prompts"), "primitive": "soil/build_prompts",
              "inputs": {"comments": f"$steps.{s('tests')}.comments"},
              "outputs": {"prompts": "annotation_prompts"},
@@ -95,9 +98,10 @@ def unit_test_run(cid, about, choices, params):
              "inputs": {"labels": f"$steps.{s('read')}.labels"},
              "outputs": {"grid": "judgment_grid"},
              "params": {"structures": "$crosswalks.kyriarchy_structures"}},
-            {"id": s("answers"), "primitive": "soil/prepare_unit_test_answers",
-             "inputs": {"tests": "$manifest.discourse_unit_tests"},
-             "outputs": {"answers": "comment_labels"}, "params": {"emit": "expected"}},
+            {"id": s("answers"), "primitive": "soil/read_coding_sheet_labels",
+             "inputs": {"sheet": "$manifest.discourse_unit_tests"},
+             "outputs": {"answers": "comment_labels"},
+             "params": {"modules": dict(SHEET_MODULES), "emit": "labels"}},
             {"id": s("reference"), "primitive": "soil/derive_judgments",
              "inputs": {"labels": f"$steps.{s('answers')}.answers"},
              "outputs": {"grid": "judgment_grid"},

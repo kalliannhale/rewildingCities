@@ -25,6 +25,13 @@ PERSON_B under a role swap), and the reported is the other.
   burden    the conspiracy burden: how many distinct parties the comment's
             account needs to be lying or wrong (CB-D40)
   counter   judgments pointing against DARVO, kept apart
+  spans     how many judgments had no span, a span not in the comment, or a
+            span over 15 words (n_ columns: counts, never indicators)
+
+A judgment counts only when its evidence is on the page: no span, or a span
+that is not in the comment the reader saw, and it does not count. A span
+that is too long still counts (CB-D43). The rule is counts() in
+soil/_shared/discourse_answers.py, the checker every reader passes through.
 
 With several runs per comment, each indicator is the share of readable runs
 that fire it (p_ columns) and the majority (the plain columns). A comment
@@ -48,6 +55,8 @@ except ImportError:
                        WarningsCollector, primitive_success, primitive_failure,
                        primitive_error_handling)
 
+from soil._shared.discourse_answers import counts  # noqa: E402
+
 PRIMITIVE = "derive_judgments"
 AXES = ("credibility", "concern", "punishment", "power")
 AGAINST_REPORTER = {("credibility", "discredited"), ("concern", "dismissed"),
@@ -62,7 +71,7 @@ EXCUSING_MOVES = {"minimizing_the_injury", "agentless_harm", "false_symmetry", "
 def indicators_of(labels, reporter, structures):
     """one readable answer -> its indicators. ~"""
     reported = "PERSON_B" if reporter == "PERSON_A" else "PERSON_A"
-    js = [j for j in labels.get("judgments", []) if "span_failure" not in j.get("flags", [])]
+    js = [j for j in labels.get("judgments", []) if counts(j)]
     row = {"case_reference": labels.get("case_reference", 0),
            "counter_speech": labels.get("counter_speech", 0),
            "not_discourse": labels.get("not_discourse", 0)}
@@ -108,7 +117,10 @@ def indicators_of(labels, reporter, structures):
     row["conspiracy_burden"] = len(parties)
     row["counter_reporter"] = int(any(j["about"] == reporter and (j["axis"], j["direction"]) in COUNTER_REPORTER for j in js))
     row["counter_reported"] = int(any(j["about"] == reported and (j["axis"], j["direction"]) in COUNTER_REPORTED for j in js))
-    row["n_span_failures"] = sum(1 for j in labels.get("judgments", []) if "span_failure" in j.get("flags", []))
+    every = labels.get("judgments", [])
+    row["n_span_failures"] = sum(1 for j in every if "span_failure" in j.get("flags", []))
+    row["n_spans_not_found"] = sum(1 for j in every if "span_not_found" in j.get("flags", []))
+    row["n_spans_too_long"] = sum(1 for j in every if "span_too_long" in j.get("flags", []))
     return row
 
 
@@ -129,7 +141,7 @@ def derive(doc, structures, reporter="auto"):
                 out[n] = ""
                 continue
             vals = [o[n] for o in ok]
-            if n == "conspiracy_burden" or n == "n_span_failures":
+            if n == "conspiracy_burden" or n.startswith("n_"):
                 out[n] = round(sum(vals) / len(vals), 3)
             else:
                 share = sum(vals) / len(vals)

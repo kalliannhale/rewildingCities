@@ -267,6 +267,16 @@ dialect bias, development/test leakage, missing-as-zero, and construct validity.
 
 ---
 
+### CB-D43. A judgment counts only when its evidence is in the comment (decided)
+
+Every judgment quotes the span of the comment that makes it, 15 words or fewer (the output schema). Until now only an empty span was caught. Now the span is looked for in the comment exactly as the reader saw it, after masking, the token scheme and any swap (build_prompts records it as `shown`), by one checker shared by the model and the human reader (soil/_shared/discourse_answers.py). Case, whitespace, quote styles and token brackets are forgiven; a span starts and ends on whole words; an ellipsis may join pieces found in order.
+
+- `span_not_found`: the span is not in the comment. The judgment **does not count**, like a judgment with no span: evidence that is not on the page is not evidence. A span quoted from the parent comment is not found, since the instruction asks for the comment's own words.
+- `span_too_long`: over 15 words. The judgment **still counts**: it is wordy, not invented.
+- `unknown_party`: a party not in the record list is dropped from the conspiracy burden and now flagged, where before it was dropped silently.
+
+All three are counted apart in the grid (n_ columns, which are counts and never scored), so parse_audit can report how often each happens. In a coding sheet the same flags refuse the sheet instead, with the cell named: the coder's typo is fixed where it was made. Kalli ruled 2026-11-24.
+
 ## Experiment hooks
 
 Removable codebook components for the compounding and individual ablations (after the DS 5500 "LLM Experiments" design):

@@ -1563,32 +1563,60 @@ primitives:
 
   # ── discourse: codebook v2.0 (CB-D37) ─────────────────────────────────────
   # the reading chain: prompts composed from seeds -> the reader's judgments
-  # -> indicators by written rule. the unit tests enter through
-  # prepare_unit_tests. scoring is roots/score_agreement.
+  # -> indicators by written rule. a human reads through a coding sheet
+  # (write_coding_sheet, read_coding_sheet, D-411); the unit tests are one.
+  # scoring is roots/score_agreement.
 
-  prepare_unit_test_comments:
-    path: validate/prepare_unit_tests.py
+  write_coding_sheet:
+    path: transform/write_coding_sheet.py
     version: 1.0.0
     description: >
-      The unit tests as the comments the reader is asked about, each carrying
-      its pair and its register. Run with emit: comments.
+      Masked comments laid out as a coding sheet for a human reader, every
+      dropdown drawn from the codebook's seeds. May be prefilled from earlier
+      labels, as drafts the coder confirms; never from a model's labels, and
+      never when the sheet is blind.
     inputs:
-      - {name: tests, semantic_types: [discourse_unit_tests], required: true}
+      - {name: comments, semantic_types: [masked_comments], required: true}
+      - {name: prefill, semantic_types: [comment_labels], required: false}
+    outputs: {semantic_type: coding_sheet, data_category: tabular}
+    params:
+      modules: {type: object, required: true}
+      coder: {type: string, required: true}
+      pass: {type: string, required: false}
+      blind: {type: boolean, required: false}
+      aae: {type: boolean, required: false}
+      reporter: {type: string, required: false}
+
+  read_coding_sheet_comments:
+    path: validate/read_coding_sheet.py
+    version: 1.0.0
+    description: >
+      A filled coding sheet as the comments it holds, each carrying what the
+      sheet carried (pair, register). Run with emit: comments. The sheet is
+      checked whole first, as for its answers, so a sheet with a typo cannot
+      be read at all.
+    inputs:
+      - {name: sheet, semantic_types: [coding_sheet, discourse_unit_tests], required: true}
     outputs: {semantic_type: masked_comments, data_category: tabular}
     params:
+      modules: {type: object, required: true}
       emit: {type: string, required: true}
 
-  prepare_unit_test_answers:
-    path: validate/prepare_unit_tests.py
+  read_coding_sheet_labels:
+    path: validate/read_coding_sheet.py
     version: 1.0.0
     description: >
-      The unit tests as the answers they were written to have, in the shape
-      the reader's labels take, so derive_judgments makes the reference grid
-      from them. Run with emit: expected.
+      A filled coding sheet as the coder's answers, in the shape a model's
+      answers take, so derive_judgments reads both alike. Checked by the
+      same checker as the model's answers; a value the codebook does not
+      list is refused with its cell named, never kept. Records the sheet's
+      hash, when it was read, the coder, the pass and whether it was blind,
+      for the blindness rule. Run with emit: labels.
     inputs:
-      - {name: tests, semantic_types: [discourse_unit_tests], required: true}
+      - {name: sheet, semantic_types: [coding_sheet, discourse_unit_tests], required: true}
     outputs: {semantic_type: comment_labels, data_category: tabular}
     params:
+      modules: {type: object, required: true}
       emit: {type: string, required: true}
 
   build_prompts:

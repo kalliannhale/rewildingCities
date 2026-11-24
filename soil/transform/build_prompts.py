@@ -31,7 +31,10 @@ Three more choices compose with the layers:
   thread_context a reply shown with its parent, or alone
 
 What the reader must report back, and who reported whom, travel with the
-prompts, so annotate and derive never guess them.
+prompts, so annotate and derive never guess them. Each prompt also carries
+`shown`: the comment exactly as the reader sees it, after masking, the token
+scheme and any swap, so a quoted span is checked against what was really on
+the page (CB-D43). It is not part of the system text, so no hash moves.
 
 Contract: canopy/pr_io.py (three args, stdout metadata).
   inputs : {"comments": <masked_comments .csv>}
@@ -55,6 +58,8 @@ except ImportError:
     from pr_io import (parse_primitive_args, get_input, get_param, require_param,
                        WarningsCollector, primitive_success, primitive_failure,
                        primitive_error_handling)
+
+from soil._shared.discourse_answers import module_hash, vocabulary  # noqa: E402
 
 PRIMITIVE = "build_prompts"
 ALL_LAYERS = (1, 2, 3, 4, 5, 6, 7)
@@ -200,7 +205,7 @@ def build(rows, modules, masking, layers, scheme="neutral", swap="none", thread=
             if layer in layers:
                 raise ValueError(f"layer {layer} is chosen but the {name} module was not given")
             continue
-        hashes[name] = hashlib.sha256(json.dumps(decl, sort_keys=True).encode()).hexdigest()[:12]
+        hashes[name] = module_hash(decl)
         text = module_text(name, decl, layers)
         if text is None:
             continue
@@ -236,13 +241,12 @@ def build(rows, modules, masking, layers, scheme="neutral", swap="none", thread=
         user = f"comment_row: {r['comment_row']}\n"
         if thread and parent and parent in by_row:
             user += f"This comment replies to: {normalize(by_row[parent]['text'])}\n"
-        user += f"comment: {normalize(r['text'])}"
-        prompts.append({"comment_row": r["comment_row"], "user": user,
+        shown = normalize(r["text"])
+        user += f"comment: {shown}"
+        prompts.append({"comment_row": r["comment_row"], "user": user, "shown": shown,
                         "parent_row": parent, "meta": {k: r[k] for k in ("pair_id", "register") if r.get(k)}})
 
     reporter = "PERSON_B" if swap == "roles" else "PERSON_A"
-    structures = [s["id"] for s in (modules.get("structures") or {}).get("structures", [])]
-    moves_decl = modules.get("moves") or {}
     return {
         "condition": {"layers": list(layers), "token_scheme": scheme, "swap": swap,
                       "thread_context": bool(thread)},
@@ -251,12 +255,7 @@ def build(rows, modules, masking, layers, scheme="neutral", swap="none", thread=
         "module_hashes": hashes,
         "reporter": reporter,
         "token_map": {shown: neutral for neutral, shown in names.items()},
-        "vocab": {
-            "structures": structures,
-            "moves": [m["id"] for m in moves_decl.get("moves", [])] + [m["id"] for m in moves_decl.get("darvo", [])],
-            "stereotypes": [s["id"] for s in moves_decl.get("stereotypes", [])],
-            "record_parties": (modules.get("output_schema") or {}).get("record_parties", []),
-        },
+        "vocab": vocabulary(modules),
         "prompts": prompts,
     }
 

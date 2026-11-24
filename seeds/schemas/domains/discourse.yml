@@ -100,11 +100,22 @@ types:
 
   discourse_unit_tests:
     category: tabular
-    format: csv
+    format: xlsx
     resolution_tier: public
     description: >
       Constructed comments in minimal pairs, each with its register and the
-      judgments it was written to have. No real person is named.
+      judgments it was written to have, held as a coding sheet. No real
+      person is named.
+
+  coding_sheet:
+    category: tabular
+    format: xlsx
+    resolution_tier: aggregate-only
+    description: >
+      Masked comments laid out for a human reader to code (D-411): the
+      comments, one row per judgment, dropdowns drawn from the codebook's
+      seeds, and how the sheet was written. It holds masked text, so it
+      leaves only as counts, like the comments it was written from.
 
   section_profile:
     category: tabular

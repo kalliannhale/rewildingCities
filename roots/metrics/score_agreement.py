@@ -40,7 +40,9 @@ except ImportError:
                        primitive_error_handling)
 
 PRIMITIVE = "score_agreement"
-META = {"comment_row", "pair_id", "register", "n_runs", "n_ok", "n_span_failures"}
+# n_ columns are counts about the reading (runs, readable runs, span flags),
+# never indicators, so none is ever scored
+META = {"comment_row", "pair_id", "register"}
 COUNTS = {"conspiracy_burden"}
 OUT = ["indicator", "register", "n", "ref_pos", "pred_pos", "precision", "recall", "f1",
        "cohen_kappa", "bp_kappa", "kappa_lo", "kappa_hi", "exact", "mean_abs_diff", "testable"]
@@ -110,7 +112,8 @@ def score(pred_rows, ref_rows, columns=None, n_boot=1000, seed=7, cluster="auto"
     shared = [k for k in ref if k in pred]
     if cluster == "auto":
         cluster = "pair_id" if any(ref[k].get("pair_id") for k in shared) else "comment_row"
-    cols = columns or [c for c in ref_rows[0] if c in pred_rows[0] and c not in META and not c.startswith("p_")]
+    cols = columns or [c for c in ref_rows[0] if c in pred_rows[0] and c not in META
+                       and not c.startswith("p_") and not c.startswith("n_")]
     registers = ["all"] + sorted({ref[k].get("register") for k in shared if ref[k].get("register")})
     out = []
     for c in cols:

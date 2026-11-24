@@ -14,7 +14,8 @@ import json
 import pytest
 
 from roots.metrics.score_agreement import kappas, score
-from soil.classify.annotate_comments import annotate, check
+from soil._shared.discourse_answers import check_answer as check
+from soil.classify.annotate_comments import annotate
 from soil.transform.derive_judgments import derive, indicators_of
 
 VOCAB = {"structures": ["gender", "fame", "capital"], "moves": ["captured_institutions", "deny"],
