@@ -4,6 +4,8 @@
 **Written:** 2026-11-20. **Sprints:** 01 to 05. This is its own project, so its sprints count from 01; the Maine sprints in the build ledger are a separate series.
 **Decisions:** codebook decisions use the prefix CB- (CB-D01 to CB-D16, in `codebook_v1_1_decisions.md`) so they never collide with the ledger's D-numbers.
 
+The full plan of record, with the estimands, the model, and the experiments, is `full_plan.md` (CB-D36). This file carries the schedule.
+
 ## The question
 
 How does discourse about a survivor distort the documented record into a parallel story that preserves a pattern of relational dominance?
@@ -59,6 +61,7 @@ Distortion is judged against base rates of power and violence, gathered on a bas
 | E6 | Do the rules match the reading? | axes coded directly and derived by the cascade (CB-D16) | agreement per axis |
 | E7 | Where do errors fall? | the dialect audit | reference set |
 | E8 | Does it hold across models? | two model families | every experiment above |
+| E9 | Can it hear dog whistles? | every result above, split by register | coded against overt (CB-D34) |
 
 Thread context (a reply shown with or without its parent) runs as one more condition beside E2 and E3.
 
@@ -81,6 +84,7 @@ So O1 (where the annotator runs) is decided mostly by arithmetic. Gated model we
 | Sprint | Dates | Title | Done when |
 | --- | --- | --- | --- |
 | 01 | Nov 20 | the disagreement read and the pipeline fixes | **closed, cc46fac** |
+| 01.5 | Nov 21 | three slides of real progress | two figures and three slides' text, for the presentation |
 | 02 | Nov 21 to 25 | codebook v1.1: rulings and freeze; the corpus acquired | every proposed item ruled on, the codebook validates against its schema and is frozen with its hash; the selected sections pulled, normalized, windowed and sampled |
 | rest | Nov 26 to 29 | Thanksgiving | nothing is scheduled |
 | 03 | Nov 30 to Dec 3 | the unit tests, the reference set, and the annotator | 60 minimal pairs written, 50 reference comments coded blind, one comment answered by each model |

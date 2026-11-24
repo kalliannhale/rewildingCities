@@ -218,6 +218,25 @@ dialect bias, development/test leakage, missing-as-zero, and construct validity.
 - **Why:** One home for the list, and the receipt of every masking run records the declaration it read, so an edit to it is a change freshness sees (D-206). The pilot's list missed MTS, Meaghan, toreys, Kelcy, Kylie, Peterson and five witnesses.
 - **Evaluation:** Case-knowledge contamination and privacy. The leftover-name read after re-masking finds only the kept names.
 
+### CB-D33. A kyriarchy layer: every item names its structures (decided)
+- **Decision:** Every item carries a `structures` tag naming the structures of domination it leans on: gender, race, the carceral state, sexuality and respectability, sanity and ability, capital and fame, kinship and belonging. Misogynoir is measured as gender and race firing together. A structure gets its own factor in the model only where at least three items carry it (now: the carceral state, and the race-and-gender intersection); every other structure is reported as a tagged profile, and their co-occurrence per section is the kyriarchy map.
+- **Why:** Kalli's framing. Misogynoir is an intersection and carcerality is a structure; modeling them as two parallel factors misdescribed both. Kyriarchy treats domination as interlocking structures (Schussler Fiorenza 1992; Osborne 2015).
+- **Supersedes:** CB-D09's two parallel factors, in part: the carcerality factor stays, now as one structure among several.
+- **Evaluation:** Identifiability. Simulation recovery includes every structure factor that is fit.
+
+### CB-D34. Two registers: overt and coded (decided)
+- **Decision:** Every anchor, near-miss and unit test is marked `overt` or `coded`. Coded inversion carries its meaning through shared knowledge rather than words, like a microaggression: "glass", "Kelsey", `304`, "Roc Nation", "we still don't know". The lexicon and the counter-record are the dog-whistle dictionary. Every experiment reports coded and overt apart (E9), and se_k and sp_k are estimated per register.
+- **Why:** Kalli's ruling. Overt inversion is the baseline; catching coded inversion is what the model is trained and tested to do.
+- **Evaluation:** E9 is the headline result. E7's dialect audit runs on the coded register too, since coded speech is where Black English is most often misread.
+
+### CB-D35. What the algorithm answers (decided)
+- **Decision:** The construct is the criminalization of trauma: how likely each comment is to contribute to a discourse that excuses violence, criminalizes the oppressed, and upholds dominant power. A new estimand, π_ij, is the posterior probability that a comment contributes at least one move of the pattern, aggregated with sampling weights to the share of a section that follows it. The baseline: when marginalized people report harm, it is most likely they were harmed, as the base rates show.
+- **Why:** Kalli's framing. The tool is for marginalized survivors and those who stand with them, to evaluate how their criminalization is expressed in a body of discourse and intervene in implicit bias.
+- **Evaluation:** π_ij carries the LLM's error rates through the misclassification layer. Comment-level values stay aggregate-only (D-401); sections are reported.
+
+### CB-D36. The full plan of record (decided)
+- **Decision:** `field-guide/docs/progress/discourse/full_plan.md` is the October plan enriched with every decision since: its estimands, model and risks kept, with the kyriarchy layer, the registers, π_ij, the LLM experiments E1 to E9, and the pipeline as built. The master plan and the sprints carry the schedule.
+
 ---
 
 ## Experiment hooks
@@ -230,7 +249,7 @@ Removable codebook components for the compounding and individual ablations (afte
 4. plus base-rate card and record card
 5. plus lexicon
 6. plus power map and global rules
-7. plus theory primer, including the Gregoratto power layer
+7. plus theory primer, including the Gregoratto power layer and kyriarchy
 
 Unit tests: about 60 minimal pairs with labels known by construction.
 
@@ -250,4 +269,5 @@ Separate condition: names masked versus unmasked (does training-data memory of t
 - **O8.** Kalli rules on every item marked `status: proposed`, and on the hard cases r0023 and r0081.
 - **O10.** Fill the base-rate card's to-source rows.
 - **O11.** Rule on the names the masking crosswalk keeps unmasked (Jay-Z, Desiree Perez, OJ).
+- **O12.** Tag every item with its structures (CB-D33) and every anchor with its register (CB-D34), for Kalli's review before the freeze.
 - **O9.** r0041 is the anchor for five items. Showing one comment as the example for many items may teach the model to fire them together (halo). Before the freeze, give each item a different anchor where the development set has one.
