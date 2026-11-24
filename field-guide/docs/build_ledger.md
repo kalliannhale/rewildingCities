@@ -2527,3 +2527,7 @@ D-424. Five types: audit_scores (public, aggregates) and disagreement_list, pars
 ## Discourse hand-off after group 4 (2026-11-24)
 
 field-guide/docs/progress/discourse/handoff-2026-11-24-group4.md: what group 4 built (the audits, D-419 to D-424), what is open for Kalli (CB-D44, the classifier, the two drafted seeds), what is carried forward (AUD-1, E12's format comparison, the audits' experiment files in group 6, the runner and xlsx), the three groups left with their read-first commands, and four lessons: read canopy/pr_io.py before testing against it; check a zip has arrived before its checker runs; an after-the-fact baseline compares against the commit before the change by its hash, never HEAD; a hoped-for result is judged by a threshold the run declares. Next: D-425, CB-D44.
+
+## CB-D44 decided (D-425, 2026-11-24)
+
+D-425. CB-D44: compare_toxicity runs with max_abs_spearman 0.3, and a reading counts as distinct from toxicity only when the whole interval lies inside -0.3 to 0.3. On about 50 reference comments a Spearman interval is about plus or minus 0.28 even at a true rho of zero, so the check runs on the corpus reading, which needs no human labels. Whether compare_toxicity judges by the interval and can say "can't tell" is read in group 5. Corrected: the group 4 hand-off named descriptive profiles as the model's fallback; the plan of record's fallback is the general factor alone, with profiles shipped beneath both.
