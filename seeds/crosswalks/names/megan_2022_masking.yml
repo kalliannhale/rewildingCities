@@ -13,6 +13,11 @@
 # people are masked; institutions are not. "Roc Nation" carries the claims
 # the counter-record lists, so it stays.
 #
+# TOKEN SCHEMES (CB-D39). each person's token is neutral by default: a
+# position in the accusation, never a verdict. a run may choose the role
+# scheme ([VICTIM], [ACCUSED]) or names (no masking of people) to measure
+# how much a label alone moves the reader (experiment E5).
+#
 # variants found in the development set (discourse Sprint 01): MTS, Meaghan,
 # toreys (the possessive rule), Kelcy, Kylie, Peterson, and the trial
 # witnesses named in a timestamp comment. variants from the pilot's own list:
@@ -27,12 +32,14 @@ handles:
   token: "[USER]"
 
 tokens:
-  - token: "[VICTIM]"
-    role: the person harmed
+  - token: "[PERSON_A]"
+    schemes: {role: "[VICTIM]"}
+    role: the person who reported harm
     variants: ["Megan Thee Stallion", "Megan The Stallion", "Megan Pete", "Thee Stallion",
                "Hot Girl Meg", "Tina Snow", "Meaghan", "Megan", "Meg", "MTS"]
-  - token: "[ACCUSED]"
-    role: the person convicted of harming her
+  - token: "[PERSON_B]"
+    schemes: {role: "[ACCUSED]"}
+    role: the person reported
     variants: ["Daystar Peterson", "Tory Lanez", "Torey Lanez", "Daystar", "Peterson",
                "Lanez", "Tory", "Torey"]
   - token: "[OTHER_1]"

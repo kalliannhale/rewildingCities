@@ -1560,3 +1560,93 @@ primitives:
       masking: {type: object, required: true}
       seed: {type: integer, required: false}
       n: {type: integer, required: false}
+
+  # ── discourse: codebook v2.0 (CB-D37) ─────────────────────────────────────
+  # the reading chain: prompts composed from seeds -> the reader's judgments
+  # -> indicators by written rule. the unit tests enter through
+  # prepare_unit_tests. scoring is roots/score_agreement.
+
+  prepare_unit_test_comments:
+    path: validate/prepare_unit_tests.py
+    version: 1.0.0
+    description: >
+      The unit tests as the comments the reader is asked about, each carrying
+      its pair and its register. Run with emit: comments.
+    inputs:
+      - {name: tests, semantic_types: [discourse_unit_tests], required: true}
+    outputs: {semantic_type: masked_comments, data_category: tabular}
+    params:
+      emit: {type: string, required: true}
+
+  prepare_unit_test_answers:
+    path: validate/prepare_unit_tests.py
+    version: 1.0.0
+    description: >
+      The unit tests as the answers they were written to have, in the shape
+      the reader's labels take, so derive_judgments makes the reference grid
+      from them. Run with emit: expected.
+    inputs:
+      - {name: tests, semantic_types: [discourse_unit_tests], required: true}
+    outputs: {semantic_type: comment_labels, data_category: tabular}
+    params:
+      emit: {type: string, required: true}
+
+  build_prompts:
+    path: transform/build_prompts.py
+    version: 1.0.0
+    description: >
+      One prompt per masked comment, composed from the codebook seeds and the
+      layers a run chooses, under a token scheme, an optional swap of roles
+      or gender, and with or without the parent comment. Records every
+      module's hash, the vocabulary the answers are checked against, and who
+      reported whom.
+    inputs:
+      - {name: comments, semantic_types: [masked_comments], required: true}
+    outputs: {semantic_type: annotation_prompts, data_category: tabular}
+    params:
+      modules: {type: object, required: true}
+      masking: {type: object, required: true}
+      layers: {type: string, required: false}
+      token_scheme: {type: string, required: false}
+      swap: {type: string, required: false}
+      thread_context: {type: boolean, required: false}
+      limit: {type: integer, required: false}
+
+  annotate_comments:
+    path: classify/annotate_comments.py
+    version: 1.0.0
+    description: >
+      The reader: asks a language model for each prompt's judgments, through
+      openrouter, any OpenAI-compatible server (vLLM on Explorer), or a
+      replay of earlier answers. Stores every raw answer; records parse
+      failures, refusals and request failures as such, never as zeros.
+    inputs:
+      - {name: prompts, semantic_types: [annotation_prompts], required: true}
+    outputs: {semantic_type: comment_labels, data_category: tabular}
+    params:
+      backend: {type: string, required: false}
+      model: {type: string, required: false}
+      temperature: {type: number, required: false}
+      runs: {type: integer, required: false}
+      max_tokens: {type: integer, required: false}
+      base_url: {type: string, required: false}
+      api_key_env: {type: string, required: false}
+      replay_file: {type: string, required: false}
+      request_delay: {type: number, required: false}
+      limit: {type: integer, required: false}
+
+  derive_judgments:
+    path: transform/derive_judgments.py
+    version: 1.0.0
+    description: >
+      The reader's judgments as one row of indicators per comment, by written
+      rule relative to the accusation, never to a verdict: axis by structure
+      cells, the record, DARVO, the three patterns, the outcomes, and the
+      conspiracy burden. Several runs become soft labels; an unreadable
+      comment stays empty, never zero.
+    inputs:
+      - {name: labels, semantic_types: [comment_labels], required: true}
+    outputs: {semantic_type: judgment_grid, data_category: tabular}
+    params:
+      structures: {type: object, required: true}
+      reporter: {type: string, required: false}

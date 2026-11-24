@@ -25,6 +25,8 @@ The pattern has three moves, and the codebook's four axes are how each one is re
 
 **The target: dog whistles.** Overt inversion ("she's lying", "free him") is the baseline and is easy to catch. Coded inversion carries its meaning through shared knowledge rather than words, the way a microaggression does: "glass", "Kelsey", `304`, "Roc Nation", "we still don't know". Recognizing coded inversion is what the model is trained and tested to do, and its reliability on coded inversion is the headline result.
 
+**Neutral about guilt.** The two people are positions in an accusation, `[PERSON_A]` and `[PERSON_B]`; the case basics say which one reported harm. DARVO is the shape of a response to an accusation (deny, attack the person who reported, reverse victim and offender), and it can be recognized without knowing what happened. So the instrument reads the logic of the response, and runs as well on a reported person's own counter-attack, or on a case with no verdict such as a campus report, as on a comment section (CB-D39).
+
 **Who it is for.** Marginalized survivors of systemic violence, and the people who stand with them, can use it to evaluate how their criminalization is expressed in a body of discourse, so that implicit bias can be named and answered where it gathers. Its use is protective (CB-D30): it places the base rates and the record beside a distortion, and measures sections of discourse rather than profiling commenters.
 
 ## The anchor and the control
@@ -32,20 +34,24 @@ The pattern has three moves, and the codebook's four axes are how each one is re
 - **The anchor: base rates of power and violence.** A two-sided funnel, every figure sourced and every gap shown: who is harmed (about 1 in 3 women worldwide, WHO 2021), the cost of speaking (19% of those who did not report feared reprisal; Black women arrested about three times as often as white women after a stop), what is reported (24% of rapes and sexual assaults), what leads to consequences (about 22% of nonfatal domestic violence led to an arrest or charge), what is false (5.2% of reports confirmed false, Ferguson and Malouff 2016), and who is criminalized (Black women incarcerated at twice the rate of white women; survivors criminalized for self-defense). CB-D25, CB-D27, CB-D28.
 - **The control: this case.** Her account is true. A jury convicted him of three felonies, the Court of Appeal affirmed, the California Supreme Court denied review, and video of her injuries circulated at the time. Before and after the verdict is a time contrast (γ), not a question of what is true (CB-D31). Because the facts are settled, inversion here cannot be explained as reasonable doubt.
 
-## The instrument: codebook v1.1
+## The instrument: codebook v2.0
 
-| Part | What it is | Decisions |
+The codebook is a set of seeds, composed into a prompt by a primitive, so every condition is a choice of keys and every receipt records the seeds it read (CB-D37).
+
+| Seed | Layer | What it holds |
 | --- | --- | --- |
-| **Four axes, both people** | credibility, concern, punishment, power; inversion is asymmetry | CB-D02, CB-D10 |
-| **Moves and functions** | the LLM codes moves; written rules (the cascade) derive functions and axis values; himpathy is derived | CB-D01, CB-D20 |
-| **30 items** | named `axis_person_move`; each with a definition, what it presupposes, real anchors, and near-misses read in context | CB-D05, CB-D06, CB-D26 |
-| **A kyriarchy layer** | every item names the structures it leans on: gender, race, the carceral state, sexuality and respectability, sanity and ability, capital and fame, kinship and belonging | CB-D33 |
-| **Two registers** | every anchor is overt or coded; the lexicon and the counter-record are the dog-whistle dictionary | CB-D34 |
-| **The parallel story** | ten general substitution types, this case's claims under each | CB-D18 |
-| **Rules** | general claims are specific; questions by what they presuppose; sarcasm both ways; punishment measured; evidence spans; replies with their parent | CB-D26, CB-D23 |
-| **Masking** | people's names to role tokens, from a crosswalk, before the model reads a word | CB-D32, D-403 |
+| `discourse_judgment_axes` | 1 | the task: a judgment is about a person or the record, on an axis, pointing a way |
+| `discourse_output_schema` | 1 | the answer's shape, the evidence span, the record parties |
+| `kyriarchy_structures` | 1, with near-misses at 2 and anchors at 3 | twelve structures a judgment can lean on |
+| `megan_2022_case` | basics 1, record 4 | the case with neutral tokens; the control |
+| `gbv_base_rates` | 4 | the anchor: a two-sided funnel, each row sourced or waiting to be verified |
+| `discourse_power_moves`, `megan_2022_lexicon` | 5 | DARVO, thirteen moves, stereotypes; this case's dog whistles and counter-record, each claim with its conspiracy burden |
+| `megan_2022_power_map`, `discourse_coding_rules` | 6 | each person on every structure, the harm first; the rules |
+| `discourse_primer` | 7 | DARVO, power-to and power-over, kyriarchy |
 
-**Misogynoir is an intersection; carcerality is a structure.** Kyriarchy treats domination as many interlocking structures (Schüssler Fiorenza 1992; Osborne 2015). In the October plan, misogynoir and carcerality were two parallel factors. Here, every structure is named on every item, and misogynoir is measured as gender and race firing together, rather than assumed. A comment like r0041 ("two Black women lied and an innocent Black man lost his freedom") leans on gender, race, and the carceral state at once: kyriarchy in one sentence.
+**The reader records judgments, not items** (CB-D38): about whom, on which axis, which way, leaning on which structures, by which move, matching which stereotype, needing which parties to be wrong, with the words quoted. **Written rules** (`derive_judgments`) turn them into indicators relative to the accusation: axis by structure cells, the record, DARVO, the three patterns, the outcomes (criminalization of trauma, impunity), and the conspiracy burden (CB-D40).
+
+**A new case** copies the `megan_2022` folder and fills in its case, power map, lexicon and masking; everything general stays.
 
 ## What the full analysis is
 
@@ -61,26 +67,21 @@ Beside them, descriptive balances reported with θ and never folded into it: con
 
 ## The model
 
-Items k, comments i, sections j. G is the general factor: the pattern of excusing violence, criminalizing the oppressed, and upholding dominant power. S indexes the structure factors.
+Items are the axis by structure cells c, comments i, sections j. S indexes the first-order structure factors, including the "no structure named" factor; G is the second-order factor, power reversal.
 
 ```
-true response      z_ijk ~ Bernoulli( logistic( a_k θG_ij + Σ_s λ_ks θS_ij − d_k ) )
-LLM label          y_ijk ~ Bernoulli( se_k · z_ijk + (1 − sp_k) · (1 − z_ijk) )
-comment latents    θG_ij ~ Normal( θG_j + γ · post_ij , σG² )     θS_ij ~ Normal( θS_j , σS² )
-section latents    θG_j  ~ Normal( μ + X_j β , τG² )               θS_j  ~ Normal( 0 , τS² )
-comment contribution   π_ij = 1 − Π_k ( 1 − P( z_ijk = 1 | y, se, sp ) )
+true response      z_ijc ~ Bernoulli( logistic( Σ_s λ_cs θS_ij − d_c ) )
+LLM label          y_ijc ~ Bernoulli( se_c · z_ijc + (1 − sp_c) · (1 − z_ijc) )
+structure factors  θS_ij ~ Normal( g_s · θG_ij , 1 − g_s² )
+power reversal     θG_ij ~ Normal( θG_j + γ · post_ij , σG² )     θG_j ~ Normal( μ + X_j β , τG² )
+comment contribution   π_ij = 1 − Π_c ( 1 − P( z_ijc = 1 | y, se, sp ) )
 ```
 
-- **λ_ks is non-zero only for items tagged with structure s,** and a structure gets its own factor only where at least three items carry it. On the current codebook that is the carceral state (four punishment items) and the race-and-gender intersection (the three controlling-image items plus items tagged with race). Every other structure is reported as a tagged profile beside θ (estimand 4). G and the structure factors are orthogonal by construction.
-- **se_k and sp_k** come from the evaluation, entered as informative priors, so LLM error is propagated rather than ignored. They are estimated separately for coded and overt anchors, so the misclassification layer knows the model reads dog whistles less well than slogans, if it does.
-- **post_ij** marks comments posted after the December 2022 verdict, giving a within-section verdict contrast γ.
-- **X_j:** channel type (news, commentary or podcast, artist release, survivor's channel, accused-adjacent), publication relative to the verdict, log section size, share of comments that reference the case.
-- **Gates** (case_reference, counter_speech) are not IRT items. case_reference defines the analytic subset; counter_speech is reported as its own section rate.
-- **Comments the stage 1 filter did not route** have items set to 0, with the filter's miss rate entering the misclassification layer.
-- **Identification and priors:** θ_ij scaled N(0, 1); a_k LogNormal(0, 0.5); d_k N(0, 2); λ_ks HalfNormal(1); LKJ(2) on correlations in the correlated alternatives; HalfNormal(1) on scales; β N(0, 1). PyMC, NUTS, 4 chains.
-- **Structural comparisons by LOO-CV:** bifactor with structure factors against unidimensional, correlated factors, and four-facet.
-- **Differential item functioning** across channel types and across the verdict, refit with group-specific d_k for candidate items, compared by LOO-CV.
-- **Fallback, pre-committed:** if the structure factors will not converge, fit the general factor alone and report each structure's items' discriminations on it.
+- **Higher-order ESEM** (CB-D41). λ_cs is free for every cell and structure, with the library's tags as the target matrix: a drugs comment can load on sanity and respectability at once, and the model learns how much. The second-order loadings g_s say how much each structure carries power reversal: the kyriarchy map in one line per structure.
+- **A structure gets a factor only where at least three cells fire;** the rest are reported as profiles, and as untestable in this case where they barely appear (age, linguistic isolation).
+- **Bifactor-ESEM is the comparison,** by LOO-CV: if it fits clearly better, power reversal reaches the discourse by routes the structures do not capture.
+- **se_c and sp_c** come from the experiments as informative priors, estimated separately for coded and overt anchors, so the misclassification layer knows how well the reader hears dog whistles.
+- **post_ij, X_j, the gates, the filter's miss rate, identification and priors, DIF, and the pre-committed fallback** (the general factor alone) are as in the October plan. PyMC, NUTS, 4 chains, simulation recovery first.
 
 ## The LLM experiments
 
@@ -97,17 +98,20 @@ The codebook is built in seven removable layers: 1 item definitions, 2 near-miss
 | E7 | Where do errors fall? | the dialect audit, by register |
 | E8 | Does it hold across models? | two open-weight model families |
 | E9 | Can it hear dog whistles? | every result above, split by register: coded against overt |
+| E10 | Does it follow the logic, not a stereotype? | the two positions relabeled; gendered words exchanged in the case and the comments |
+| criterion | Do its signals point against documented facts? | on the control case, the moves flagged as distortion against the record card (inside E6) |
 
 Thread context (a reply shown with or without its parent) runs beside E2 and E3.
 
-- **Scored against:** about 60 constructed minimal pairs with labels known by construction (the unit tests, covering use against mention, sarcasm both ways, describing against weaponizing her success, concern against himpathy, sincere questions against withheld belief, `304` by use, and coded against overt versions of the same move); and about 50 comments coded blind by Kalli (the reference set), with a recode of a subset for the intra-rater ceiling.
+- **Run as ordinary experiments:** `canopy/tools/discourse_conditions.py` writes one experiment file per condition into `plots/internet/megan_2022/experiments/conditions/`, and each runs with `python -m canopy.cli.experiment`.
+- **Scored against:** about 60 constructed minimal pairs (44 drafted, including a reported person's own DARVO statement) with labels known by construction (the unit tests, covering use against mention, sarcasm both ways, describing against weaponizing her success, concern against himpathy, sincere questions against withheld belief, `304` by use, and coded against overt versions of the same move); and about 50 comments coded blind by Kalli (the reference set), with a recode of a subset for the intra-rater ceiling.
 - **Where it runs:** open-weight models on Northeastern's Explorer cluster, so runs are reproducible, token probabilities can serve as soft labels and replace the self-reported uncertainty flag, and no free endpoint can vanish mid-project. One comment per prompt; the parent optional; raw responses, model ID, weights hash, prompt hash and codebook hash stored with every label.
 - **Metrics:** per item and per register, precision, recall, F1, Brennan-Prediger κ and Cohen's κ, positives, all with bootstrap intervals; parse-failure, refusal and span-failure rates.
 - **The pre-registered rule:** BP-κ of at least 0.60 against the reference set, paraphrase agreement of at least 0.80, and a minimum number of positives. Items that fail are reported, never dropped silently. Items that pass get se_k and sp_k.
 
 ## The pipeline, as built
 
-`normalize_yt_comments`, `window_comments`, `stratify_comments` and `mask_comments`, registered in `soil/_registry.yml` over the types in `seeds/schemas/domains/discourse.yml` (D-401, D-402). Anything that could link a comment to a person is `excluded` and never leaves; masked text and labels are `aggregate-only`; a section's profile is `public` and aggregates. Masking reads `seeds/crosswalks/names/megan_2022_masking.yml` (D-403). The annotator, the prompt builder and the model join this chain as registered steps, so every artifact has a receipt.
+The comment chain (`normalize_yt_comments`, `window_comments`, `stratify_comments`, `mask_comments`, D-401 to D-403), then the reading chain (`build_prompts`, `annotate_comments`, `derive_judgments`, with `prepare_unit_test_comments` and `prepare_unit_test_answers`), then `roots/score_agreement`. Every type is declared in `seeds/schemas/domains/discourse.yml` with its tier: anything that could link a comment to a person is `excluded`; masked text, prompts, labels and grids are `aggregate-only`; agreement scores and section profiles are `public` and aggregate.
 
 ## Phases
 
@@ -115,11 +119,11 @@ Thread context (a reply shown with or without its parent) runs beside E2 and E3.
 | --- | --- | --- |
 | 0 | done | Presentation 1 and Report 1; the pilot |
 | 1 | Sprint 01, done (cc46fac) | the comment chain registered; masking from a crosswalk; the disagreement and leftover reads |
-| 1.5 | Sprint 01.5 | figures and slides from what exists |
-| 2 | Sprint 02 | codebook v1.1: Kalli's rulings, the kyriarchy layer and registers, a codebook schema, the paraphrased twin, the freeze; the video frame chosen and acquired |
-| 3 | Sprint 03 | the unit tests, the reference set, the prompt builder, the annotator on Explorer |
-| 4 | Sprint 04 | the experiments, E1 to E9, and the decision rule |
-| 5 | Sprint 05 | the corpus annotated with passing items; simulation recovery; the fit; π, θ, the kyriarchy map, section profiles; the write-up and the final presentation |
+| 1.5 | Sprint 01.5, done | figures and slides from what exists |
+| 2 | Sprint 02 | codebook v2.0 installed and reviewed; base rates verified; the first live runs on the unit tests; the video frame chosen and acquired |
+| 3 | Sprint 03 | the reference set coded blind; the unit tests completed; the reader on Explorer |
+| 4 | Sprint 04 | the experiments E1 to E10 and the criterion check; the decision rule |
+| 5 | Sprint 05 | the corpus read with passing indicators; simulation recovery; the higher-order ESEM fit; π, θ, the kyriarchy map, section profiles; the write-up and the final presentation |
 
 ## Deliverables
 

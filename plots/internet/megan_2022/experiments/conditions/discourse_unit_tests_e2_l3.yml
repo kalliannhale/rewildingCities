@@ -1,0 +1,127 @@
+# written by canopy/tools/discourse_conditions.py; edit the tool, not this file.
+# codebook v2.0 (CB-D37). run: python -m canopy.cli.experiment <this file>
+id: discourse_unit_tests_e2_l3
+name: Discourse unit tests, e2_l3
+description: 'E2, compounding: layers 1 to 3. The reader reads the unit tests; its grid is scored against
+  their known answers, overall and by register.'
+tags:
+- discourse
+- codebook_v2
+- unit_tests
+- e2_l3
+curiosity:
+  ref: $curiosity-space/discourse/power_inversion_in_discourse
+  sub_question: reader_reliability
+method:
+  ref: power_inversion_reading
+city: megan_2022
+manifest: plots/internet/megan_2022/manifest.yml
+choices:
+  codebook_layers: 1,2,3
+  token_scheme: neutral
+  swap: none
+  thread_context: true
+  runs: 1
+  temperature: 0.0
+parameters:
+  backend: openrouter
+  model: nvidia/nemotron-3-ultra-550b-a55b:free
+  base_url: null
+  api_key_env: OPENROUTER_API_KEY
+  request_delay: 3.5
+  min_positives: 3
+  replay_file: null
+steps:
+- id: e2_l3_tests
+  primitive: soil/prepare_unit_test_comments
+  inputs:
+    tests: $manifest.discourse_unit_tests
+  outputs:
+    comments: masked_comments
+  params:
+    emit: comments
+- id: e2_l3_prompts
+  primitive: soil/build_prompts
+  inputs:
+    comments: $steps.e2_l3_tests.comments
+  outputs:
+    prompts: annotation_prompts
+  params:
+    modules:
+      primer: $crosswalks.discourse_primer
+      axes: $crosswalks.discourse_judgment_axes
+      structures: $crosswalks.kyriarchy_structures
+      case: $crosswalks.megan_2022_case
+      base_rates: $crosswalks.gbv_base_rates
+      power_map: $crosswalks.megan_2022_power_map
+      moves: $crosswalks.discourse_power_moves
+      lexicon: $crosswalks.megan_2022_lexicon
+      rules: $crosswalks.discourse_coding_rules
+      output_schema: $crosswalks.discourse_output_schema
+    masking: $crosswalks.megan_2022_masking
+    layers: $choices.codebook_layers
+    token_scheme: $choices.token_scheme
+    swap: $choices.swap
+    thread_context: $choices.thread_context
+- id: e2_l3_read
+  primitive: soil/annotate_comments
+  inputs:
+    prompts: $steps.e2_l3_prompts.prompts
+  outputs:
+    labels: comment_labels
+  params:
+    backend: $parameters.backend
+    model: $parameters.model
+    base_url: $parameters.base_url
+    api_key_env: $parameters.api_key_env
+    temperature: $choices.temperature
+    runs: $choices.runs
+    request_delay: $parameters.request_delay
+    replay_file: $parameters.replay_file
+- id: e2_l3_grid
+  primitive: soil/derive_judgments
+  inputs:
+    labels: $steps.e2_l3_read.labels
+  outputs:
+    grid: judgment_grid
+  params:
+    structures: $crosswalks.kyriarchy_structures
+- id: e2_l3_answers
+  primitive: soil/prepare_unit_test_answers
+  inputs:
+    tests: $manifest.discourse_unit_tests
+  outputs:
+    answers: comment_labels
+  params:
+    emit: expected
+- id: e2_l3_reference
+  primitive: soil/derive_judgments
+  inputs:
+    labels: $steps.e2_l3_answers.answers
+  outputs:
+    grid: judgment_grid
+  params:
+    structures: $crosswalks.kyriarchy_structures
+- id: e2_l3_scores
+  primitive: roots/score_agreement
+  inputs:
+    predicted: $steps.e2_l3_grid.grid
+    reference: $steps.e2_l3_reference.grid
+  outputs:
+    scores: agreement_scores
+  params:
+    bootstrap: 1000
+    min_positives: $parameters.min_positives
+expected_outputs:
+  primary:
+    semantic_type: agreement_scores
+    description: Agreement with the unit tests' known answers, by indicator and register.
+limitations:
+- The unit tests are constructed; agreement on them is necessary, not sufficient. The reference set (Sprint
+  03) tests real comments.
+- A pair's two members are resampled together, so intervals are honest about pairs, and wide with few
+  of them.
+version: 2.0.0
+created: '2026-11-24'
+contributors:
+- Kalli A. Hale

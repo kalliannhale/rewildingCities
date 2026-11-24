@@ -48,7 +48,7 @@ properties:
 
   domain:
     type: string
-    enum: [thermal, landscape, hydrology, biodiversity, equity, air_quality, statistical, perception, remote_sensing, policy, information]
+    enum: [thermal, landscape, hydrology, biodiversity, equity, air_quality, statistical, perception, remote_sensing, policy, information, discourse]
     description: Scientific domain this method belongs to
 
   kind:

@@ -1,4 +1,4 @@
-# Codebook v1.1: decisions log
+# Codebook decisions log (v1.1 and v2.0)
 
 Project: power inversion in discourse about Megan Pete (`plots/internet/megan_2022`)
 Started: 2026-11-20
@@ -237,6 +237,34 @@ dialect bias, development/test leakage, missing-as-zero, and construct validity.
 ### CB-D36. The full plan of record (decided)
 - **Decision:** `field-guide/docs/progress/discourse/full_plan.md` is the October plan enriched with every decision since: its estimands, model and risks kept, with the kyriarchy layer, the registers, π_ij, the LLM experiments E1 to E9, and the pipeline as built. The master plan and the sprints carry the schedule.
 
+### CB-D37. Codebook v2.0: the codebook becomes seeds, primitives and experiments (decided)
+- **Decision:** The codebook is no longer one file. It is eleven seeds under `seeds/crosswalks/discourse/` (general) and `seeds/crosswalks/discourse/megan_2022/` (this case), each read through `$crosswalks`, composed by `soil/build_prompts` from the layers a run chooses. The reader is `soil/annotate_comments`; the written rules are `soil/derive_judgments`; scoring is `roots/score_agreement`; the unit tests enter through `soil/prepare_unit_test_comments` and `soil/prepare_unit_test_answers`. The method is `power_inversion_reading`; `canopy/tools/discourse_conditions.py` writes one ordinary experiment per condition. v1.1 (`power_inversion_v1_1.yml`) stays as the draft that led here and is not used by any run.
+- **Why:** Kalli's design: every element of the case deconstructed into primitive parts, so conditions combine freely, survivors and researchers can refine any one part, and a new case swaps only its own folder.
+- **Evaluation:** Every receipt records which seed declarations a prompt was built from (D-206). E1 compares v1.0 and v2.0 at the level of the DARVO moves, which both can map to.
+
+### CB-D38. Judgments by structure, not 30 items (decided)
+- **Decision:** The reader records judgments: about whom, on which axis, pointing which way, leaning on which structures, by which move, with which stereotype, needing which parties to be wrong, with the evidence quoted. Twelve structures: gender, race, sexuality, respectability, capital, fame, carceral, sanity, ability, linguistic (including the mockery of African American English, never writing in it), age, kinship. Stereotypes (Jezebel among them) are a library entry tagged on a judgment, never an extra indicator. The power map gives each person's position on every structure, the relation of the harm first.
+- **Why:** Kalli's ruling. Items that blended a judgment, a structure and a move could not separate the structure factors. The indicators are now axis by structure cells.
+- **Supersedes:** the 30 items of CB-D18, CB-D21, CB-D24.
+
+### CB-D39. Neutral positions in the accusation (decided)
+- **Decision:** The two people are `[PERSON_A]` and `[PERSON_B]`; the case basics say which one reported harm. The record is a third target. Token schemes `role` and `names` exist only to measure what a label does (E5). The method assumes nothing about guilt: DARVO is the shape of a response to an accusation, recognizable without a verdict.
+- **Why:** Kalli's ruling: the instrument should work on any response, including a reported person's own counter-attack, and on a case with no verdict, such as a campus report.
+- **Evaluation:** The control case (CB-D31) checks that the signals point against documented facts (criterion validity, within E6).
+
+### CB-D40. The conspiracy burden (decided)
+- **Decision:** For a replacement account, the reader lists the parties it needs to be lying or wrong (doctors, witnesses, jury, courts, label and so on). The burden is the number of distinct parties. The case lexicon records each recurring claim's burden.
+- **Why:** Kalli's question of how the codebook handles "the doctor lied": what any normal person would call out of line with reality, made a count that does not rest on the model's beliefs.
+
+### CB-D41. The model: higher-order ESEM (decided)
+- **Decision:** First-order structure factors measured by the axis by structure cells, with target loadings from the library and cross-loadings learned (ESEM); a second-order factor, power reversal, above them; the "no structure named" row as its own first-order factor. Bifactor is the comparison, by LOO-CV. A structure gets a factor only where three or more cells fire.
+- **Why:** Kalli's framing: power reversal is a logical distortion invoked through structures of dominance.
+- **Supersedes:** the bifactor as primary in CB-D33.
+
+### CB-D42. Counterfactual swaps (decided)
+- **Decision:** E10 relabels the two positions (a role swap moves the case's tokens and the comments' together) and exchanges gendered words in the case and the comments. If the reader follows the logic, the indicators do not move; where they move, that is measured bias.
+- **Evaluation:** The gender swap's pronoun rule is a heuristic ("her" as possessive or object by the next word), named in the run's limitations.
+
 ---
 
 ## Experiment hooks
@@ -269,5 +297,7 @@ Separate condition: names masked versus unmasked (does training-data memory of t
 - **O8.** Kalli rules on every item marked `status: proposed`, and on the hard cases r0023 and r0081.
 - **O10.** Fill the base-rate card's to-source rows.
 - **O11.** Rule on the names the masking crosswalk keeps unmasked (Jay-Z, Desiree Perez, OJ).
-- **O12.** Tag every item with its structures (CB-D33) and every anchor with its register (CB-D34), for Kalli's review before the freeze.
+- **O12.** Closed by CB-D38: structures are coded per judgment, and registers live on the unit tests.
+- **O13.** Kalli reviews the 44 drafted unit tests and every seed, and verifies each `to_verify` base rate against its primary source.
+- **O14.** The paraphrased twin of every model-facing seed, for E4.
 - **O9.** r0041 is the anchor for five items. Showing one comment as the example for many items may teach the model to fire them together (halo). Before the freeze, give each item a different anchor where the development set has one.

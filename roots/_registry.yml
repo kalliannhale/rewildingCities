@@ -620,3 +620,26 @@ primitives:
     preconditions:
       - provenance_contains: standardize_indicator
       - no_unresolved_critical: true
+
+  # ── discourse: codebook v2.0 (CB-D37) ─────────────────────────────────────
+
+  score_agreement:
+    path: metrics/score_agreement.py
+    version: 1.0.0
+    description: >
+      Agreement between two judgment grids over the same comments, one row
+      per indicator, overall and by register: precision, recall, F1, Cohen's
+      and Brennan-Prediger kappa, positives on each side, and a bootstrap
+      interval resampling whole pairs. An indicator under the minimum number
+      of positives is untestable, never failed; an unreadable comment is
+      left out, never zero.
+    inputs:
+      - {name: predicted, semantic_types: [judgment_grid], required: true}
+      - {name: reference, semantic_types: [judgment_grid], required: true}
+    outputs: {semantic_type: agreement_scores, data_category: tabular}
+    params:
+      columns: {type: array, required: false}
+      bootstrap: {type: integer, required: false}
+      seed: {type: integer, required: false}
+      cluster: {type: string, required: false}
+      min_positives: {type: integer, required: false}

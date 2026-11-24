@@ -65,3 +65,6 @@ methods:
       path: thermal/hot_cold_spot_analysis.yml
     - id: land_cover_cooling_differential
       path: thermal/land_cover_cooling_differential.yml
+  discourse:
+    - id: power_inversion_reading
+      path: discourse/power_inversion_reading.yml

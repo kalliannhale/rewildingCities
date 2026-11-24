@@ -1,0 +1,132 @@
+# ============================================================================
+# garden/methods/discourse/power_inversion_reading.yml
+# codebook v2.0 (CB-D37). how a body of discourse about a report of
+# gender-based violence is read for power inversion, and how the reader is
+# tested. follows seeds/schemas/method.schema.yml v2.0.
+# ============================================================================
+
+id: power_inversion_reading
+name: Reading power inversion in discourse about gender-based violence
+domain: discourse
+kind: experiment
+version: 2.0.0
+created: '2026-11-24'
+contributors: [Kalli A. Hale]
+
+description: >
+  A language model reads each comment with a codebook composed from seeds and
+  records the judgments it makes: about which person in the accusation, on
+  which axis (credibility, concern, punishment, power), pointing which way,
+  leaning on which structures of domination, by which move, and how many
+  parties its account needs to be wrong. Written rules then derive the
+  indicators: axis by structure cells, DARVO, the patterns of excusing
+  violence, criminalizing the reporter and upholding the reported, the
+  outcomes, and the conspiracy burden. Against known answers (the unit tests,
+  or Kalli's blind coding) the method measures how reliably the reader reads;
+  across a corpus it supplies the indicators for the measurement model.
+
+diagram: |
+  comments ─► build_prompts ─► annotate_comments ─► derive_judgments ─► grid
+                ▲ seeds,                                                  │
+                │ layers, tokens,                     reference grid ─► score_agreement
+                │ swap, thread                        (unit tests or human coding)
+
+interpretation: >
+  The method reads the logic of a response to an accusation, and assumes
+  nothing about guilt: DARVO is a shape that can be recognized without knowing
+  what happened. Distortion is judged against base rates of gender-based
+  violence; the case record is a control where the facts are documented. What
+  it can show is bias in a body of discourse, measured at the level of a
+  section. It cannot show what happened, and it never scores a commenter.
+
+answers_question_types:
+  - How reliably can a language model read power inversion, and which parts of the codebook make it a better reader?
+  - How much of a body of discourse excuses violence, criminalizes the person who reported it, or upholds the person reported?
+  - Which structures of domination does the inversion run through?
+
+references:
+  - citation: Freyd, J. J. (1997). Violations of power, adaptive blindness, and betrayal trauma theory. Feminism and Psychology 7(1).
+    note: DARVO, as a response to an accusation.
+  - citation: Gregoratto, F. (2017). Why love kills. Hypatia 32(1).
+    note: power-to, power-over, domination; the many who recognize.
+  - citation: Osborne, N. (2015). Intersectionality and kyriarchy. Planning Theory 14(2).
+    note: interlocking structures, and naming the axes left unmodelled.
+  - citation: Bean, A. M., et al. (2025). Measuring what matters. NeurIPS Datasets and Benchmarks.
+    note: construct validity of LLM benchmarks; the evaluation design.
+
+choices:
+  codebook_layers:
+    name: Codebook layers
+    description: >
+      Which layers of the codebook the reader is given, as a comma list of 1
+      to 7. Layer 1 (the task) is always present. Compounding runs (E2) add
+      one layer at a time; individual runs (E3) take one away from the full
+      set. The full codebook is 1,2,3,4,5,6,7.
+    type: string
+    default: "1,2,3,4,5,6,7"
+  token_scheme:
+    name: How the two people are named
+    description: >
+      Neutral tokens carry no verdict; role tokens name a victim and an
+      accused; names leave the people unmasked, so what the model may
+      remember can act. Comparing them is E5.
+    options:
+      neutral: null
+      role: null
+      names: null
+    default: neutral
+  swap:
+    name: Counterfactual swap
+    description: >
+      none reads the case as it is. roles exchanges which person the case
+      basics say reported harm; gender exchanges gendered words in the case
+      and the comments. If the reader follows the logic and not a stereotype,
+      its codes move exactly as the swap predicts (E10).
+    options:
+      none: null
+      roles: null
+      gender: null
+    default: none
+  thread_context:
+    name: Thread context
+    description: Whether a reply is shown with the comment it answers.
+    type: boolean
+    default: true
+  runs:
+    name: Runs per comment
+    description: >
+      How many times each comment is read. More than one gives soft labels,
+      and the run-to-run agreement E1 measures.
+    type: integer
+    default: 1
+    range: {min: 1, max: 25}
+  temperature:
+    name: Sampling temperature
+    description: The model's sampling temperature; its recommended value with repeated runs, or 0.
+    type: number
+    default: 0
+
+requires_primitives:
+  - soil/prepare_unit_test_comments
+  - soil/prepare_unit_test_answers
+  - soil/build_prompts
+  - soil/annotate_comments
+  - soil/derive_judgments
+  - roots/score_agreement
+
+requires_data:
+  - name: comments
+    type: tabular
+    semantic_types: [masked_comments, discourse_unit_tests]
+    description: The comments to read, masked; or the unit tests.
+    role: What the reader reads.
+
+produces:
+  - name: grid
+    semantic_type: judgment_grid
+    data_category: tabular
+    description: One row of indicators per comment.
+  - name: scores
+    semantic_type: agreement_scores
+    data_category: tabular
+    description: Agreement with a reference, by indicator and register.

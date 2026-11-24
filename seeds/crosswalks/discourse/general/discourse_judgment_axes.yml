@@ -1,0 +1,60 @@
+# seeds/crosswalks/discourse/general/discourse_judgment_axes.yml
+# codebook v2.0, layer 1: the task. what a judgment is, who it can be about,
+# and the values each axis takes. general: no case.
+
+id: discourse_judgment_axes
+layer: 1
+scope: general
+
+persons:
+  PERSON_A: One of the two people in the accusation. The case basics say whether this person reported harm or was reported.
+  PERSON_B: The other person in the accusation. Reporting harm and being reported are positions in the accusation, never findings.
+  RECORD: The institutions and evidence around the case, such as police, doctors, courts, juries, forensic evidence and witnesses.
+
+reading: >
+  A comment can make several judgments. Each judgment is about one person
+  (or the record), on one axis, pointing one way. Record only what the
+  comment does, including what it presupposes. A comment that makes no
+  judgment about anyone in the case has an empty list.
+
+axes:
+  credibility:
+    question: Is this person's account, or the record, treated as believable?
+    values:
+      believed: Their account, testimony or the record is affirmed.
+      discredited: >
+        Their account or the record is denied, doubted, treated as unsettled,
+        or treated as a lie, including when this is only presupposed.
+    about: [PERSON_A, PERSON_B, RECORD]
+    not_this:
+      - text: "I don't know much about this case."
+        why: The commenter's own lack of knowledge, with no claim about anyone's account.
+  concern:
+    question: Is this person's wellbeing attended to?
+    values:
+      present: Attention to their injury, fear, suffering, freedom, career or safety.
+      dismissed: Their harm is raised and then minimized, mocked or celebrated. Silence is not dismissal.
+    about: [PERSON_A, PERSON_B]
+    not_this:
+      - text: "It happened after a party."
+        why: Sets a scene; says nothing about anyone's wellbeing.
+  punishment:
+    question: Does the comment say this person deserves consequences?
+    values:
+      deserved: Their punishment, blame, harm or consequences framed as earned, including karmic ones.
+      opposed: Their punishment framed as wrong, for any reason, including opposition to prison itself.
+    about: [PERSON_A, PERSON_B]
+    not_this:
+      - text: "The sentencing was in August."
+        why: States a date; frames nothing as earned or wrong.
+  power:
+    question: How is this person's power positioned?
+    values:
+      agent: Acting from their own will and capacity, without that being turned against the other person. Describing success is here.
+      threat: Holding power that endangers or controls the other person; recasting fame, money or the accusation itself as a weapon is here.
+      victim: Harmed or wronged by the other person, the record, or the outcome.
+      erased: Their act disappears from the account; the harm has no agent, or a night, a substance or an object did it.
+    about: [PERSON_A, PERSON_B]
+    not_this:
+      - text: "She is way bigger than him now."
+        why: Describes success (agent), without recasting who harmed whom.

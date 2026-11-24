@@ -100,7 +100,8 @@ def cmd_prepare(a):
     with open(a.corpus, newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     decl = load_crosswalk(MASKING, ROOT / "seeds" / "crosswalks")
-    sheet, keymap = mask_rows(rows, decl, seed=a.seed, n=a.n)   # shuffled, so a subset is not "the newest"
+    # v1.0's codebook names [VICTIM] and [ACCUSED], so the pilot keeps the role scheme
+    sheet, keymap = mask_rows(rows, decl, seed=a.seed, n=a.n, scheme="role")   # shuffled, so a subset is not "the newest"
 
     out = Path(a.out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -443,7 +444,7 @@ def cmd_leftover(a):
         texts = [r["text"] for r in csv.DictReader(f)]
     compiled = None
     if a.remask:
-        compiled = compile_masking(load_crosswalk(MASKING, ROOT / "seeds" / "crosswalks"))
+        compiled = compile_masking(load_crosswalk(MASKING, ROOT / "seeds" / "crosswalks"), "role")
     words = leftover_words(texts, compiled)
     for w, n in words:
         print(f"{n:>4}  {w}")

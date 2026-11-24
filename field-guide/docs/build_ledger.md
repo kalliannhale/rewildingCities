@@ -2470,3 +2470,11 @@ Hand-off: the next chat opens discourse Sprint 02, codebook v1.1 rulings and fre
 - Opened TESTGONE-1: retire the test target's eight gone entries in the
   record rather than remake them.
 - Predicted: 1,612 passed (1,610 plus 2 in test_lenses.py).
+
+## Discourse Sprint 02 baseline (2026-11-24): codebook v2.0 installed
+
+Tests: 1,703 passed. Codebook decisions run to CB-D42.
+
+- D-410: seeds/schemas/experiment.schema.yml wrote four examples (choices, parameters, a step's inputs and outputs) as mappings. JSON Schema requires examples to be an array, so the schema itself was invalid; it went unnoticed until v2.0's chain test checked the schema before validating the conditions against it. Each is now a one-item list, with no other change. The v2.0 method file's created date is quoted, since unquoted YAML reads it as a date and the method schema takes a string.
+
+Found: the installer reported all four of its edits already in place (method schema domain, curiosity schema, method route, roots registry). An earlier git status had shown none of those files changed, and the roots registry read then had no score_agreement. The files hold the entries now; what added them in between is not known.

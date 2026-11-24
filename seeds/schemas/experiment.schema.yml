@@ -125,10 +125,10 @@ properties:
       declared in the method. These are epistemological commitments.
     additionalProperties: true
     examples:
-      intensity_measure: "TPM-M"
-      central_tendency: "median"
-      buffer_interval: 30
-      max_buffer_distance: 300
+      - intensity_measure: "TPM-M"
+        central_tendency: "median"
+        buffer_interval: 30
+        max_buffer_distance: 300
 
   rationale:
     type: string
@@ -159,9 +159,9 @@ properties:
       rationale fields explaining each parameter.
     additionalProperties: true
     examples:
-      min_park_area_ha: 0.09
-      min_park_area_rationale: "Following Xiao et al. (2023)..."
-      target_crs: "EPSG:2263"
+      - min_park_area_ha: 0.09
+        min_park_area_rationale: "Following Xiao et al. (2023)..."
+        target_crs: "EPSG:2263"
 
   # ───────────────────────────────────────────────────────────────────────────
   # WORKFLOW
@@ -268,8 +268,8 @@ $defs:
         additionalProperties:
           type: string
         examples:
-          parks: "$manifest.park_boundaries"
-          zones: "$steps.generate_buffers.buffers"
+          - parks: "$manifest.park_boundaries"
+            zones: "$steps.generate_buffers.buffers"
       
       outputs:
         type: object
@@ -279,8 +279,8 @@ $defs:
         additionalProperties:
           type: string
         examples:
-          validated: "park_boundaries"
-          buffers: "park_buffers"
+          - validated: "park_boundaries"
+            buffers: "park_buffers"
       
       params:
         type: object

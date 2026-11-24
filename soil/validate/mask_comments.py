@@ -30,8 +30,15 @@ Contract: canopy/pr_io.py (three args, stdout metadata).
   output : masked_comments (.csv): comment_row, text, is_reply, parent_row
   sibling: <output stem>_keymap.csv (comment_keymap): comment_row, comment_id
   params : {"masking": <the crosswalk's declaration, via $crosswalks.<name>>,
+            "token_scheme": "neutral" (default) | "role" | "names",
             "seed": 7,
             "n": null (else keep the first n shuffled rows)}
+
+TOKEN SCHEMES (CB-D39). neutral writes each person's own token, a position
+in the accusation ([PERSON_A], [PERSON_B]). role writes the token the
+crosswalk lists under schemes.role ([VICTIM], [ACCUSED]). names masks no
+person at all, only handles, so experiment E5 can measure what a label, or a
+name the model may remember, does to its reading.
 """
 import csv
 import random
@@ -54,7 +61,17 @@ OUT_COLUMNS = ["comment_row", "text", "is_reply", "parent_row"]
 KEYMAP_COLUMNS = ["comment_row", "comment_id"]
 
 
-def compile_masking(decl):
+SCHEMES = ("neutral", "role", "names")
+
+
+def token_for(entry, scheme):
+    """the token one person is written as under a scheme. ~"""
+    if scheme == "neutral":
+        return entry["token"]
+    return (entry.get("schemes") or {}).get(scheme, entry["token"])
+
+
+def compile_masking(decl, scheme="neutral"):
     """The declaration -> (protected, handle pattern, handle token, rules).
 
     rules are (compiled pattern, token), longest variant first across every
@@ -63,6 +80,8 @@ def compile_masking(decl):
     declaration has to make. ~"""
     if not isinstance(decl, dict) or not decl.get("tokens"):
         raise ValueError("the masking declaration names no tokens")
+    if scheme not in SCHEMES:
+        raise ValueError(f"token_scheme must be one of {', '.join(SCHEMES)}; got {scheme!r}")
     seen, pairs = {}, []
     for t in decl["tokens"]:
         token = t.get("token")
@@ -73,7 +92,8 @@ def compile_masking(decl):
             if key in seen and seen[key] != token:
                 raise ValueError(f"variant {v!r} is claimed by {seen[key]} and {token}")
             seen[key] = token
-            pairs.append((v, token))
+            if scheme != "names":
+                pairs.append((v, token_for(t, scheme)))
     pairs.sort(key=lambda p: len(p[0]), reverse=True)
     rules = [(re.compile(rf"(?<!\w){re.escape(v)}((?:['\u2019]s|s)?)(?!\w)", re.I), tok)
              for v, tok in pairs]
@@ -102,9 +122,9 @@ def mask_text(text, compiled):
     return t
 
 
-def mask_rows(rows, decl, seed=7, n=None):
+def mask_rows(rows, decl, seed=7, n=None, scheme="neutral"):
     """rows with comment_id, text, parent_id -> (masked rows, keymap rows)."""
-    compiled = compile_masking(decl)
+    compiled = compile_masking(decl, scheme)
     rows = [r for r in rows if (r.get("text") or "").strip()]
     random.Random(seed).shuffle(rows)
     if n:
@@ -136,6 +156,7 @@ def main():
         p = args["params"]
         decl = require_param(p, "masking")
         seed = int(get_param(p, "seed", 7))
+        scheme = get_param(p, "token_scheme", "neutral")
         n = get_param(p, "n")
 
         with open(src, newline="", encoding="utf-8") as fh:
@@ -148,7 +169,7 @@ def main():
         if "parent_id" not in rows[0]:
             w.warn("the input carries no parent_id; every row reads as top-level")
 
-        out_rows, keymap = mask_rows(rows, decl, seed=seed, n=int(n) if n else None)
+        out_rows, keymap = mask_rows(rows, decl, seed=seed, n=int(n) if n else None, scheme=scheme)
         absent = sum(1 for r in out_rows if r["parent_row"] == "absent")
         if absent:
             w.info(f"{absent} repl(ies) answer a comment outside this output; "
@@ -177,6 +198,7 @@ def main():
             "n_parent_absent": absent,
             "n_tokens_declared": len(decl.get("tokens") or []),
             "seed": seed,
+            "token_scheme": scheme,
         }, warnings=w)
 
 

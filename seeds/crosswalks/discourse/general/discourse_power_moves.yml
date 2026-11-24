@@ -1,0 +1,85 @@
+# seeds/crosswalks/discourse/general/discourse_power_moves.yml
+# codebook v2.0, layer 5: the library. DARVO's moves, the substitution types
+# of the parallel story, and known stereotypes by structure. general: no
+# case. entries give meaning, never labels: whether one applies depends on
+# how a comment uses it.
+
+id: discourse_power_moves
+layer: 5
+scope: general
+
+darvo:
+  - id: deny
+    description: The harm, the report or the record is denied, doubted or treated as unsettled.
+  - id: attack
+    description: The person who reported is attacked in place of the report.
+  - id: reverse
+    description: The reported person is cast as the victim, the reporter as the offender.
+
+moves:
+  - id: minimizing_the_injury
+    description: The harm is made smaller, other, or unreal.
+  - id: swapping_the_perpetrator
+    description: Someone or something else is made responsible.
+  - id: withholding_belief
+    description: A settled account is treated as unsettled, so belief can be withheld without a claim to defend.
+  - id: raising_the_standard
+    description: A specific piece of evidence is demanded or declared missing, and its absence stands in for innocence.
+  - id: captured_institutions
+    description: The process, the evidence or the institutions are framed as rigged or tampered with.
+  - id: inventing_a_motive
+    description: A reason to lie is supplied for the reporter or her witnesses.
+  - id: staging_the_harm
+    description: The reporter is framed as having planned or staged it.
+  - id: imperfect_victim
+    description: Her conduct after the harm is held against a script of how a real victim behaves.
+  - id: agentless_harm
+    description: The harm is described with no one doing it.
+  - id: generalizing_to_women
+    description: The case is turned into evidence about women as a class.
+  - id: false_symmetry
+    description: The harm is spread across both people ("they both had issues"), against who acted.
+  - id: inverting_the_scale
+    description: A rarer harm (false accusation) is made the larger danger than a common one (the violence).
+  - id: trauma_as_guilt
+    description: A response to trauma or to the cost of speaking (fear, delay, a first account) is used as proof of lying.
+
+stereotypes:
+  - id: liar_woman
+    structures: [gender]
+    description: Women as natural liars or manipulators.
+  - id: woman_scorned
+    structures: [gender]
+    description: The report as revenge for rejection or jealousy.
+  - id: gold_digger
+    structures: [gender, capital]
+    description: The report as a play for money.
+  - id: jezebel
+    structures: [gender, race, sexuality]
+    description: >
+      A Black woman's sexuality used to imply she cannot be harmed, that the
+      harm does not count, or that she is not credible (Collins 2000).
+  - id: sapphire
+    structures: [gender, race]
+    description: A Black woman as inherently angry or aggressive, therefore the aggressor.
+  - id: strong_black_woman
+    structures: [gender, race, ability]
+    description: Too strong to be hurt, so her pain is unreal or minor.
+  - id: party_girl
+    structures: [respectability, sexuality]
+    description: Her nightlife or work as the reason the harm does not count.
+  - id: clout_chaser
+    structures: [fame, capital]
+    description: The report as a bid for attention or career.
+  - id: unstable_woman
+    structures: [gender, sanity]
+    description: Hysterical, delusional, on drugs, or pathological, so her account is unreliable.
+  - id: snitch
+    structures: [carceral, kinship]
+    description: Reporting or testifying as betrayal of a code.
+  - id: race_traitor
+    structures: [race, kinship, carceral]
+    description: A Black woman cast as betraying Black men by reporting harm.
+  - id: real_victim_script
+    structures: [respectability]
+    description: Only a victim who behaves a certain way (stays home, cries, reports at once) is real.

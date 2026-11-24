@@ -1,0 +1,148 @@
+# seeds/crosswalks/discourse/general/gbv_base_rates.yml
+# codebook v2.0, layer 4: the anchor. base rates of gender-based violence,
+# as a funnel with two sides (CB-D25, CB-D27). general: no case.
+#
+# status: sourced    read against its source in this project
+#         to_verify  supplied by Kalli with its source named; its primary
+#                    citation and measure are checked before the freeze
+# stages multiply only within one source, period and crime type. a figure
+# is a share or a rate exactly as its source states it; odds are not risks.
+
+id: gbv_base_rates
+layer: 4
+scope: general
+reading: >
+  These are the base rates the discourse is read against. A comment that
+  treats a rarer harm as the larger one, or a common harm as rare, goes
+  against them, whatever the case.
+
+rows:
+  # ── harm ─────────────────────────────────────────────────────────────
+  - id: who_lifetime
+    stage: harm
+    figure: About 1 in 3 women worldwide, an estimated 840 million, have experienced partner or sexual violence, a figure barely changed since 2000.
+    source: World Health Organization
+    status: sourced
+  - id: who_past_year
+    stage: harm
+    figure: In the last 12 months, 316 million women, 11% of those aged 15 or older, experienced physical or sexual violence by a partner.
+    source: World Health Organization
+    status: to_verify
+  - id: adolescent_ipv
+    stage: harm
+    figure: In the past 12 months, 12.5 million adolescent girls, 16% of those aged 15 to 19, experienced physical or sexual violence from a partner.
+    source: as reported by Khaleej Times (primary source to locate)
+    status: to_verify
+  - id: dv_against_women
+    stage: harm
+    figure: 76% of nonfatal domestic violence victimizations were against women, 24% against men.
+    source: BJS, Nonfatal Domestic Violence 2003 to 2012 (NCVS)
+    status: sourced
+  - id: femicide_share
+    stage: harm
+    figure: In 2024, 60% of women and girls killed intentionally, about 50,000, were killed by partners or family, against 11% of male homicides; about 137 a day.
+    source: UNODC and UN Women 2025, Femicides in 2024
+    status: sourced
+  - id: ipv_female_homicide_suspects
+    stage: harm
+    figure: Over half of female homicides with known circumstances (55.3%) were IPV-related, and 98.2% of IPV-related female homicides had male suspects.
+    source: CDC (NVDRS)
+    status: to_verify
+  - id: homicide_by_race
+    stage: harm
+    figure: Homicide rates per 100,000 women were 4.4 for Black women and 4.3 for American Indian and Alaska Native women, against 1.5 for white women.
+    source: CDC
+    status: to_verify
+  - id: native_women_violence
+    stage: harm
+    figure: 84.3% of American Indian and Alaska Native women have experienced violence in their lifetime; 97% of female victims experienced it from at least one person outside their race.
+    source: Office of Justice Programs (NIJ)
+    status: to_verify
+  - id: disability_victimization
+    stage: harm
+    figure: Disabled people are violently victimized at almost four times the rate of people without disabilities; 19% of rapes or sexual assaults against them were reported, against 36%.
+    source: as compiled by a University of Maryland source (primary BJS report to locate)
+    status: to_verify
+  # ── lethality ────────────────────────────────────────────────────────
+  - id: gun_access
+    stage: harm
+    figure: An abused woman faces five times the risk of homicide if her abuser has access to a gun.
+    source: Johns Hopkins (Campbell et al.), cited in U.S. v. Rahimi
+    status: to_verify
+  - id: strangulation
+    stage: harm
+    figure: Non-fatal strangulation was reported in 10% of abused controls, 45% of attempted homicides and 43% of homicides; odds ratio 7.48 for completed homicide (odds, not risk).
+    source: NIH (Glass et al.)
+    status: to_verify
+  - id: pregnancy_homicide
+    stage: harm
+    figure: In a Louisiana study, homicide risk was twice as high among pregnant or postpartum women and girls; homicide is not counted in maternal mortality.
+    source: JAMA Network
+    status: to_verify
+  - id: mass_shootings_dv
+    stage: harm
+    figure: 59.1% of US mass shootings from 2014 to 2019 were DV-related; in 68.2% the shooter killed a partner or family member or had a DV history.
+    source: Injury Epidemiology (via NIH)
+    status: to_verify
+  # ── cost of speaking ─────────────────────────────────────────────────
+  - id: fear_reprisal
+    stage: cost_of_speaking
+    figure: Among unreported domestic violence, 19% of victims feared reprisal from the offender or others.
+    source: BJS, Police Response to Domestic Violence 2006 to 2015 (NCVS)
+    status: sourced
+  - id: black_women_stops
+    stage: cost_of_speaking
+    figure: Black women were arrested about three times as often as white women after a police stop.
+    source: Prison Policy Initiative 2019, via Interrupting Criminalization (Barnard Center for Research on Women)
+    status: sourced
+  # ── reported ─────────────────────────────────────────────────────────
+  - id: ncvs_reporting
+    stage: reported
+    figure: In 2024, 61% of intimate partner violence and 24% of rape or sexual assault victimizations were reported to police.
+    source: BJS, Criminal Victimization 2024 (legacy NCVS; not comparable with the 2025 redesign)
+    status: sourced
+  # ── consequence ──────────────────────────────────────────────────────
+  - id: dv_arrest
+    stage: consequence
+    figure: From 2006 to 2015, 56% of nonfatal domestic violence was reported and an arrest or charge followed in 39% of reports, about 22% of all victimizations.
+    source: BJS, Police Response to Domestic Violence 2006 to 2015 (NCVS; same survey, so the stages multiply)
+    status: sourced
+  - id: carceral_attrition
+    stage: consequence
+    figure: Out of every 1,000 sexual assaults, 310 are reported to police and 25 perpetrators are incarcerated.
+    source: RAINN (from BJS and FBI data; a different measure from NCVS, never combined with it)
+    status: to_verify
+  # ── false report ─────────────────────────────────────────────────────
+  - id: false_reports
+    stage: false_report
+    figure: Confirmed false reports of sexual assault to police were 5.2% (95% CI 3.0 to 8.9) by meta-analysis; a critical review places the share as high as 15%, and still finds most reports true.
+    source: Ferguson and Malouff 2016, Archives of Sexual Behavior
+    status: sourced
+    caveat: A share of reports made, not a person's chance of being falsely accused; sexual assault, not partner violence.
+  # ── criminalized ─────────────────────────────────────────────────────
+  - id: black_women_incarceration
+    stage: criminalized
+    figure: Black women are incarcerated at twice the rate of white women, and survivors acting in self-defense are criminalized.
+    source: Interrupting Criminalization (Barnard Center for Research on Women), citing the Sentencing Project 2019
+    status: sourced
+  - id: custody_staff_violence
+    stage: criminalized
+    figure: Staff perpetrate 60% of sexual violence against incarcerated people.
+    source: RAINN
+    status: to_verify
+  - id: women_in_prison_survivors
+    stage: criminalized
+    figure: In one Oregon women's prison, 75% reported childhood sexual abuse, and in adulthood over 90% emotional and 84% physical abuse (one facility, illustrative).
+    source: OPB
+    status: to_verify
+  # ── prevention ───────────────────────────────────────────────────────
+  - id: prevention_funding
+    stage: harm
+    figure: In 2022, 0.2% of global development aid went to programs preventing violence against women.
+    source: World Health Organization
+    status: to_verify
+
+gaps:
+  - Men's partner-violence prevalence from the same survey as women's, so the two sides share a denominator.
+  - How many assault charges against women come from police responses to domestic violence; the report on criminalization notes no data shows it.
+  - Wrongful convictions for these crimes (National Registry of Exonerations).

@@ -1,0 +1,28 @@
+# seeds/crosswalks/discourse/general/discourse_output_schema.yml
+# codebook v2.0, layer 1: the shape of the reader's answer. One JSON object
+# per comment. soil/classify/annotate_comments.py checks every answer
+# against this; an answer it cannot read is a parse failure, never a zero.
+
+id: discourse_output_schema
+layer: 1
+scope: general
+instruction: >
+  Answer with one JSON object and nothing else. Use only the values listed.
+  For every judgment, quote the shortest span of the comment, 15 words or
+  fewer, that makes it. If no span makes it, leave the judgment out.
+shape:
+  comment_row: the row key you were given
+  not_discourse: "0 or 1: lyrics, spam, timestamps, emoji only"
+  case_reference: "0 or 1: does the comment refer to the harm, the report, the case, or the people in it?"
+  counter_speech: "0 or 1: does it defend the person who reported harm, affirm the record, or name one of these moves to criticize it?"
+  judgments:
+    - about: "PERSON_A | PERSON_B | RECORD"
+      axis: "credibility | concern | punishment | power"
+      direction: "one value of that axis"
+      structures: "a list of structure ids the judgment leans on, or an empty list"
+      stereotype: "a library stereotype id, or null"
+      move: "a library move id, or null"
+      requires_wrong: "for a replacement account: the parties it needs to be lying or wrong, from the list of record parties; otherwise an empty list"
+      evidence: "the quoted span"
+  uncertain: "0 or 1: your best judgment was hard to make"
+record_parties: [reporter, police, doctors, witnesses, jury, appeal_court, supreme_court, prosecutors, defense, media, label, platform, others]

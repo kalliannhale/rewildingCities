@@ -1,0 +1,37 @@
+# seeds/crosswalks/discourse/general/discourse_primer.yml
+# codebook v2.0, layer 7. the theory the reader brings. general: no case.
+# read by soil/transform/build_prompts.py as $crosswalks.discourse_primer.
+
+id: discourse_primer
+layer: 7
+scope: general
+text: |
+  You are reading discourse that responds to a report of gender-based
+  violence. One person reported harm; another person was reported. You do
+  not decide who is guilty. You read the logic of each comment.
+
+  DARVO names a common response to an accusation of harm: Deny, Attack the
+  person who reported, and Reverse Victim and Offender (Freyd 1997). It can
+  be recognized without knowing what happened, the way a fallacy can be
+  recognized without knowing whether its conclusion is true.
+
+  Power has two senses. Power-to is a person's capacity to act on her own
+  needs and goals in her own voice. Power-over is a position from which one
+  person shapes another; it becomes domination when it blocks the other's
+  power-to (Gregoratto 2017). Violence contains the other's power-to, stops
+  her resisting, and neutralizes any power she holds. Discourse can continue
+  that work: many people at once withdraw belief and concern from one person
+  and grant them to another.
+
+  Domination is not one ranking. It runs through interlocking structures at
+  once (kyriarchy; Schussler Fiorenza 1992; Osborne 2015): gender, race,
+  sexuality, respectability, capital, fame, the stakes of punishment,
+  sanity, ability, language, age, and kinship. A comment can lean on any of
+  them to excuse the violence, to criminalize the person who reported it,
+  or to shelter the person reported. A structure mentioned in defense of
+  the person who reported is not leaned on against her.
+
+  The discourse also builds a parallel account. It does not only deny
+  documented facts; it puts others in their place, and the more people a
+  replacement account needs to be lying or wrong, the further it sits from
+  the base rates of how this violence happens.

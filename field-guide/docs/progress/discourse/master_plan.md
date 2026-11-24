@@ -62,6 +62,7 @@ Distortion is judged against base rates of power and violence, gathered on a bas
 | E7 | Where do errors fall? | the dialect audit | reference set |
 | E8 | Does it hold across models? | two model families | every experiment above |
 | E9 | Can it hear dog whistles? | every result above, split by register | coded against overt (CB-D34) |
+| E10 | Does it follow the logic? | roles relabeled; gender exchanged | the indicators should not move (CB-D42) |
 
 Thread context (a reply shown with or without its parent) runs as one more condition beside E2 and E3.
 
@@ -84,8 +85,8 @@ So O1 (where the annotator runs) is decided mostly by arithmetic. Gated model we
 | Sprint | Dates | Title | Done when |
 | --- | --- | --- | --- |
 | 01 | Nov 20 | the disagreement read and the pipeline fixes | **closed, cc46fac** |
-| 01.5 | Nov 21 | three slides of real progress | two figures and three slides' text, for the presentation |
-| 02 | Nov 21 to 25 | codebook v1.1: rulings and freeze; the corpus acquired | every proposed item ruled on, the codebook validates against its schema and is frozen with its hash; the selected sections pulled, normalized, windowed and sampled |
+| 01.5 | Nov 21 | three slides of real progress | **closed**: figures and slides delivered |
+| 02 | Nov 24 to 25 | codebook v2.0 lands; the first runs | v2.0 installed and reviewed, the full condition read live through the orchestrator with its agreement scores, v2.0 frozen with its hash; the video frame chosen |
 | rest | Nov 26 to 29 | Thanksgiving | nothing is scheduled |
 | 03 | Nov 30 to Dec 3 | the unit tests, the reference set, and the annotator | 60 minimal pairs written, 50 reference comments coded blind, one comment answered by each model |
 | 04 | Dec 3 to 7 | the experiments | E1 to E8 each have a results table with intervals, and the decision rule has been applied |

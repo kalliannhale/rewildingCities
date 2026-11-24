@@ -37,12 +37,12 @@ def compiled(decl):
 
 @pytest.mark.parametrize("raw, masked", [
     ("Kelcy definitely shot her", "[OTHER_1] definitely shot her"),
-    ("toreys apology in the jail", "[ACCUSED]s apology in the jail"),
-    ("Especially MTS", "Especially [VICTIM]"),
+    ("toreys apology in the jail", "[PERSON_B]s apology in the jail"),
+    ("Especially MTS", "Especially [PERSON_A]"),
     ("Kelsey's friend Kylie Jenner", "[OTHER_1]'s friend [OTHER_2]"),
-    ("Tory Lanez shot Megan Thee Stallion", "[ACCUSED] shot [VICTIM]"),
+    ("Tory Lanez shot Megan Thee Stallion", "[PERSON_B] shot [PERSON_A]"),
     ("Sonstar Peterson spoke", "[OTHER_7] spoke"),
-    ("@some.one said Meaghan lied", "[USER] said [VICTIM] lied"),
+    ("@some.one said Meaghan lied", "[USER] said [PERSON_A] lied"),
 ])
 def test_every_declared_variant_is_masked_as_a_whole_word(compiled, raw, masked):
     assert mask_text(raw, compiled) == masked
@@ -56,6 +56,20 @@ def test_every_declared_variant_is_masked_as_a_whole_word(compiled, raw, masked)
 ])
 def test_statutes_institutions_and_words_inside_words_are_left_alone(compiled, text):
     assert mask_text(text, compiled) == text
+
+
+@pytest.mark.parametrize("scheme, masked", [
+    ("neutral", "[PERSON_B] shot [PERSON_A], [OTHER_1] saw"),
+    ("role", "[ACCUSED] shot [VICTIM], [OTHER_1] saw"),
+    ("names", "Tory shot Meg, Kelsey saw"),
+])
+def test_each_token_scheme_writes_its_own_tokens(decl, scheme, masked):
+    assert mask_text("Tory shot Meg, Kelsey saw", compile_masking(decl, scheme)) == masked
+
+
+def test_an_unknown_scheme_is_refused(decl):
+    with pytest.raises(ValueError, match="token_scheme"):
+        compile_masking(decl, "nicknames")
 
 
 def test_masking_twice_gives_the_same_text_as_masking_once(compiled):

@@ -35,7 +35,7 @@ properties:
 
   domain:
     type: string
-    enum: [thermal, landscape, hydrology, biodiversity, equity, air_quality, perception, policy, information]
+    enum: [thermal, landscape, hydrology, biodiversity, equity, air_quality, perception, policy, information, discourse]
     description: Scientific domain this curiosity belongs to
 
   tags:

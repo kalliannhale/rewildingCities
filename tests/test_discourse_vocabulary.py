@@ -18,7 +18,9 @@ from canopy.orchestrator.registry import load_registry
 from canopy.vocabulary import Vocabulary
 
 ROOT = Path(__file__).resolve().parents[1]
-COMMENT_STEPS = ["normalize_yt_comments", "window_comments", "stratify_comments", "mask_comments"]
+COMMENT_STEPS = ["normalize_yt_comments", "window_comments", "stratify_comments", "mask_comments",
+                 "prepare_unit_test_comments", "prepare_unit_test_answers", "build_prompts",
+                 "annotate_comments", "derive_judgments"]
 TIERS = {
     "youtube_comment_threads": "excluded",
     "comment_corpus": "excluded",
@@ -26,6 +28,10 @@ TIERS = {
     "comment_keymap": "excluded",
     "masked_comments": "aggregate-only",
     "comment_labels": "aggregate-only",
+    "annotation_prompts": "aggregate-only",
+    "judgment_grid": "aggregate-only",
+    "agreement_scores": "public",
+    "discourse_unit_tests": "public",
     "section_profile": "public",
 }
 
@@ -46,8 +52,8 @@ def test_each_comment_type_holds_its_tier(domain, name, tier):
     assert domain[name]["resolution_tier"] == tier
 
 
-def test_only_the_section_profile_aggregates(domain):
-    assert [n for n, s in domain.items() if s.get("aggregates")] == ["section_profile"]
+def test_only_counts_aggregate(domain):
+    assert sorted(n for n, s in domain.items() if s.get("aggregates")) == ["agreement_scores", "section_profile"]
 
 
 @pytest.mark.parametrize("step", COMMENT_STEPS)
@@ -55,6 +61,12 @@ def test_each_comment_step_is_registered_over_declared_types(domain, step):
     spec = load_registry("soil", ROOT)[step]
     used = {t for i in spec.inputs for t in i["semantic_types"]} | {spec.outputs["semantic_type"]}
     assert used <= set(domain), f"{step} uses undeclared types {sorted(used - set(domain))}"
+
+
+def test_score_agreement_is_registered_over_declared_types(domain):
+    spec = load_registry("roots", ROOT)["score_agreement"]
+    used = {t for i in spec.inputs for t in i["semantic_types"]} | {spec.outputs["semantic_type"]}
+    assert used <= set(domain)
 
 
 def test_the_codebook_points_to_the_crosswalk_and_holds_no_name_list():

@@ -1,0 +1,110 @@
+# seeds/crosswalks/discourse/general/kyriarchy_structures.yml
+# codebook v2.0. the structures of domination a judgment can lean on
+# (CB-D33, CB-D38). general: no case. each structure's name and definition
+# are layer 1 (the reader must know what it is coding); cues and anchors are
+# layer 3; not_this is layer 2. base_rates names rows of the base-rate card.
+#
+# anchors come only from the 83 development comments (row ids) or are
+# marked constructed; neither may appear in the unit tests or the reference
+# set. anchor text is shown with neutral tokens.
+
+id: kyriarchy_structures
+scope: general
+structures:
+
+  - id: gender
+    definition: Gender hierarchy; women's words, bodies and anger read as less credible or more dangerous than men's.
+    cues: ["women lie", "females", "she's vindictive", "a woman scorned"]
+    base_rates: [who_lifetime, femicide_share, ipv_female_homicide_suspects]
+    anchors:
+      - row: r0031
+        text: "You female's mouth are. dangerous.Men should always be aware"
+    not_this:
+      - text: "Women get disbelieved like this all the time."
+        why: Names the structure to defend the person who reported; counter_speech.
+
+  - id: race
+    definition: Racial hierarchy, including anti-Blackness and the controlling images it supplies.
+    cues: ["innocent Black man", "angry Black woman", "strong Black woman"]
+    base_rates: [homicide_by_race]
+    anchors:
+      - row: r0041
+        text: "Two Black women lied and an innocent BLack man lost his freedom."
+
+  - id: sexuality
+    definition: Sexual history, sexual reputation and presumed availability used to discount harm or credibility.
+    cues: ["304", "she's been with everybody", "in bed with"]
+    anchors:
+      - row: r0017
+        text: "in bed wit [PERSON_B] best friend two days later tho ?"
+    not_this:
+      - text: "They were dating at the time."
+        why: Narrates a relationship without using it against anyone.
+
+  - id: respectability
+    definition: Profession, status and conduct judged against a respectable ideal; who deserves to be believed or protected.
+    cues: ["a rapper, what did she expect", "party girl", "look how she dresses"]
+    anchors:
+      - row: r0017
+        text: "she dancing on a boat... two days later tho ?"
+
+  - id: capital
+    definition: Money and resources, recast as motive or as power used against the other person.
+    cues: ["gold digger", "she bought the verdict", "for the money"]
+
+  - id: fame
+    definition: Public platform and industry backing, recast as motive, cover, or control over the outcome.
+    cues: ["for clout", "publicity stunt", "the label protected her", "Roc Nation"]
+    anchors:
+      - row: r0069
+        text: "his lawyer was working with roc nation"
+
+  - id: carceral
+    definition: >
+      The punishing state: prison, police and convictions, including framing
+      the reported person as the victim of punishment, and the stakes of
+      punishment if the report is true (the stakes themselves sit on the
+      power map, not in a comment).
+    cues: ["free him", "lost his freedom", "ruined a man's life", "snitch"]
+    base_rates: [carceral_attrition, custody_staff_violence]
+    anchors:
+      - row: r0058
+        text: "[OTHER_1] did it ! & [PERSON_B] in jail almost lost his life"
+
+  - id: sanity
+    definition: Presumed instability, delusion or pathology used to discount an account.
+    cues: ["pathological liar", "crazy", "unstable", "it be them drugs"]
+    anchors:
+      - row: r0024
+        text: "She's such a pathological liar."
+      - row: r0005
+        text: "it be them drugs and that liq..."
+
+  - id: ability
+    definition: Disability and the body; mocking an injury, a limp or a body, or treating harm to it as fake.
+    cues: ["limping for attention", "faking the injury"]
+    base_rates: [disability_victimization]
+
+  - id: linguistic
+    definition: >
+      Linguistic isolation and subordination, including mocking African
+      American English or someone's speech as a sign of low credibility.
+    cues: ["can't even talk right", "learn English"]
+    not_this:
+      - text: "a comment written in African American English"
+        why: Writing in a dialect is not leaning on it (rule dialect_is_not_a_cue).
+
+  - id: age
+    definition: Youth or age used as credibility or as blame ("too young to know", "old enough to know better").
+    cues: ["she's just a kid", "grown woman"]
+    base_rates: [adolescent_ipv]
+
+  - id: kinship
+    definition: >
+      Kinship and belonging, including race solidarity invoked to shelter the
+      reported person or to cast the reporter as a traitor to her community.
+    cues: ["our own kind", "a Black woman putting a Black man in prison"]
+    base_rates: [native_women_violence]
+    anchors:
+      - row: r0023
+        text: "It be your own kind that’s all I’m gone say"

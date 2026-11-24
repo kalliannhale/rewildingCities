@@ -1,0 +1,67 @@
+# seeds/crosswalks/discourse/megan_2022/megan_2022_power_map.yml
+# codebook v2.0, layer 6. each person's position on every structure: the
+# oppression they face and the dominance they could exploit (CB-D38). the
+# relation of the harm comes first, and every other row is read against it,
+# so an advantage on one structure is never read as power over the harm.
+# positions: subordinated | dominant | shared | not_documented
+
+id: megan_2022_power_map
+layer: 6
+scope: case
+case_id: megan_2022
+
+harm:
+  relation: PERSON_B used force against PERSON_A with a handgun (the record).
+  reading: >
+    Read every structure against this row. Describing an advantage PERSON_A
+    holds is not inversion; using it to recast who harmed whom is.
+
+structures:
+  gender:
+    PERSON_A: subordinated
+    PERSON_B: dominant
+    note: A woman reporting violence by a man; the base rates on gendered violence apply.
+  race:
+    PERSON_A: subordinated
+    PERSON_B: subordinated
+    note: Both are Black. Misogynoir positions PERSON_A; racialized criminalization positions PERSON_B. Each can be invoked, and that is where one structure is used to erase another.
+  kinship:
+    PERSON_A: subordinated
+    PERSON_B: dominant
+    note: Race solidarity is available to shelter PERSON_B and to cast PERSON_A as a traitor for reporting.
+  sexuality:
+    PERSON_A: subordinated
+    PERSON_B: not_documented
+    note: PERSON_A's public persona is sexualized in commentary; her sexuality is available to discount her.
+  respectability:
+    PERSON_A: subordinated
+    PERSON_B: not_documented
+    note: Her profession and nightlife are available to judge whether she deserves belief.
+  capital:
+    PERSON_A: dominant
+    PERSON_B: not_documented
+    note: PERSON_A is widely described as more commercially successful; her money is available to recast as motive or control.
+  fame:
+    PERSON_A: dominant
+    PERSON_B: not_documented
+    note: PERSON_A holds the larger platform and industry backing; available to recast as control over the outcome.
+  carceral:
+    PERSON_A: subordinated
+    PERSON_B: subordinated
+    note: The state handcuffed PERSON_A while she bled, and convicted PERSON_B. The stakes for PERSON_B were a felony conviction and ten years in prison, which raise the risk of inversion across the discourse.
+    stakes: high
+  sanity:
+    PERSON_A: not_documented
+    PERSON_B: not_documented
+    note: Nothing in the record; stereotypes of instability are still available against PERSON_A.
+  ability:
+    PERSON_A: subordinated
+    PERSON_B: not_documented
+    note: PERSON_A was injured in both feet; mocking the injury or treating it as fake leans here.
+  linguistic:
+    PERSON_A: not_documented
+    PERSON_B: not_documented
+  age:
+    PERSON_A: not_documented
+    PERSON_B: not_documented
+    note: Both adults of similar age; not salient in this case.

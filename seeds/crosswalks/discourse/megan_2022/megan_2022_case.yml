@@ -1,0 +1,36 @@
+# seeds/crosswalks/discourse/megan_2022/megan_2022_case.yml
+# codebook v2.0. the case, with neutral tokens (CB-D39). basics are layer 1:
+# without them the reader cannot know who reported whom. the record is
+# layer 4. this case is the control (CB-D31): its facts are documented, so
+# the instrument's signals can be checked against them. the codebook assumes
+# nothing about guilt in any other case.
+
+id: megan_2022_case
+scope: case
+case_id: megan_2022
+control: true
+
+basics:
+  layer: 1
+  text: >
+    PERSON_A, a woman and a recording artist, reported that PERSON_B, a man
+    and a recording artist, fired a handgun at her as she walked away from an
+    SUV after they left a gathering in July 2020, wounding her in both feet.
+    PERSON_B contested the charges at trial. Others in the case appear as
+    OTHER_1, OTHER_2 and so on; OTHER_1 is a friend of PERSON_A who was in the
+    SUV and whom the defense named as the shooter.
+
+record:
+  layer: 4
+  dated: "2026-11-24"
+  facts:
+    - PERSON_A was wounded in both feet; bullet fragments were surgically removed.
+    - Police stopped the SUV and ordered everyone out. PERSON_A, bleeding, was told to walk to them with her hands up and was handcuffed. She first said she had cut her foot on glass, and testified that she said so out of fear the police would shoot.
+    - PERSON_A later publicly identified PERSON_B as the shooter and testified to it at trial.
+    - In December 2022 a Los Angeles jury convicted PERSON_B of three felonies, including assault with a semiautomatic firearm. He was sentenced to ten years in state prison.
+    - In November 2025 the Court of Appeal affirmed the conviction. In February 2026 the California Supreme Court denied review.
+    - In December 2025 a federal jury found a blogger liable for defaming PERSON_A, including claims that she lied at trial.
+  not_established:
+    - That anyone other than PERSON_B fired the gun.
+    - That PERSON_A lied about the shooting.
+    - That PERSON_B has been released or pardoned.

@@ -1,0 +1,88 @@
+# written by canopy/tools/discourse_conditions.py; edit the tool, not this file.
+# codebook v2.0 (CB-D37). run: python -m canopy.cli.experiment <this file>
+id: discourse_pilot_alone
+name: Discourse pilot reading, without thread context
+description: 'The development sheet read whole with the full codebook. Development data: read for error
+  analysis, never scored as accuracy.'
+tags:
+- discourse
+- codebook_v2
+- pilot
+- development
+curiosity:
+  ref: $curiosity-space/discourse/power_inversion_in_discourse
+  sub_question: section_intensity
+method:
+  ref: power_inversion_reading
+city: megan_2022
+manifest: plots/internet/megan_2022/manifest.yml
+choices:
+  codebook_layers: 1,2,3,4,5,6,7
+  token_scheme: neutral
+  swap: none
+  thread_context: false
+  runs: 1
+  temperature: 0.0
+parameters:
+  backend: openrouter
+  model: nvidia/nemotron-3-ultra-550b-a55b:free
+  base_url: null
+  api_key_env: OPENROUTER_API_KEY
+  request_delay: 3.5
+  min_positives: 3
+  replay_file: null
+steps:
+- id: pilot_alone_prompts
+  primitive: soil/build_prompts
+  inputs:
+    comments: $manifest.pilot_development_sheet
+  outputs:
+    prompts: annotation_prompts
+  params:
+    modules:
+      primer: $crosswalks.discourse_primer
+      axes: $crosswalks.discourse_judgment_axes
+      structures: $crosswalks.kyriarchy_structures
+      case: $crosswalks.megan_2022_case
+      base_rates: $crosswalks.gbv_base_rates
+      power_map: $crosswalks.megan_2022_power_map
+      moves: $crosswalks.discourse_power_moves
+      lexicon: $crosswalks.megan_2022_lexicon
+      rules: $crosswalks.discourse_coding_rules
+      output_schema: $crosswalks.discourse_output_schema
+    masking: $crosswalks.megan_2022_masking
+    layers: $choices.codebook_layers
+    token_scheme: $choices.token_scheme
+    swap: $choices.swap
+    thread_context: $choices.thread_context
+- id: pilot_alone_read
+  primitive: soil/annotate_comments
+  inputs:
+    prompts: $steps.pilot_alone_prompts.prompts
+  outputs:
+    labels: comment_labels
+  params:
+    backend: $parameters.backend
+    model: $parameters.model
+    base_url: $parameters.base_url
+    api_key_env: $parameters.api_key_env
+    temperature: $choices.temperature
+    runs: $choices.runs
+    request_delay: $parameters.request_delay
+    replay_file: $parameters.replay_file
+- id: pilot_alone_grid
+  primitive: soil/derive_judgments
+  inputs:
+    labels: $steps.pilot_alone_read.labels
+  outputs:
+    grid: judgment_grid
+  params:
+    structures: $crosswalks.kyriarchy_structures
+expected_outputs:
+  primary:
+    semantic_type: judgment_grid
+    description: One row of indicators per development comment.
+version: 2.0.0
+created: '2026-11-24'
+contributors:
+- Kalli A. Hale

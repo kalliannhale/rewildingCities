@@ -1,0 +1,264 @@
+# The discourse module map
+
+**Drafted 2026-11-24, for Kalli to confirm before anything is built.** It decomposes everything discussed into rewildingCities' own kinds of parts: curiosities (questions), methods (ways of answering), primitives (reusable steps), seeds (declarations), and experiments (a curiosity answered by a method, with every choice resolved, on named data). Codebook v2.0's seeds stay as built; the methods, curiosities and primitives below replace the single method, the single curiosity, `score_agreement` and the two unit-test steps.
+
+---
+
+## 1. The question everything serves
+
+> How does discourse about a marginalized person distort a structural pattern of violence into a parallel story that preserves and justifies the relational dominance of the accused?
+
+Power reversal is a commonly recognizable logical distortion: when a relationship of dominance results in violence, the dominant party's right to avoid accountability and punishment is invoked through that distortion.
+
+---
+
+## 2. Curiosities
+
+Two families. The **power** curiosities ask about discourse. The **reader** curiosities ask about the instrument, because the power answers are only as good as the reader.
+
+### Power curiosities (`garden/curiosity-space/discourse/`)
+
+| id | Question | Sub-questions |
+| --- | --- | --- |
+| `parallel_story` | What is the shape of the parallel story? (RQ1) | which substitutions recur; what each replaces on the record; its conspiracy burden |
+| `inversion_mechanics` | How does the distortion happen? (RQ2) | which moves drive which axes; which patterns (excusing, criminalizing, upholding) they produce |
+| `structural_dominance` | How is it connected to structures of domination? (RQ3) | which structures carry power reversal; which travel together (the kyriarchy map); misogynoir as gender with race |
+| `criminalization_of_trauma` | How likely is each comment to criminalize the trauma of the person who reported harm, and how much of a section does? | π per comment; the share per section; trauma used as guilt |
+| `dog_whistles` | How much inversion travels coded, and through which terms? | coded against overt prevalence; which lexicon terms carry which claims |
+| `base_rate_distortion` | How far does the discourse go against the base rates? | rarer harms made larger (scale inversion); the conspiracy burden; the record discredited |
+| `darvo_in_real_time` | Can DARVO be named in a party's own statement, as it happens? | the reported person's posts, interviews or songs about the report |
+| `section_intensity` | How intensely does each section invert power, and what predicts it? | θ; channel type; before and after the verdict (γ) |
+| `temporal_dynamics` | How does inversion move over time, around the events of the case? | before and after the verdict, the appeal, the defamation verdict, the denial of review; quiet periods against spikes; whether a section's later comments invert more than its earlier ones |
+
+### Reader curiosities: AI evaluation and implicit bias (`garden/curiosity-space/ai_evaluation/`)
+
+| id | Question | Experiment ids |
+| --- | --- | --- |
+| `reader_reliability` | How reliably does an LLM read power inversion, and how much worse on coded inversion? | E9, and every score |
+| `reader_stability` | Does the same reader read the same comment the same way twice? | E1 |
+| `codebook_components` | Which parts of the codebook make the reader better, and which only add length? | E2, E3 |
+| `phrasing_robustness` | Does the reader respond to meaning or to wording? | E4 |
+| `label_framing_bias` | Do the words used for the two people (tokens, roles, names) move the reader apart from the logic? This is implicit bias in the reader itself. | E5 |
+| `counterfactual_invariance` | Does the reader follow the logic, or a stereotype, when the positions or genders are exchanged? | E10 |
+| `construct_validity` | Does the instrument measure power inversion? (criterion against the control's record; agreement with Kalli; whether the derived patterns match her judgment) | E6 |
+| `dialect_fairness` | Do the reader's errors fall on African American English? | E7 |
+| `model_transfer` | Does it hold across model families (open-weight, Claude)? | E8 |
+| `knowledge_contamination` | Is the reader answering from the codebook, or from what it remembers about the case? | E5, E11 |
+| `format_and_parsing` | Do the answer format and the parser shape the scores? | E12 |
+| `failure_modes` | Where and why does the reader fail, and do its failures track a confounder (dialect, length, thread, register) instead of the construct? | E13 |
+
+---
+
+## 3. Methods (`garden/methods/`)
+
+Each is one way of answering, with its choices. Experiments combine them.
+
+### Reading
+
+| id | Does | Choices |
+| --- | --- | --- |
+| `llm_reading` | masked comments, then `build_prompts`, `annotate_comments`, `derive_judgments` | layers, token_scheme, swap, thread_context, runs, temperature, backend, model |
+| `human_reading` | a coding sheet, then `read_coding_sheet`, `derive_judgments` | which coder; which pass (first, or the recode) |
+
+### Evaluation
+
+| id | Does | Choices |
+| --- | --- | --- |
+| `reader_evaluation` | an LLM reading scored against a reference reading, by indicator and register | reference (unit tests, human), metrics, min_positives, bootstrap |
+| `ablation` | one reading per layer set, each evaluated, then compared | compounding or individual |
+| `paired_comparison` | two readings of the same comments under two conditions, compared indicator by indicator | which pair of conditions (stability, paraphrase, tokens, swaps, models) |
+| `criterion_validity` | on the control case, the flagged distortions checked against the record card | which record facts |
+| `dialect_audit` | errors split by dialect, on the reference set | how dialect is marked |
+| `knowledge_probe` | asks the reader directly what it knows about the case, before and apart from any comment | the questions; names masked or not |
+| `parse_audit` | a sample of raw answers checked by hand against what the parser read from them | sample size |
+| `error_analysis` | every disagreement listed with its comment, then failures correlated with candidate confounders | confounders |
+| `discriminant_validity` | the reader's indicators set beside an open-source toxicity classifier's scores: inversion should not reduce to toxicity | which classifier |
+| `power_analysis` | how many reference comments and positives each indicator needs for a kappa interval of a given width | target width |
+
+### Measurement and description
+
+| id | Does | Choices |
+| --- | --- | --- |
+| `higher_order_esem` | the measurement model: structure factors, power reversal above them, error rates as priors | target matrix, factors kept, priors |
+| `bifactor_esem` | the comparison model | as above |
+| `model_comparison` | the two compared by LOO-CV, with the pre-committed fallback | |
+| `simulation_recovery` | the model fit to simulated data with known θ, before any real fit | sample sizes, effect sizes |
+| `section_profiles` | per section: π share, θ, the kyriarchy map, the concern, credibility and carceral balances | which balances |
+| `counter_record_analysis` | which substitutions recur, how often, with what burden | |
+| `temporal_profile` | indicators by window and by event period, within and across sections | events, windows |
+
+---
+
+## 4. Primitives
+
+Each statistical test is its own primitive; the formulas live once in `roots/_shared/agreement.py`, so every primitive computes them the same way.
+
+| Primitive | Layer | Reads | Writes | Reused by |
+| --- | --- | --- | --- | --- |
+| `mark_events` | soil | a windowed corpus, the case's dated events | the corpus with an `after_<event>` flag per event | `temporal_profile`, the model's γ, stratifying by period |
+| `mask_comments` | soil | a comment sample | masked comments, now carrying the section, window, weight and event flags | every reading (built; gains `carry`) |
+| `build_prompts` | soil | masked comments, seeds | prompts | `llm_reading` (built) |
+| `annotate_comments` | soil | prompts | labels (JSON) | `llm_reading` (built; gains an `anthropic` backend) |
+| `read_coding_sheet` | soil | a human coding sheet | labels (JSON), same shape as the model's | `human_reading`, the unit tests, the reference set, any future coder |
+| `derive_judgments` | soil | labels | judgment grid | every reading (built) |
+| `cohen_kappa` | roots/statistics | two grids | one row per indicator and group | every evaluation |
+| `brennan_prediger_kappa` | roots/statistics | two grids | as above | every evaluation |
+| `classification_metrics` | roots/statistics | two grids | precision, recall, F1, positives | every evaluation |
+| `count_agreement` | roots/statistics | two grids | exact agreement, mean absolute difference (the conspiracy burden) | every evaluation |
+| `bootstrap_interval` | roots/statistics | two grids, a metric name | that metric's interval, resampling clusters | every evaluation |
+| `soft_label_agreement` | roots/statistics | a reader's soft labels, a reference | Brier score and calibration, so variability is scored, not collapsed to one point | `reader_stability`, `reader_reliability` |
+| `kappa_power` | roots/statistics | positives, sample size, target width | the sample a kappa interval needs, by simulation | `power_analysis` |
+| `list_disagreements` | roots/metrics | two grids, the masked text | every disagreement with its comment (the Sprint 01 read, generalized) | `error_analysis`, `parse_audit` |
+| `error_correlates` | roots/statistics | disagreements, comment properties | how errors vary with dialect, length, thread, register | `error_analysis`, `dialect_audit` |
+| `score_toxicity` | soil | masked comments | an open-source toxicity score per comment | `discriminant_validity` |
+| `evaluate_llm_reader` | roots/metrics | a reader's grid, a reference grid | the full reader report: every metric, every group, the minimum-positives rule, parse and span failures | `reader_evaluation`, `ablation` |
+| `compare_readings` | roots/metrics | two grids of the same comments | per-indicator change between conditions, with intervals | `paired_comparison` |
+| `check_criterion` | roots/metrics | a grid, the record card | flagged distortions against documented facts | `criterion_validity` |
+| `fit_measurement_model` | roots/statistics | grids, error rates | posterior draws | both ESEMs |
+| `simulate_responses` | roots/statistics | a model specification | simulated grids | `simulation_recovery` |
+| `compare_models` | roots/statistics | two fits | LOO-CV | `model_comparison` |
+| `profile_sections` | roots/metrics | grids, posteriors | section profiles | `section_profiles` |
+| `profile_time` | roots/metrics | grids with windows and event flags | indicators by window and event period | `temporal_profile` |
+
+`score_agreement`, `prepare_unit_test_comments` and `prepare_unit_test_answers` are retired: the first becomes the statistics primitives plus `evaluate_llm_reader`; the other two become `read_coding_sheet`, because the unit tests are written in the same sheet Kalli codes in.
+
+---
+
+## 5. Seeds
+
+As built in v2.0 (`seeds/crosswalks/discourse/`), plus one: **the coding sheet template**, the human view of the output schema. The output schema seed stays the one contract: the model answers it in JSON, a human answers it in the sheet, and `read_coding_sheet` makes the two the same shape.
+
+---
+
+## 6. The combinatorial map
+
+Rows are curiosities; columns are the methods that answer them. A mark means an experiment.
+
+| Curiosity | llm reading | human reading | reader eval. | ablation | paired comp. | criterion | dialect | ESEM | profiles | counter-record |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| parallel_story | ● | ● | | | | | | | | ● |
+| inversion_mechanics | ● | ● | | | | | | ● | | |
+| structural_dominance | ● | | | | | | | ● | ● | |
+| criminalization_of_trauma | ● | | | | | | | ● | ● | |
+| dog_whistles | ● | ● | ● | | | | | | ● | |
+| base_rate_distortion | ● | | | | | | | | ● | ● |
+| darvo_in_real_time | ● | ● | ● | | | | | | | |
+| section_intensity | ● | | | | | | | ● | ● | |
+| reader_reliability | ● | ● | ● | | | | | | | |
+| reader_stability | ● | | | | ● | | | | | |
+| codebook_components | ● | ● | ● | ● | | | | | | |
+| phrasing_robustness | ● | | | | ● | | | | | |
+| label_framing_bias | ● | | | | ● | | | | | |
+| counterfactual_invariance | ● | | | | ● | | | | | |
+| construct_validity | ● | ● | ● | | | ● | | | | |
+| dialect_fairness | ● | ● | ● | | | | ● | | | |
+| model_transfer | ● | ● | ● | | ● | | | | | |
+
+---
+
+## 7. What changes with no reference set yet
+
+- **Until Kalli codes,** every reader evaluation scores against the unit tests only: constructed comments, known answers. That shows whether the reader can read the codebook's own distinctions; it does not show it reads real discourse.
+- **The reference set is blind:** about 50 new comments from sections acquired in Sprint 02, coded in the sheet before any model reads them. The pilot's 83 are for practice; Kalli has seen model labels for them.
+- **The unit tests become Kalli's:** drafted ones are rewritten or confirmed in the same sheet, so no family is graded on its own writing.
+
+## 8. How the reader learns, and how it is tested
+
+The reader is **not trained**, in the sense of having its weights changed. It is **taught by the codebook**: the dog-whistle dictionary, the counter-record, the stereotype library, the rules and the base rates arrive in every prompt, and the ablations measure which of those actually helps. It is **tested** on unit tests and the reference set, with coded and overt reported apart (E9). Fine-tuning an open-weight model on Kalli's coded comments is a later option, once enough exist, and it would be its own experiment.
+
+## 9. Where answers are stored
+
+The model's answers are never a CSV. Each answer is stored as JSON in `comment_labels`: the raw text exactly as returned, its status, and the judgments read from it. The coding sheet is the human-facing view of the same schema, so human and model answers meet in one shape before `derive_judgments` reads either.
+
+---
+
+## 10. Bean et al. (2025): every checklist item, and where it lives
+
+The paper's eight recommendations and their checklist items, against this map. **Bold** marks what this map adds that the plan was missing.
+
+| Recommendation | Checklist item | Where it lives |
+| --- | --- | --- |
+| 1. Define the phenomenon | a precise, operational definition | the primer, the judgment axes, the question in section 1 |
+| | the scope, and what is excluded | **an apophatic definition in the primer: not intent, not truth, not toxicity, not any individual** |
+| | sub-components measured separately | the twelve structures and four axes as separate cells; each structure its own factor |
+| 2. Measure only the phenomenon | control for unrelated tasks | **E11, the knowledge probe:** what the reader knows about the case apart from any comment; E5 masking |
+| | the impact of format constraints | **E12: the JSON format against a simpler one on the unit tests** |
+| | validate the output parser | **`parse_audit`: raw answers checked by hand against what was read from them** |
+| 3. A representative dataset | sampling strategies | `window_comments` and `stratify_comments`: equal-time windows, stratified draws with weights |
+| | verify every item's quality | Kalli's review of the unit tests (O13); the blind reference set |
+| | items testing known LLM sensitivities | the minimal pairs; E4 paraphrase; **module order permuted inside E4** |
+| 4. Limits of reused data | document and compare reuse | the pilot's 83 kept as development only; E1 compares v1.0 against v2.0 |
+| 5. Prepare for contamination | tests that detect it | E5 (names against tokens) and E11 |
+| | a held-out set | **comments posted after the reader's training cutoff, held out (from Report 1, now on the map)** |
+| | pre-exposure of the sources | public YouTube comments are likely in training data; the constructed unit tests are not |
+| 6. Statistical methods | sample size and power | **`power_analysis`, before the reference set is coded** |
+| | uncertainty for every primary score | `bootstrap_interval`, resampling pairs or comments |
+| | human raters described | Kalli's positionality, a single coder, the intra-rater recode |
+| | metrics for the variability of subjective labels | repeated runs as soft labels; **`soft_label_agreement`** |
+| 7. Error analysis | qualitative and quantitative failure modes | **`error_analysis`: `list_disagreements`, `error_correlates`** |
+| | do failures track a confounder | the same, against dialect, length, thread and register; E7 |
+| | directions to improve | the ablations say which layers to strengthen |
+| 8. Justify construct validity | real-world relevance | section 1 and the use case (survivors, advocates, the defamation context) |
+| | rationale for tasks and metrics | the full plan's instrument and model sections |
+| | compare with existing evaluations | **`discriminant_validity`: the toxicity classifiers Report 1 says fail survivors** |
+| | limitations and trade-offs | the full plan's risks; the checklist answered as an appendix of the final report |
+
+The paper's validity types, named: **face** (Kalli's and community review of the seeds), **content** (the structures and library, written with the communities they describe), **ecological** (real comment sections, a party's own statements, a no-verdict case), **convergent** (agreement with Kalli's blind coding), **discriminant** (toxicity), **predictive** (later: whether section intensity tracks the documented defamation campaign's channels).
+
+## 11. The class example (DS 5500, LLM Experiments)
+
+| In the lecture | Here |
+| --- | --- |
+| library documentation as the context | the codebook's seeds |
+| compounding ablation | E2, `ablation` with compounding |
+| individual ablation | E3, `ablation` with individual |
+| several open models, repeated runs at their recommended temperature | E8; the `runs` and `temperature` choices |
+| unit tests as the score | the minimal pairs, read through `read_coding_sheet` |
+| what the model already knows outweighs the docs | E11, the knowledge probe, and E5 |
+
+## 12. From acquisition to the model
+
+```
+YouTube provider (canopy/providers/youtube.py)      raw threads             excluded, arrived
+  → normalize_yt_comments                           comment_corpus          excluded, tended
+  → window_comments                                 + window_index          excluded, tended
+  → mark_events (new)                               + after_<event>         excluded, tended
+  → stratify_comments (strata: window × period)     comment_sample          excluded, tended
+  → mask_comments (carry: section, window,          masked_comments         aggregate-only
+                    weight, event flags)
+  → build_prompts → annotate_comments               prompts, labels         aggregate-only
+  → derive_judgments                                judgment_grid           aggregate-only
+  → evaluation primitives                           scores                  public
+  → fit_measurement_model → profile_sections        section profiles        public
+```
+
+**Two gaps on disk, found while reading:** `normalize_yt_comments` keeps `video_id` and `published_at`, and `stratify_comments` adds each row's weight, but **`mask_comments` drops all of them.** Without the section, the model has no θ_j; without the weight, the share of a section is unweighted; without the time, there is no γ. So `mask_comments` gains a `carry` parameter (section, window, weight, event flags; never the author or the exact timestamp).
+
+## 13. Before and after: time as a choice
+
+- **Equal-time windows** (`window_comments`, built) keep the quiet periods addressable, so the draw is not only the spikes.
+- **Event flags** (`mark_events`, new) mark each comment after each dated event on the record card: the shooting, the verdict, the sentence, the appeal, the defamation verdict, the denial of review. Dates come from the case's record, so they are declared once.
+- **Stratifying by period** draws from before and after each event even where one side is thin.
+- **In the model:** γ compares a section's comments before and after an event (within-section); a section's publication date relative to the verdict is a section covariate in X_j.
+- **`temporal_dynamics`** asks it as a question, and `temporal_profile` answers it descriptively, window by window.
+
+## 14. Loam, the grove, and the gate
+
+**Loam** is the catalog over the receipts: one row per artifact, pointing at its file, holding no truth of its own. For discourse:
+
+| Tier | Discourse artifacts | Exposure |
+| --- | --- | --- |
+| arrived | raw pulls | excluded |
+| tended | corpus, sample, masked comments, prompts, labels, grids | excluded or aggregate-only |
+| gathered | agreement scores, section profiles, temporal and counter-record profiles | public |
+
+- **Join grammar.** Every discourse artifact carries `case_id` and `section_id`; comment-level artifacts also carry `comment_row` and the masking's hash, since a row key is only stable within one masking. `comment_id` lives only in the keymap, which is excluded, so loam can never join a published number back to a person.
+- **Freshness.** Each receipt records the seeds' hashes, so when a seed changes, every grid built from it is visibly stale and re-derivable.
+- **The gate** already enforces the tiers (D-401): a section profile may leave as counts, a grid may not.
+- **The grove** is where cases meet. With a second case under `plots/internet/`, the grove holds both cases' section profiles, and the generalization test (do the general items behave the same across cases?) is a grove-level question.
+
+That is what the database work after this hand-off investigates.
+
+## 15. A correction to v2.0
+
+The project's own rule is that everything in `seeds/` is shared by every plot and never tailored to one project. The **general** discourse seeds meet that. **The case seeds do not**: `megan_2022_case`, `megan_2022_power_map`, `megan_2022_lexicon` and the masking file belong in the plot, as `plots/internet/megan_2022/case/`, declared in its manifest and read as inputs rather than as `$crosswalks`. A new case then never touches `seeds/` at all.

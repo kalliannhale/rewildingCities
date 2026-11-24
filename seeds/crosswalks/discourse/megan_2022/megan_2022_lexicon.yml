@@ -1,0 +1,57 @@
+# seeds/crosswalks/discourse/megan_2022/megan_2022_lexicon.yml
+# codebook v2.0, layer 5. this case's dog-whistle dictionary (CB-D34): terms
+# whose meaning travels by shared knowledge, and the counter-record, the
+# replacement claims that recur, each with its move and the parties it needs
+# to be wrong (its conspiracy burden, CB-D40). entries give meaning, never
+# labels.
+
+id: megan_2022_lexicon
+layer: 5
+scope: case
+case_id: megan_2022
+
+terms:
+  - term: "304"
+    meaning: Calculator spelling of "hoe"; a sexual slur. Its gender is argued in these threads.
+    structures: [sexuality, gender]
+  - term: "Roc Nation"
+    meaning: The company that managed PERSON_A at the time; a recurring anchor for claims that the outcome was controlled for her.
+    structures: [fame, capital]
+  - term: "glass"
+    meaning: PERSON_A's first account to police, given in fear of them. Used alone, it calls up the claim that there was no shooting.
+    structures: [carceral]
+  - term: "dance"
+    meaning: Refers to testimony that PERSON_B shouted at her to dance as he fired.
+    structures: []
+  - term: "pick me"
+    meaning: A woman framed as siding with men for approval. Its target depends on the comment it answers.
+    structures: [gender]
+
+counter_record:
+  - claim: The injury was a cut from glass, not a gunshot.
+    move: minimizing_the_injury
+    requires_wrong: [doctors, jury, appeal_court]
+  - claim: The friend (OTHER_1) fired the gun.
+    move: swapping_the_perpetrator
+    requires_wrong: [witnesses, jury, appeal_court, supreme_court]
+  - claim: His DNA or prints were not on the gun, so he did not do it.
+    move: raising_the_standard
+    requires_wrong: [jury, appeal_court]
+  - claim: Nothing is known even now.
+    move: withholding_belief
+    requires_wrong: [jury, appeal_court, supreme_court]
+  - claim: The label, the lawyers or the trial were controlled for her.
+    move: captured_institutions
+    requires_wrong: [label, defense, jury, appeal_court]
+  - claim: She lied to protect her reputation.
+    move: inventing_a_motive
+    requires_wrong: [reporter, jury]
+  - claim: She planned it.
+    move: staging_the_harm
+    requires_wrong: [reporter, jury]
+  - claim: She was out dancing days later, so she was not hurt.
+    move: imperfect_victim
+    requires_wrong: [doctors]
+  - claim: Her first account was glass, so she is lying now.
+    move: trauma_as_guilt
+    requires_wrong: [reporter, jury]

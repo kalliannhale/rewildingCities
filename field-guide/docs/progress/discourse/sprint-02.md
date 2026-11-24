@@ -1,59 +1,52 @@
-# Sprint 02 ~ codebook v1.1: rulings and freeze
+# Sprint 02 ~ codebook v2.0 lands, and the first runs
 
-**Goal.** The v1.1 draft becomes a frozen seed: every proposed item ruled on, every open question that shapes the codebook closed, and the file checked by a schema so no later edit can quietly break it. Beside it, the comment sections are chosen and acquired, so Sprint 03 has new comments to draw its reference set from.
+**Goal.** Codebook v2.0 runs through the system: its seeds, primitives, method and condition experiments installed and tested, its drafted unit tests and seeds reviewed by Kalli, and the full condition read live through the orchestrator, ending in a file of agreement scores. Beside it, the video frame is chosen.
 
-**Opens:** 2026-11-21. **Depends on.** Sprint 01 (closed, cc46fac). **Shared with.** Kalli rules and chooses the videos; Claude drafts.
+**Opens:** 2026-11-24. **Depends on.** Sprint 01 (closed, cc46fac). **Shared with.** Kalli reviews and rules; Claude drafts.
 
 ## Read first
 
-- `seeds/codebooks/power_inversion_v1_1.yml` and `codebook_v1_1_decisions.md`
-- `seeds/codebooks/power_inversion_v1_0.yml`
-- `seeds/schemas/readme.md` and two existing schemas (`method.schema.yml`, `standard.schema.yml`), for how schemas are written and enforced here
-- The 83 development comments, masked
-- `seeds/crosswalks/names/megan_2022_masking.yml` (the kept names, O11)
-- `canopy/providers/youtube.py` and `tests/pilot_pull.py`, for the acquisition
-- The plot manifest, `plots/internet/megan_2022/manifest.yml`
+- `field-guide/docs/progress/discourse/full_plan.md` (the instrument, the model, the experiments)
+- `seeds/crosswalks/discourse/` (the general seeds) and `seeds/crosswalks/discourse/megan_2022/` (this case)
+- `plots/internet/megan_2022/unit_tests/discourse_unit_tests.csv` and its README
+- `garden/methods/discourse/power_inversion_reading.yml`
+- `canopy/tools/discourse_conditions.py`
 
 ## Build
 
-1. **Rulings.** Kalli rules on the seven proposed items and the hard cases r0023 and r0081 (O8), and on the names kept unmasked (O11).
-2. **One anchor per item where the development set has one**, so no single comment teaches the model to fire many items together (O9).
-3. **The open codebook questions closed:** O2, O3, O5, O6.
-4. **A codebook schema** in `seeds/schemas/`: required fields per section and per item, allowed audiences, allowed ablation numbers.
-5. **The paraphrased twin** of every model-facing section, for E4, read by Kalli against its original.
-6. **The record card refreshed and re-dated** before freeze.
-7. **The base-rate card completed:** every to-source row filled with a source Kalli chooses, or left visibly empty with its reason (O10).
-8. **Freeze:** version, date, and the file's hash in the decisions log.
-9. **The video frame, beside the rulings.** Kalli chooses 40 to 60 videos across channel types and before and after the verdict, each inclusion and exclusion logged with its reason; videos with comments disabled are recorded, not dropped.
-10. **The acquisition.** Each section pulled whole through the YouTube provider (no per-video cap), declared in the plot manifest, then normalized, windowed and sampled by the registered steps, so every artifact has a receipt (CORPUS-1).
+1. **Install.** Run `install_discourse_v2.py` once: the discourse domain in the method schema, the method's route, `score_agreement` in the roots registry. Then delete it.
+2. **The full suite passes,** the 25 discourse chain tests included.
+3. **Review (O13).** Kalli reads every unit test's expected answer and every seed, and rules on what is wrong. A changed answer is a changed seed, logged.
+4. **Verify the base rates.** Each `to_verify` row on `gbv_base_rates` is checked against its primary source, or left `to_verify` with its reason.
+5. **A dry run** of the full condition through the orchestrator (`--dry-run`), to see every reference resolve.
+6. **The first live run:** the full condition on the unit tests, with OpenRouter or a server on Explorer.
+7. **The next conditions,** as the budget allows: E5 (role, names) and E10 (roles, gender) first, since each is one run; then E2 and E3.
+8. **The paraphrased twin (O14)** of every model-facing seed, for E4.
+9. **The video frame:** 40 to 60 videos chosen, each logged with its reason.
+10. **Freeze v2.0:** the seeds' hashes recorded in the decisions log.
 
 ## Forks
 
-- **O2:** `punishment_opposed` loads on θᴳ and θᶜ, so the data decides, or on θᶜ alone.
-- **O3:** a `grounds` field on punishment items (innocence, her wrongdoing, against prison, unstated), or `on_behalf_of` alone.
-- **O6:** what replaces the `uncertain` flag: token probabilities (open weights only), a three-level confidence, or nothing.
-- **Runs as records:** each annotation run writes a receipt now (model, weights hash, prompt hash, codebook hash), or the whole label table becomes a canonical object with an envelope after the semester.
+- **Where the first runs read:** OpenRouter's free tier now, or wait for a model on Explorer.
+- **Runs per comment:** one for the first pass, or five from the start for soft labels.
+- **Which conditions first** after the full one.
 
 ## Tests
 
-- The codebook validates against its schema; v1.0 is not required to.
-- Every item has `id`, `axis`, `person`, `scope`, `status`, `stage`, `definition`, and at least one anchor and one near-miss.
-- Every anchor with a row exists in the development set, and its text matches the masked comment.
-- Every cascade effect names an item that exists, and every item has an effect entry.
-- No two output fields share a name.
-- Every top-level section declares an audience; ablation numbers 1 to 7 each appear.
-- No item is `status: proposed` at freeze.
-- Every chosen video appears in the selection log with a reason, and every pulled section's comment count matches its receipt.
-- Every base-rate figure has a source, a measure, and a population or year; no two stages multiply unless they share a source.
+- Every seed loads by its name alone; no two crosswalks share a name.
+- Every structure, move, stereotype and party a seed or unit test uses is declared by the seed that owns it.
+- Taking a layer away removes exactly its modules; no real name reaches the reader unless names are chosen.
+- An unreadable answer is named and left out, never a zero; relabeling the two people changes no indicator.
+- A replay of the known answers agrees perfectly on every testable indicator, overall and by register.
+- Every condition file is an ordinary experiment: its method is routed, its choices are the method's, it matches the experiment schema, and it is exactly what the tool writes.
 
 ## Done when
 
-- v1.1 is frozen, validates, and its hash is in the decisions log.
-- The chosen sections are pulled and sampled, each with a receipt.
+- The full condition has run live through the orchestrator and written its agreement scores, and v2.0 is frozen with its hashes logged.
 
 ## Close
 
-Ledger entries for each ruling and fork; commit; progress report.
+Ledger entries for the install and each fork; commit; progress report.
 
 ## Progress report
 

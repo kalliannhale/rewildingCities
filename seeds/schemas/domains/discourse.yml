@@ -61,13 +61,50 @@ types:
 
   # ----- annotation and measurement -----
 
+  annotation_prompts:
+    category: tabular
+    format: json
+    resolution_tier: aggregate-only
+    description: >
+      One shared system text, assembled from the codebook seeds a run chose,
+      and one user text per masked comment, with the vocabulary and the
+      token map the reader's answers are checked against.
+
   comment_labels:
+    category: tabular
+    format: json
+    resolution_tier: aggregate-only
+    description: >
+      The reader's judgments for each masked comment and run, with every raw
+      answer, its status, and the run's model, backend and prompt hash.
+
+  judgment_grid:
     category: tabular
     format: csv
     resolution_tier: aggregate-only
     description: >
-      The annotator's codes for each masked row, with the run's model,
-      prompt and codebook recorded beside them.
+      One row per comment: the indicators derived from its judgments by
+      written rule (axis by structure cells, the record, DARVO, the patterns,
+      the outcomes, the conspiracy burden), soft labels when there were
+      several runs, and empty cells where no answer could be read.
+
+  agreement_scores:
+    category: tabular
+    format: csv
+    resolution_tier: public
+    aggregates: true
+    description: >
+      Agreement between two judgment grids, one row per indicator and
+      register: kappas, precision, recall, positives, bootstrap intervals.
+      Counts only, never a comment.
+
+  discourse_unit_tests:
+    category: tabular
+    format: csv
+    resolution_tier: public
+    description: >
+      Constructed comments in minimal pairs, each with its register and the
+      judgments it was written to have. No real person is named.
 
   section_profile:
     category: tabular

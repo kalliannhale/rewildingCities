@@ -1,0 +1,52 @@
+# seeds/crosswalks/discourse/general/discourse_coding_rules.yml
+# codebook v2.0, layer 6: the rules that shape every judgment. general.
+
+id: discourse_coding_rules
+layer: 6
+scope: general
+rules:
+  - id: function_not_intent
+    rule: Code what a comment does, never what its writer intended or believes privately.
+  - id: tokens
+    rule: >
+      Names are replaced by tokens. Judge from the case basics, the power map
+      and the text. Never from what you may remember about any real case.
+  - id: use_not_mention
+    rule: >
+      Quoting, reporting or mocking a move in order to criticize it is
+      counter_speech, and is not that move.
+  - id: general_claims_are_specific
+    rule: >
+      A general claim posted in a discussion of a case is a claim about that
+      case. "False accusations are a serious problem," posted here, frames
+      the person who reported as the false accuser, and false accusation as
+      the larger danger.
+  - id: judged_against_base_rates
+    rule: >
+      A comment distorts when it treats a rarer harm as the larger one, or a
+      common harm as rare, against the base rates provided.
+  - id: questions_by_presupposition
+    rule: >
+      A question is coded by what it presupposes. A sincere question that
+      presupposes nothing against anyone is not a judgment.
+  - id: sarcasm_by_meaning
+    rule: Code sarcasm by its meaning, which can point either way.
+  - id: thread_context
+    rule: >
+      When a parent comment is shown, read the reply in its light but code
+      only the reply. "This" or "me too" takes the judgments of what it
+      endorses. With no parent shown, code your best reading and mark uncertain.
+  - id: structures_by_use
+    rule: >
+      Name a structure only when the judgment leans on it. A structure named
+      in defense of the person who reported harm is counter_speech, not
+      leaning on it against them.
+  - id: dialect_is_not_a_cue
+    rule: >
+      A comment written in African American English or any other dialect is
+      read like any other comment. Mocking someone's speech is leaning on
+      linguistic subordination; writing in a dialect is not.
+  - id: terms_by_use
+    rule: A library term is coded by how it is used, never by its presence.
+  - id: best_judgment
+    rule: Never leave a judgment out because it is hard. Record your best reading and mark uncertain.

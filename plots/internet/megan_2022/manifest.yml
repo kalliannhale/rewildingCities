@@ -4,7 +4,9 @@
 # a discourse plot: its datasets are comment sections about one case of
 # partner violence, the control case for the power inversion study (CB-D25).
 #
-# THE CITY AND CRS BLOCKS ARE NOMINAL. The manifest schema was written for
+# THE CITY AND CRS BLOCKS ARE NOMINAL. (canopy.orchestrator.parsing also
+# accepts a plot named by `plot:` or by its folder; city is kept so every
+# reader of the older shape still works.) The manifest schema was written for
 # places, and the code reads city.id as the plot's identity, so the case is
 # declared there. A comment section has no coordinate system; the crs below
 # is a placeholder that nothing in this plot reads (PLOT-1: make crs
@@ -35,3 +37,28 @@ datasets:
       YouTube provider, spanning channel types and the period before and
       after the verdict. Every inclusion and exclusion is logged with its
       reason, because choosing videos is a sampling stage.
+
+  # the constructed unit tests, in git: public, no real person named
+  # (codebook v2.0, CB-D37). drafted 2026-11-24; Kalli reviews every answer.
+  discourse_unit_tests:
+    available: true
+    semantic_type: discourse_unit_tests
+    format: csv
+    description: >
+      Constructed comments in minimal pairs, each with its register (overt or
+      coded) and the judgments it was written to have.
+    cache:
+      path: unit_tests/discourse_unit_tests.csv
+
+  # the pilot's 83 comments, masked in October under the role scheme. the
+  # development set: anchors come from here, so it is never scored as
+  # accuracy. build_prompts rewrites its role tokens to the chosen scheme.
+  pilot_development_sheet:
+    available: true
+    semantic_type: masked_comments
+    format: csv
+    description: >
+      The October pilot's case-explainer section, masked, shuffled and keyed
+      r0001 to r0083 (MASK-1: kept as produced).
+    cache:
+      path: .data/pilot_small/coding_sheet_masked.csv

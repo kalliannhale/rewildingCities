@@ -1,6 +1,6 @@
 # Sprint 03 ~ the unit tests, the reference set, and the annotator
 
-**Goal.** Everything the experiments are scored against exists, and both models answer through a prompt builder that assembles the codebook from chosen sections.
+**Goal.** Everything the experiments are scored against exists: the unit tests completed toward 60 pairs and the reference set coded blind; and the reader runs on an open-weight model on Explorer. The prompt builder and the annotator were built in Sprint 02's zip (CB-D37).
 
 **Depends on.** Sprint 02 (frozen v1.1, and the acquired sections). **Shared with.** Kalli codes the reference set and writes or reviews the unit tests; Explorer through DS 5500.
 
