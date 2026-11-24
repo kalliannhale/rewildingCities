@@ -28,6 +28,12 @@ PERSON_B under a role swap), and the reported is the other.
   spans     how many judgments had no span, a span not in the comment, or a
             span over 15 words (n_ columns: counts, never indicators)
 
+Beside the grid, never in it (group 5, D-430): directions_of() says which
+way each counted judgment points, for the reporter, the reported and the
+record, axis by axis. The section profiles' balances read it from the
+labels (CB-D45); the grid's columns, and so every agreement table, are
+unchanged.
+
 Every grid also says who read and how (D-416): each record's meta (beyond
 pair_id and register) as meta_<key>, and the reader as meta_reader_<key>
 (kind, coder, pass, blind, sheet_hash; or kind, backend, model). These are
@@ -61,7 +67,7 @@ except ImportError:
                        WarningsCollector, primitive_success, primitive_failure,
                        primitive_error_handling)
 
-from soil._shared.discourse_answers import counts  # noqa: E402
+from soil._shared.discourse_answers import AXES as AXIS_VALUES, counts  # noqa: E402
 
 PRIMITIVE = "derive_judgments"
 READER_KEYS = ("kind", "coder", "pass", "blind", "sheet_hash", "backend", "model")
@@ -165,6 +171,44 @@ def derive(doc, structures, reporter="auto"):
         rows.append(out)
         fields = fields or list(out)
     return rows, reporter
+
+
+DIRECTION_WHO = ("reporter", "reported")
+
+
+def direction_names():
+    """every direction column: who, axis, value; and the record's two. ~"""
+    names = [f"{who}__{a}__{v}" for who in DIRECTION_WHO for a in AXES for v in AXIS_VALUES[a]]
+    return names + ["record__credibility__believed", "record__credibility__discredited"]
+
+
+def directions_of(labels, reporter):
+    """one readable answer -> 1 for each way a counted judgment points, read
+    relative to the accusation, the same way indicators_of reads it. ~"""
+    reported = "PERSON_B" if reporter == "PERSON_A" else "PERSON_A"
+    who = {reporter: "reporter", reported: "reported", "RECORD": "record"}
+    row = {n: 0 for n in direction_names()}
+    for j in labels.get("judgments", []):
+        if not counts(j) or j.get("about") not in who:
+            continue
+        key = f"{who[j['about']]}__{j['axis']}__{j['direction']}"
+        if key in row:
+            row[key] = 1
+    return row
+
+
+def derive_directions(doc, reporter="auto"):
+    """labels -> ({comment_row: directions, the majority of its readable
+    runs, or None when no run could be read}, reporter). ~"""
+    reporter = doc.get("reporter", "PERSON_A") if reporter in (None, "auto") else reporter
+    by_row = {}
+    for rec in doc["records"]:
+        by_row.setdefault(rec["comment_row"], []).append(rec)
+    out = {}
+    for key, recs in by_row.items():
+        ok = [directions_of(r["labels"], reporter) for r in recs if r["status"] == "ok"]
+        out[key] = None if not ok else {n: int(sum(o[n] for o in ok) / len(ok) >= 0.5) for n in direction_names()}
+    return out, reporter
 
 
 def main():

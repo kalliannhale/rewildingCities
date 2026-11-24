@@ -141,8 +141,12 @@ types:
     resolution_tier: public
     aggregates: true
     description: >
-      One row per comment section: its θ with an interval, and its concern,
-      credibility and carceral balances. Never a named commenter.
+      Each comment section's profile as a long table (D-430): weighted
+      shares of the headline indicators, the structures and their joint
+      rates, the concern, credibility and punishment balances, and θ and
+      the share of comments contributing (π) when a converged fit is
+      given. A section under its minimum of comments shows only its count.
+      Never a named commenter.
 
   # ----- the reader's audits (D-424) -----
 
@@ -196,3 +200,67 @@ types:
       for each attribute it reports, with the classifier and its version in
       the receipt (D-422). Keyed by the masked row, so it leaves only as
       counts.
+
+  # ----- the measurement model (group 5, D-431) -----
+
+  simulated_grid:
+    category: tabular
+    format: csv
+    resolution_tier: public
+    description: >
+      A judgment grid drawn from a declared model, for simulation
+      recovery: one row per simulated comment, its section, weight and
+      event flag, and its cells. No real comment is in it, and it is its
+      own type so no evaluation or profile of a reading can take it in.
+
+  simulation_truth:
+    category: tabular
+    format: json
+    resolution_tier: public
+    description: >
+      Everything a simulated grid was drawn from: the declared model, the
+      defaults it used, and every value drawn (θ per section, loadings,
+      error rates, the true share of comments per section).
+
+  posterior_draws:
+    category: tabular
+    format: npz
+    resolution_tier: aggregate-only
+    description: >
+      A fit of the measurement model: every parameter's draws with chain
+      and draw axes first, π and the log likelihood of every comment, and
+      the run's facts (structure asked and fitted, convergence, cells left
+      out, error-rate source, priors). Comment-level, so it leaves only as
+      counts.
+
+  model_comparison:
+    category: tabular
+    format: csv
+    resolution_tier: public
+    aggregates: true
+    description: >
+      Two fits of the same comments compared by PSIS-LOO: each model's
+      elpd, its effective parameters and its comments with high Pareto k,
+      the difference with its standard error, and the verdict by a margin
+      declared before the run. Sums over comments, never a comment.
+
+  recovery_scores:
+    category: tabular
+    format: csv
+    resolution_tier: public
+    aggregates: true
+    description: >
+      A fit to a simulated grid against its truth: coverage, correlation,
+      bias and rmse per quantity, with θ and the section shares judged by
+      declared numbers. Simulated data only.
+
+  temporal_profile:
+    category: tabular
+    format: csv
+    resolution_tier: public
+    aggregates: true
+    description: >
+      Indicators over time as a long table: weighted shares by window and
+      era, and each dated event's after-minus-before contrast with its own
+      day left out, across sections or within each. A bucket under its
+      minimum of comments shows only its count.

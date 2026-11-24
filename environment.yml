@@ -14,6 +14,9 @@ dependencies:
   - numpy                # made explicit (imported in ~27 files, was only transitive)
   - pandas
   - scipy                # used in a metrics primitive
+  - pymc                 # the discourse measurement model (D-427); brings pytensor, numba and arviz
+  - h5netcdf             # writes a fit's full DataTree to netCDF, when one is saved by hand
+  - h5py                 # the HDF5 engine h5netcdf needs (it no longer brings its own)
   - pyarrow              # every to_parquet / read_parquet needs an engine
   - openpyxl             # reads the PIAAC Skills Map workbook (D-265)
 

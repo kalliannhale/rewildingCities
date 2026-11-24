@@ -881,3 +881,135 @@ primitives:
       case: {type: object, required: true}
       bootstrap: {type: integer, required: false}
       seed: {type: integer, required: false}
+
+  # --- the measurement model (discourse group 5, D-426 to D-431) ---
+
+  simulate_responses:
+    path: statistics/simulate_responses.py
+    version: 1.0.0
+    description: >
+      A declared measurement model (higher order, bifactor or general) ->
+      a simulated grid and the truth it was drawn from, for simulation
+      recovery; se and sp have no default; reads nothing.
+    inputs: []
+    outputs: {semantic_type: simulated_grid, data_category: tabular}
+    params:
+      sections: {type: integer, required: true}
+      comments_per_section: {type: integer, required: true}
+      structures: {type: object, required: true}
+      se: {type: number, required: true}
+      sp: {type: number, required: true}
+      structure: {type: string, required: false}
+      g: {type: number, required: false}
+      rho: {type: number, required: false}
+      d: {type: number, required: false}
+      target_loading: {type: number, required: false}
+      cross_sd: {type: number, required: false}
+      general_loading: {type: number, required: false}
+      event: {type: string, required: false}
+      after_share: {type: number, required: false}
+      on_share: {type: number, required: false}
+      gamma: {type: number, required: false}
+      gamma_on: {type: number, required: false}
+      seed: {type: integer, required: false}
+
+  fit_measurement_model:
+    path: statistics/fit_measurement_model.py
+    version: 1.0.0
+    description: >
+      The measurement model in PyMC (NUTS, 4 chains): axis-by-structure
+      cells, structure factors, power reversal above them, theta per
+      section, pi per comment, the reader's error rates carried through;
+      falls back to the general factor when a fit does not converge.
+    inputs:
+      - {name: grid, semantic_types: [judgment_grid, simulated_grid], required: true}
+      - {name: comments, semantic_types: [masked_comments], required: false}
+      - {name: scores, semantic_types: [agreement_scores], required: false}
+    outputs: {semantic_type: posterior_draws, data_category: tabular}
+    params:
+      structure: {type: string, required: false}
+      register: {type: string, required: false}
+      rates_scope: {type: string, required: false}
+      min_positives: {type: integer, required: false}
+      rates: {type: object, required: false}
+      rates_prior_n: {type: number, required: false}
+      event: {type: string, required: false}
+      min_fires: {type: integer, required: false}
+      fallback: {type: string, required: false}
+      priors: {type: object, required: false}
+      draws: {type: integer, required: false}
+      tune: {type: integer, required: false}
+      chains: {type: integer, required: false}
+      target_accept: {type: number, required: false}
+      seed: {type: integer, required: false}
+
+  compare_models:
+    path: statistics/compare_models.py
+    version: 1.0.0
+    description: >
+      Two fits of the same comments compared by PSIS-LOO, written out and
+      checked against exact leave-one-out; judged by a margin the run must
+      declare.
+    inputs:
+      - {name: a, semantic_types: [posterior_draws], required: true}
+      - {name: b, semantic_types: [posterior_draws], required: true}
+    outputs: {semantic_type: model_comparison, data_category: tabular}
+    params:
+      clear_margin_se: {type: number, required: true}
+
+  score_recovery:
+    path: metrics/score_recovery.py
+    version: 1.0.0
+    description: >
+      A fit to a simulated grid against its truth: coverage, correlation,
+      bias and rmse per quantity; theta and the section shares judged by
+      numbers the run must declare.
+    inputs:
+      - {name: draws, semantic_types: [posterior_draws], required: true}
+      - {name: truth, semantic_types: [simulation_truth], required: true}
+    outputs: {semantic_type: recovery_scores, data_category: tabular}
+    params:
+      min_coverage: {type: number, required: true}
+      min_correlation: {type: number, required: true}
+
+  profile_sections:
+    path: metrics/profile_sections.py
+    version: 1.0.0
+    description: >
+      One profile per comment section: weighted shares of the headline
+      indicators, the structures and their joint rates, the balances from
+      the labels, and theta and pi from a converged fit when one is given;
+      sections under min_comments are counts only.
+    inputs:
+      - {name: grid, semantic_types: [judgment_grid], required: true}
+      - {name: comments, semantic_types: [masked_comments], required: true}
+      - {name: labels, semantic_types: [comment_labels], required: false}
+      - {name: draws, semantic_types: [posterior_draws], required: false}
+    outputs: {semantic_type: section_profile, data_category: tabular}
+    params:
+      indicators: {type: array, required: false}
+      structures: {type: array, required: false}
+      joint: {type: array, required: false}
+      min_comments: {type: integer, required: false}
+      bootstrap: {type: integer, required: false}
+      seed: {type: integer, required: false}
+
+  profile_time:
+    path: metrics/profile_time.py
+    version: 1.0.0
+    description: >
+      Indicators over time: weighted shares by window and era, and each
+      event's after-minus-before contrast with the event's own day left
+      out, across sections or within each.
+    inputs:
+      - {name: grid, semantic_types: [judgment_grid], required: true}
+      - {name: comments, semantic_types: [masked_comments], required: true}
+    outputs: {semantic_type: temporal_profile, data_category: tabular}
+    params:
+      indicators: {type: array, required: false}
+      by: {type: array, required: false}
+      events: {type: array, required: false}
+      within_sections: {type: boolean, required: false}
+      min_comments: {type: integer, required: false}
+      bootstrap: {type: integer, required: false}
+      seed: {type: integer, required: false}

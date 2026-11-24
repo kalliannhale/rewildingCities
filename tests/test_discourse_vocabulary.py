@@ -12,6 +12,11 @@ Group 4 (D-424) adds the audits' types: their scores are public and
 aggregate; the disagreement list, the two audit sheets and the toxicity
 scores hold masked text, a model's claims, or a masked row's key, so they
 leave only as counts.
+
+Group 5 (D-431) adds the model's types: a fit's draws are comment-level,
+so they leave only as counts; the comparison, the recovery scores and the
+temporal profile are public and aggregate; a simulated grid and its truth
+hold no real comment.
 """
 
 from pathlib import Path
@@ -46,6 +51,12 @@ TIERS = {
     "parse_audit_sheet": "aggregate-only",
     "knowledge_sheet": "aggregate-only",
     "toxicity_scores": "aggregate-only",
+    "simulated_grid": "public",
+    "simulation_truth": "public",
+    "posterior_draws": "aggregate-only",
+    "model_comparison": "public",
+    "recovery_scores": "public",
+    "temporal_profile": "public",
 }
 
 
@@ -67,7 +78,8 @@ def test_each_comment_type_holds_its_tier(domain, name, tier):
 
 def test_only_counts_aggregate(domain):
     aggregating = sorted(n for n, s in domain.items() if s.get("aggregates"))
-    assert aggregating == ["agreement_scores", "audit_scores", "section_profile"]
+    assert aggregating == ["agreement_scores", "audit_scores", "model_comparison", "recovery_scores",
+                           "section_profile", "temporal_profile"]
 
 
 @pytest.mark.parametrize("step", COMMENT_STEPS)
@@ -80,7 +92,8 @@ def test_each_comment_step_is_registered_over_declared_types(domain, step):
 STATISTICS = ["cohen_kappa", "brennan_prediger_kappa", "classification_metrics", "count_agreement",
               "bootstrap_interval", "soft_label_agreement", "kappa_power", "evaluate_llm_reader",
               "compare_readings", "list_disagreements", "error_correlates", "score_parse_audit",
-              "score_knowledge_read", "compare_toxicity", "check_criterion"]
+              "score_knowledge_read", "compare_toxicity", "check_criterion", "simulate_responses",
+              "fit_measurement_model", "compare_models", "score_recovery", "profile_sections", "profile_time"]
 
 
 @pytest.mark.parametrize("step", STATISTICS)
