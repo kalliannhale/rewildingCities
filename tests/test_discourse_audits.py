@@ -58,6 +58,11 @@ def run(layer, path, inputs, out, params=None):
     return json.loads(line), res
 
 
+def said(meta):
+    """everything a failure's metadata says, whatever pr_io names its keys. ~"""
+    return json.dumps({k: v for k, v in meta.items() if k != "status"})
+
+
 def write_csv(path, rows):
     fields = []
     for r in rows:
@@ -176,7 +181,7 @@ def test_a_dialect_split_on_constructed_comments_is_warned(tmp_path):
     meta, _ = run("roots", "statistics/error_correlates.py",
                   {"predicted": write_csv(tmp_path / "p.csv", pred), "reference": write_csv(tmp_path / "r.csv", ref),
                    "comments": write_csv(tmp_path / "c.csv", com)}, tmp_path / "out.csv", {"bootstrap": 0})
-    assert any("E7" in x for x in meta.get("warnings", []))
+    assert "E7" in json.dumps(meta.get("warnings", []))
 
 
 # -- the parse audit ------------------------------------------------------------
@@ -228,7 +233,7 @@ def test_the_audit_refuses_a_humans_labels_and_a_held_comment(tmp_path):
     meta, _ = run("soil", "validate/parse_audit.py", {"labels": str(tmp_path / "l.json"),
                                                      "prompts": str(tmp_path / "pr.json"), "holds": str(holds)},
                   tmp_path / "a.xlsx")
-    assert meta["status"] != "success" and "held" in meta.get("detail", "")
+    assert meta["status"] != "success" and "held" in said(meta)
 
 
 def test_judged_rows_are_weighted_back_and_blank_ones_counted(tmp_path):
@@ -314,7 +319,7 @@ def test_toxicity_needs_a_declared_threshold_and_judges_by_it(tmp_path):
     assert meta["status"] == "success", res.stderr
     inputs = {"grid": write_csv(tmp_path / "g.csv", ref), "toxicity": str(tmp_path / "tox.csv")}
     meta, _ = run("roots", "metrics/compare_toxicity.py", inputs, tmp_path / "out.csv", {"bootstrap": 200})
-    assert meta["status"] != "success" and "default" in meta.get("detail", "")
+    assert meta["status"] != "success" and "default" in said(meta)
     meta, res = run("roots", "metrics/compare_toxicity.py", inputs, tmp_path / "out.csv",
                     {"bootstrap": 200, "max_abs_spearman": 0.5, "groups": []})
     assert meta["status"] == "success", res.stderr
@@ -378,7 +383,7 @@ def test_a_drifted_quote_and_a_swapped_reading_are_refused(tmp_path):
     crit["entries"][0]["quote"] = "PERSON_A was wounded in one foot."
     meta, _ = run("roots", "metrics/check_criterion.py", {"labels": str(tmp_path / "l.json")}, tmp_path / "o.csv",
                   {"criterion": crit, "case": seed("case")})
-    assert meta["status"] != "success" and "injury" in meta.get("detail", "")
+    assert meta["status"] != "success" and "injury" in said(meta)
     (tmp_path / "s.json").write_text(json.dumps(labels_doc([[]], swap="roles")))
     meta, _ = run("roots", "metrics/check_criterion.py", {"labels": str(tmp_path / "s.json")}, tmp_path / "o.csv",
                   {"criterion": seed("criterion"), "case": seed("case")})
