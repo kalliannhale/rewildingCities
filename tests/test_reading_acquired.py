@@ -74,8 +74,9 @@ def test_curiosities_with_no_method_are_said_as_the_research_agenda(garden):
     from canopy.wonder.possibility import explore
     ps = explore(Loam(["indicator_source"]), "maine", root=garden)
     unanswered = sorted(p.curiosity_id for p in ps if p.verdict == "unanswered")
-    assert unanswered == ["data_fragility", "health_information",
-                          "information_flow", "within_county_disparities"]
+    assert unanswered == ["data_fragility", "dialect_fairness", "format_and_parsing",
+                          "health_information", "information_flow",
+                          "phrasing_robustness", "within_county_disparities"]
     said = next(p for p in ps if p.curiosity_id == "information_flow").say()
     assert "no method answers this yet" in said
     assert ps[-1].verdict == "unanswered"
