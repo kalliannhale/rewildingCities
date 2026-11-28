@@ -12,7 +12,11 @@ the door owns the whole lens, as it owns the places map (D-380): the map is
 sent in D-362's form, recorded by its hash, and any other change to it reads as
 changed by hand. an empty lens holds no layer at all (D-400): a dot on a map
 reads as data, so a lens with nothing placed opens on the plan's extent and
-says so in its title and its description. ~
+says so in its title and its description.
+
+every member of the lane is listed, the drawn first with the levels each is
+drawn at, then each one not drawn with why (D-406): a lane names every measure
+placed in it, and a reader of the list must not take a member for a layer. ~
 """
 
 from __future__ import annotations
@@ -65,6 +69,9 @@ def lens_webmap(lens: dict, version: str) -> tuple[dict, dict]:
 def description_of(lens: dict, report: dict, sha: str, version: str) -> tuple[str, str, str]:
     """(description, license_info, access_information) from the bucket's records
     alone, with no time in them: the same records always write the same words."""
+    # read here, not at import: canopy.expose.lenses imports this package's
+    # PublishRefusal, so a top-level import could meet a half-loaded package
+    from canopy.expose.lenses import member_status, sentence, status_words
     e = html.escape
     licenses = lens.get("licenses") or {}
     notes, terms, credits, steps, seen = {}, [], [], [], set()
@@ -91,8 +98,18 @@ def description_of(lens: dict, report: dict, sha: str, version: str) -> tuple[st
     else:
         kind = ("A lane rewildingCities draws beside CII's pillars. Every measure here was "
                 "placed by rewildingCities, for the reason given below.")
-    members = [f"<b>{e(ind)}</b>: {'placed by CII' if m['placed_by'] == 'replicates' else 'placed by rewildingCities'}. {e(m['reason'])}"
-               for ind, m in lens["members"].items()]
+    status = member_status(lens)
+    order = ([i for i in lens["members"] if status[i]["drawn"]]
+             + [i for i in lens["members"] if not status[i]["drawn"]])
+    members = [f"<b>{e(ind)}</b>: "
+               f"{'placed by CII' if lens['members'][ind]['placed_by'] == 'replicates' else 'placed by rewildingCities'}. "
+               f"{e(sentence(lens['members'][ind]['reason']))} {e(status_words(status[ind]))}."
+               for ind in order]
+    n_drawn = sum(1 for i in lens["members"] if status[i]["drawn"])
+    n_all = len(lens["members"])
+    tally = (f"<p>{n_drawn} of {n_all} {'measure' if n_all == 1 else 'measures'} placed in "
+             f"this lane {'is' if n_drawn == 1 else 'are'} drawn here. A measure not drawn says "
+             f"why (D-406).</p>")
     drawn = [f"{e(lv['label'])}: " + ", ".join(e(c["indicator"]) for c in lv["layers"])
              for lv in lens["levels"]]
     parts = [
@@ -105,8 +122,8 @@ def description_of(lens: dict, report: dict, sha: str, version: str) -> tuple[st
         _li(drawn) if drawn else
         "<p><b>No measure is placed in this lens yet.</b> The map is empty on purpose: "
         "nothing is drawn here until a measure is.</p>",
-        "<h3>Its measures, and why each is here</h3>",
-        _li(members) if members else "<p>None yet.</p>",
+        "<h3>Its measures, why each is here, and whether it is drawn</h3>",
+        *([tally, _li(members)] if members else ["<p>None yet.</p>"]),
         "<h3>Context notes</h3>",
         _li([f"<b>{e(k)}</b>: {e(str(v))}" for k, v in sorted(notes.items())]),
         "<h3>Where the data is stored</h3>",

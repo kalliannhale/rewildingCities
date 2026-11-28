@@ -1,0 +1,79 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# seeds/schemas/domains/discourse.yml
+# Domain vocabulary: discourse about harm (the power inversion project).
+# Merged on top of the base file. Loader stamps domain = "discourse".
+#
+# Tiers follow Report 1's commitments, enforced by the gate (Contract 1):
+# comment sections are measured, commenters never are. Anything that still
+# carries an author's id, or links a masked row back to one, is excluded and
+# never leaves. Masked text and labels leave only as counts. A section's
+# profile is public, and declares aggregates: true so an aggregate-only
+# ancestor may leave through it as counts (rule 5).
+# ═══════════════════════════════════════════════════════════════════════════════
+
+types:
+
+  # ----- acquisition -----
+
+  youtube_comment_threads:
+    category: tabular
+    format: json
+    resolution_tier: excluded
+    description: >
+      The YouTube provider's raw payload: every comment thread of the videos
+      a pull names, with author channel ids, before any field is dropped.
+
+  # ----- preparation -----
+
+  comment_corpus:
+    category: tabular
+    format: csv
+    resolution_tier: excluded
+    description: >
+      One row per comment, typed, with its parent and its author's channel
+      id kept only to detect repeat commenters. Windowing adds its window to
+      the same type.
+
+  comment_sample:
+    category: tabular
+    format: csv
+    resolution_tier: excluded
+    description: >
+      A stratified draw from a windowed corpus, every row carrying its
+      inclusion probability and weight.
+
+  masked_comments:
+    category: tabular
+    format: csv
+    resolution_tier: aggregate-only
+    description: >
+      What the annotator reads: a shuffled row key, the text with people's
+      names replaced by role tokens, and the row of the comment it replies
+      to. No comment id and no author.
+
+  comment_keymap:
+    category: tabular
+    format: csv
+    resolution_tier: excluded
+    description: >
+      The link from each masked row back to its comment id. Held aside, and
+      never opened while coding.
+
+  # ----- annotation and measurement -----
+
+  comment_labels:
+    category: tabular
+    format: csv
+    resolution_tier: aggregate-only
+    description: >
+      The annotator's codes for each masked row, with the run's model,
+      prompt and codebook recorded beside them.
+
+  section_profile:
+    category: tabular
+    format: csv
+    resolution_tier: public
+    aggregates: true
+    description: >
+      One row per comment section: its θ with an interval, and its concern,
+      credibility and carceral balances. Never a named commenter.

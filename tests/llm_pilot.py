@@ -1,11 +1,18 @@
 """
 tests/llm_pilot.py
 
-PILOT LLM annotation for megan_2022. Three subcommands:
+PILOT LLM annotation for megan_2022. Five subcommands:
 
   prepare   corpus.csv -> masked, shuffled coding sheet + keymap + blank human sheet
   annotate  coding sheet -> LLM labels (stage 1 for every row, stage 2 for routed rows)
   compare   human sheet vs LLM labels -> per-column agreement table
+  disagree  two LLM label files -> every row where they differ on chosen items
+  leftover  a masked sheet -> every capitalized word still in it, to catch names
+
+Masking is soil/validate/mask_comments.py, reading the crosswalk
+seeds/crosswalks/names/megan_2022_masking.yml (discourse Sprint 01). annotate
+speaks codebook v1.0 only; v1.1 annotation arrives with the prompt builder
+(discourse Sprint 03).
 
 Run from the repo root. Needs:  pip install requests pyyaml
 OpenRouter key:                 export OPENROUTER_API_KEY="..."
@@ -31,59 +38,80 @@ from pathlib import Path
 
 import yaml
 
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from canopy.orchestrator.references import load_crosswalk          # noqa: E402
+from soil.validate.mask_comments import (compile_masking, mask_rows,  # noqa: E402
+                                         mask_text)
+
+CODEBOOK_V1_0 = "seeds/codebooks/power_inversion_v1_0.yml"
+MASKING = "megan_2022_masking"
 API_URL = "https://openrouter.ai/api/v1/chat/completions"
 
-STAGE1 = ["not_discourse", "not_codeable", "case_reference", "counter_speech",
-          "empathy_accused", "empathy_victim",
-          "advocate", "attack", "deny", "stereotype", "uncertain"]
 FACETS = ["advocate", "attack", "deny", "stereotype"]
 
-# ── masking ────────────────────────────────────────────────────────────────
-# Longest aliases first so "Tory Lanez" is replaced before "Tory".
-# "Megan's Law" is the statute, not the person: protected before masking.
-VICTIM_ALIASES = ["Megan Thee Stallion", "Megan The Stallion", "Megan Pete",
-                  "Thee Stallion", "Hot Girl Meg", "Tina Snow", "Megan", "Meg"]
-ACCUSED_ALIASES = ["Tory Lanez", "Torey Lanez", "Daystar Peterson", "Daystar",
-                   "Lanez", "Tory", "Torey"]
+# ── columns ────────────────────────────────────────────────────────────────
+NON_BINARY = ("comment_row", "language", "rationale")
 
 
-def mask(text: str) -> str:
-    t = text or ""
-    t = re.sub(r"megan'?s law", "<<STATUTE>>", t, flags=re.I)
-    t = re.sub(r"@[\w.\-]+", "[USER]", t)
-    for alias in sorted(ACCUSED_ALIASES, key=len, reverse=True):
-        t = re.sub(rf"\b{re.escape(alias)}\b", "[ACCUSED]", t, flags=re.I)
-    for alias in sorted(VICTIM_ALIASES, key=len, reverse=True):
-        t = re.sub(rf"\b{re.escape(alias)}\b", "[VICTIM]", t, flags=re.I)
-    return t.replace("<<STATUTE>>", "Megan's Law")
+def unique_columns(cols):
+    """A table's column names, refused if any repeats (CB-D15). A repeated
+    name lets the second value silently overwrite the first. ~"""
+    seen, twice = set(), []
+    for c in cols:
+        if c in seen:
+            twice.append(c)
+        seen.add(c)
+    if twice:
+        raise ValueError(f"repeated column name(s): {', '.join(sorted(set(twice)))}")
+    return list(cols)
+
+
+def label_fields(codebook):
+    """(model field, column) pairs for each stage, read from output_schema.
+
+    A field both stages ask for gets a stage prefix as its column, so stage
+    2's value can never overwrite stage 1's. The model is still asked for the
+    field by its own name. ~"""
+    sch = codebook["output_schema"]
+
+    def binary(stage):
+        out = []
+        for k, v in sch[stage]["fields"].items():
+            if k in NON_BINARY or k.endswith(("_evidence", "_on_behalf_of")):
+                continue
+            if isinstance(v, str) and v.replace(" ", "") != "0|1":
+                continue
+            out.append(k)
+        return out
+
+    s1, s2 = binary("stage1"), binary("stage2")
+    both = set(s1) & set(s2)
+    p1 = [(f, f"s1_{f}" if f in both else f) for f in s1]
+    p2 = [(f, f"s2_{f}" if f in both else f) for f in s2]
+    unique_columns([c for _, c in p1 + p2])
+    return p1, p2
 
 
 # ── prepare ────────────────────────────────────────────────────────────────
 def cmd_prepare(a):
     with open(a.corpus, newline="", encoding="utf-8") as f:
-        rows = [r for r in csv.DictReader(f) if (r.get("text") or "").strip()]
-    rng = random.Random(a.seed)
-    rng.shuffle(rows)                          # shuffled, so a subset is not "the newest"
-    if a.n:
-        rows = rows[: a.n]
+        rows = list(csv.DictReader(f))
+    decl = load_crosswalk(MASKING, ROOT / "seeds" / "crosswalks")
+    sheet, keymap = mask_rows(rows, decl, seed=a.seed, n=a.n)   # shuffled, so a subset is not "the newest"
 
     out = Path(a.out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    codebook = yaml.safe_load(open(a.codebook))
-    s2_items = [i["id"] for f in codebook["stage2"].values() for i in f]
-
-    sheet, keymap, human = [], [], []
-    for n, r in enumerate(rows, 1):
-        row = f"r{n:04d}"
-        text = mask(r["text"])
-        sheet.append({"comment_row": row, "text": text})
-        keymap.append({"comment_row": row, "comment_id": r["comment_id"]})
-        human.append({"comment_row": row, "text": text,
-                      **{c: "" for c in STAGE1 + s2_items}})
+    codebook = yaml.safe_load(open(a.codebook, encoding="utf-8"))
+    p1, p2 = label_fields(codebook)
+    human = [{"comment_row": r["comment_row"], "text": r["text"],
+              "parent_row": r["parent_row"], **{c: "" for _, c in p1 + p2}} for r in sheet]
 
     def write(name, recs):
         with open(out / name, "w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=list(recs[0].keys()))
+            w = csv.DictWriter(f, fieldnames=unique_columns(recs[0].keys()))
             w.writeheader()
             w.writerows(recs)
 
@@ -155,11 +183,12 @@ def parse_array(text):
 
 
 def validate(obj, fields):
+    """fields are (model field, column) pairs; the record is keyed by column."""
     rec = {}
-    for f in fields:
+    for f, col in fields:
         v = obj.get(f)
         if v in (0, 1, "0", "1"):
-            rec[f] = int(v)
+            rec[col] = int(v)
         else:
             return None                         # any missing or non-binary flag fails the row
     return rec
@@ -211,6 +240,12 @@ def run_stage(stage, rows, fields, model, system, key, batch_size, raw_f, state)
 
 
 def cmd_annotate(a):
+    cb_text = open(a.codebook, encoding="utf-8").read()
+    codebook = yaml.safe_load(cb_text)
+    version = str((codebook.get("meta") or {}).get("version", ""))
+    if not version.startswith("1.0"):
+        sys.exit(f"annotate speaks codebook v1.0; {a.codebook} is v{version}. "
+                 f"v1.1 annotation arrives with the prompt builder (discourse Sprint 03).")
     key = os.environ.get("OPENROUTER_API_KEY")
     if not key:
         sys.exit("OPENROUTER_API_KEY is not set in this shell.")
@@ -218,12 +253,9 @@ def cmd_annotate(a):
         rows = list(csv.DictReader(f))
     if a.limit:
         rows = rows[: a.limit]
-    cb_text = open(a.codebook, encoding="utf-8").read()
-    codebook = yaml.safe_load(cb_text)
-    s2_fields = [k for k in codebook["output_schema"]["stage2"]["fields"]
-                 if k not in ("comment_row", "rationale")]
-    s1_fields = [k for k in codebook["output_schema"]["stage1"]["fields"]
-                 if k not in ("comment_row", "language")]
+    s1_pairs, s2_pairs = label_fields(codebook)
+    s1_fields = [c for _, c in s1_pairs]
+    s2_fields = [c for _, c in s2_pairs]
 
     sys1 = INSTRUCTIONS.format(stage="stage1") + cb_text
     sys2 = INSTRUCTIONS.format(stage="stage2") + cb_text
@@ -236,7 +268,7 @@ def cmd_annotate(a):
 
     with open(out / f"raw_{tag}.jsonl", "w", encoding="utf-8") as raw_f:
         print(f"stage 1: {len(rows)} comments, batches of {a.batch_size}")
-        s1 = run_stage("s1", rows, s1_fields, a.model, sys1, key, a.batch_size, raw_f, state)
+        s1 = run_stage("s1", rows, s1_pairs, a.model, sys1, key, a.batch_size, raw_f, state)
 
         rng = random.Random(a.seed)
         routed = []
@@ -251,14 +283,14 @@ def cmd_annotate(a):
         s2 = {}
         if routed and not state["stopped"]:
             print(f"stage 2: {len(routed)} routed comments")
-            s2 = run_stage("s2", [r for r, _ in routed], s2_fields, a.model, sys2, key,
+            s2 = run_stage("s2", [r for r, _ in routed], s2_pairs, a.model, sys2, key,
                            a.batch_size, raw_f, state)
         route_reason = {r["comment_row"]: why for r, why in routed}
 
     cols = (["comment_row", "s1_status"] + s1_fields +
             ["s2_route", "s2_status"] + s2_fields + ["s1_batch", "s1_pos", "s2_batch", "s2_pos"])
     with open(out / f"llm_labels_{tag}.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=cols)
+        w = csv.DictWriter(f, fieldnames=unique_columns(cols))
         w.writeheader()
         for r in rows:
             k = r["comment_row"]
@@ -296,27 +328,32 @@ def kappas(h, m):
     return po, 2 * po - 1, cohen                # Brennan-Prediger for binary = 2*Po - 1
 
 
+META_COLS = ("comment_row", "s1_status", "s2_route", "s2_status",
+             "s1_batch", "s1_pos", "s2_batch", "s2_pos")
+
+
 def cmd_compare(a):
     def load(p):
         with open(p, newline="", encoding="utf-8") as f:
             return {r["comment_row"]: r for r in csv.DictReader(f)}
     human, llm = load(a.human), load(a.llm)
     to01 = lambda v: 1 if str(v).strip() in ("1", "1.0") else 0
-    s2_cols = [c for c in next(iter(llm.values())).keys()
-               if c not in ("comment_row", "s1_status", "s2_route", "s2_status",
-                            "s1_batch", "s1_pos", "s2_batch", "s2_pos") and c not in STAGE1]
+    human_cols = set(next(iter(human.values())).keys())
+    # every label column both files hold, in the LLM file's order
+    label_cols = [c for c in next(iter(llm.values())).keys()
+                  if c not in META_COLS and c in human_cols and c not in ("text", "parent_row")]
 
     usable = [k for k in human if k in llm and llm[k]["s1_status"] == "ok"]
     # rows you skipped entirely (every cell blank) are treated as not coded
     coded = [k for k in usable
-             if any(str(human[k].get(c, "")).strip() for c in STAGE1 + s2_cols)
+             if any(str(human[k].get(c, "")).strip() for c in label_cols)
              or a.blank_is_zero]
     print(f"rows compared: {len(coded)} (human rows: {len(human)}; LLM ok: "
           f"{sum(1 for r in llm.values() if r['s1_status'] == 'ok')})\n")
 
     out_rows = []
     print(f"{'column':<26}{'human+':>7}{'llm+':>6}{'agree':>8}{'BP-k':>7}{'Cohen':>7}")
-    for c in [x for x in STAGE1 if x != "not_codeable"] + s2_cols:
+    for c in [x for x in label_cols if x != "not_codeable"]:
         h = [to01(human[k].get(c, "")) for k in coded]
         m = [to01(llm[k].get(c, "")) for k in coded]
         res = kappas(h, m)
@@ -338,6 +375,81 @@ def cmd_compare(a):
           "dominated by shared zeros and the interval is very wide.")
 
 
+# ── disagree ───────────────────────────────────────────────────────────────
+DEFAULT_DISAGREE = ["accused_advocacy", "reverse_victim", "himpathy"]
+
+
+def disagreements(a_rows, b_rows, items, texts=None):
+    """Rows where two label files differ on any of the items, with what
+    flipped. Rows either file lacks, or did not label cleanly, are skipped:
+    a missing label is not a disagreement. ~"""
+    out = []
+    for k, ra in a_rows.items():
+        rb = b_rows.get(k)
+        if rb is None or ra.get("s1_status") != "ok" or rb.get("s1_status") != "ok":
+            continue
+        flips = [f"{c}:{ra.get(c, '')}->{rb.get(c, '')}" for c in items
+                 if str(ra.get(c, "")).strip() != str(rb.get(c, "")).strip()]
+        if flips:
+            out.append({"comment_row": k, "flips": "; ".join(flips),
+                        "route_a": ra.get("s2_route", ""), "route_b": rb.get("s2_route", ""),
+                        "text": (texts or {}).get(k, "")})
+    return sorted(out, key=lambda r: r["comment_row"])
+
+
+def cmd_disagree(a):
+    def load(p):
+        with open(p, newline="", encoding="utf-8") as f:
+            return {r["comment_row"]: r for r in csv.DictReader(f)}
+    texts = {}
+    if a.sheet:
+        with open(a.sheet, newline="", encoding="utf-8") as f:
+            texts = {r["comment_row"]: r["text"] for r in csv.DictReader(f)}
+    items = a.items.split(",") if a.items else DEFAULT_DISAGREE
+    rows = disagreements(load(a.a), load(a.b), items, texts)
+    for r in rows:
+        print(f"{r['comment_row']}  {r['flips']}")
+        if r["text"]:
+            print(f"    {r['text'][:200]}")
+    print(f"\n{len(rows)} row(s) differ on {', '.join(items)}")
+    if a.out:
+        with open(a.out, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=unique_columns(
+                ["comment_row", "flips", "route_a", "route_b", "text"]))
+            w.writeheader()
+            w.writerows(rows)
+        print(f"written: {a.out}")
+
+
+# ── leftover ───────────────────────────────────────────────────────────────
+TOKEN = re.compile(r"\[[A-Z_0-9]+\]")
+CAPITAL = re.compile(r"(?<![\w\[])([A-Z][A-Za-z\u2019']+)")
+
+
+def leftover_words(texts, compiled=None):
+    """Every capitalized word left in the texts, with its count, most first.
+    With a masking, the texts are re-masked first, so the read shows what the
+    current crosswalk would leave. Tokens like [VICTIM] are not words. ~"""
+    counts = {}
+    for t in texts:
+        t = mask_text(t, compiled) if compiled else t
+        for w in CAPITAL.findall(TOKEN.sub(" ", t)):
+            counts[w] = counts.get(w, 0) + 1
+    return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+
+
+def cmd_leftover(a):
+    with open(a.sheet, newline="", encoding="utf-8") as f:
+        texts = [r["text"] for r in csv.DictReader(f)]
+    compiled = None
+    if a.remask:
+        compiled = compile_masking(load_crosswalk(MASKING, ROOT / "seeds" / "crosswalks"))
+    words = leftover_words(texts, compiled)
+    for w, n in words:
+        print(f"{n:>4}  {w}")
+    print(f"\n{len(words)} capitalized word(s); read each one for a person's name")
+
+
 # ── cli ────────────────────────────────────────────────────────────────────
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -345,14 +457,14 @@ def main():
 
     pp = sub.add_parser("prepare")
     pp.add_argument("--corpus", required=True)
-    pp.add_argument("--codebook", default="r_rev_codebook_v1.yml")
+    pp.add_argument("--codebook", default=CODEBOOK_V1_0)
     pp.add_argument("--out-dir", required=True)
     pp.add_argument("--n", type=int, default=None, help="keep only n shuffled rows")
     pp.add_argument("--seed", type=int, default=7)
 
     pa = sub.add_parser("annotate")
     pa.add_argument("--sheet", required=True)
-    pa.add_argument("--codebook", default="r_rev_codebook_v1.yml")
+    pa.add_argument("--codebook", default=CODEBOOK_V1_0)
     pa.add_argument("--model", required=True, help="OpenRouter model id, e.g. something:free")
     pa.add_argument("--out-dir", required=True)
     pa.add_argument("--batch-size", type=int, default=10)
@@ -369,8 +481,22 @@ def main():
     pc.add_argument("--blank-is-zero", action="store_true",
                     help="count fully blank human rows as all-0 instead of uncoded")
 
+    pd = sub.add_parser("disagree")
+    pd.add_argument("--a", required=True, help="the first LLM label file")
+    pd.add_argument("--b", required=True, help="the second LLM label file")
+    pd.add_argument("--sheet", default=None, help="the masked sheet, to show each row's text")
+    pd.add_argument("--items", default=None,
+                    help="comma-separated items (default: accused_advocacy,reverse_victim,himpathy)")
+    pd.add_argument("--out", default=None, help="write the table here as csv")
+
+    pl = sub.add_parser("leftover")
+    pl.add_argument("--sheet", required=True)
+    pl.add_argument("--remask", action="store_true",
+                    help="re-mask with the current crosswalk before reading")
+
     a = p.parse_args()
-    {"prepare": cmd_prepare, "annotate": cmd_annotate, "compare": cmd_compare}[a.cmd](a)
+    {"prepare": cmd_prepare, "annotate": cmd_annotate, "compare": cmd_compare,
+     "disagree": cmd_disagree, "leftover": cmd_leftover}[a.cmd](a)
 
 
 if __name__ == "__main__":

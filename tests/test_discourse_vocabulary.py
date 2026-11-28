@@ -1,0 +1,64 @@
+"""
+tests/test_discourse_vocabulary.py
+
+Discourse Sprint 01. The comment chain's types are declared, and their tiers
+hold Report 1's commitments where the gate can enforce them: anything
+carrying an author or linking a row back to a comment is excluded, masked
+text and labels leave only as counts, and a section profile is public and
+aggregates (Contract 1, rule 5). The four comment primitives are registered,
+and every type they read or write is declared.
+"""
+
+from pathlib import Path
+
+import pytest
+import yaml
+
+from canopy.orchestrator.registry import load_registry
+from canopy.vocabulary import Vocabulary
+
+ROOT = Path(__file__).resolve().parents[1]
+COMMENT_STEPS = ["normalize_yt_comments", "window_comments", "stratify_comments", "mask_comments"]
+TIERS = {
+    "youtube_comment_threads": "excluded",
+    "comment_corpus": "excluded",
+    "comment_sample": "excluded",
+    "comment_keymap": "excluded",
+    "masked_comments": "aggregate-only",
+    "comment_labels": "aggregate-only",
+    "section_profile": "public",
+}
+
+
+@pytest.fixture(scope="module")
+def domain():
+    doc = yaml.safe_load((ROOT / "seeds/schemas/domains/discourse.yml").read_text())
+    return doc["types"]
+
+
+def test_the_vocabulary_loads_with_the_discourse_domain():
+    vocab = Vocabulary.load(ROOT / "seeds" / "schemas")
+    assert "discourse" in vocab.domains()
+
+
+@pytest.mark.parametrize("name, tier", sorted(TIERS.items()))
+def test_each_comment_type_holds_its_tier(domain, name, tier):
+    assert domain[name]["resolution_tier"] == tier
+
+
+def test_only_the_section_profile_aggregates(domain):
+    assert [n for n, s in domain.items() if s.get("aggregates")] == ["section_profile"]
+
+
+@pytest.mark.parametrize("step", COMMENT_STEPS)
+def test_each_comment_step_is_registered_over_declared_types(domain, step):
+    spec = load_registry("soil", ROOT)[step]
+    used = {t for i in spec.inputs for t in i["semantic_types"]} | {spec.outputs["semantic_type"]}
+    assert used <= set(domain), f"{step} uses undeclared types {sorted(used - set(domain))}"
+
+
+def test_the_codebook_points_to_the_crosswalk_and_holds_no_name_list():
+    cb = yaml.safe_load((ROOT / "seeds/codebooks/power_inversion_v1_1.yml").read_text())
+    masking = cb["case_module"]["masking"]
+    assert masking["reference"] == "$crosswalks.megan_2022_masking"
+    assert "tokens" not in masking

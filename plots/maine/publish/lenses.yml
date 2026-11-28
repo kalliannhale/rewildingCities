@@ -21,6 +21,16 @@
 # (D-394): 250, the towns' shapes in the places map (D-367, D-369), so a place
 # has one outline on every page of the explorer, and a lens's towns copy weighs
 # a fraction of the 11.9 MB it would at 25 m. a level may name its own.
+#
+# a county table may be an experiment's own derive step, never its standings
+# (D-365): county_derive_values is the basic-needs experiment's, and
+# broadband_derive_values the broadband experiment's (D-407), so county
+# broadband is drawn from the values its standing was computed on, and no
+# second run derives them again.
+#
+# cii_published_derive_values holds CII's 27 published measures for every
+# county (D-409): each pillar draws the members it holds at the county level,
+# and a count among them (CII's total of news outlets) is named, never drawn.
 # ============================================================================
 
 extent: [-71.1, 42.9, -66.9, 47.5]
@@ -45,6 +55,8 @@ levels:
     tables: [sldu_derive_values, sldu_language_derive_values]
   county:
     outline: outline_counties_outline
-    tables: [county_derive_values, county_language_derive_values, carriers_counts_values,
+    tables: [county_derive_values, broadband_derive_values, cii_published_derive_values,
+             county_language_derive_values,
+             carriers_counts_values,
              libraries_counts_values, clerk_offices_counts_values, schools_counts_values,
              health_centers_counts_values]

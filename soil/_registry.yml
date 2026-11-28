@@ -1486,3 +1486,77 @@ primitives:
     params:
       state_fips: {type: string, required: true}
       reading: {type: object, required: true}
+
+  # ── discourse (discourse Sprint 01) ───────────────────────────────────────
+  # the comment chain: provider payload -> corpus -> windows -> sample ->
+  # what the annotator reads. Every type is in seeds/schemas/domains/
+  # discourse.yml, with the tier the gate enforces.
+
+  normalize_yt_comments:
+    path: validate/normalize_yt_comments.py
+    version: 1.0.0
+    description: >
+      The YouTube provider's payload as one typed table, one row per comment.
+      Drops display names and avatars, keeps the author's channel id only to
+      detect repeat commenters, keeps each reply's parent, and mints a stable
+      row key. Empty and duplicate records are counted, never hidden, and line
+      endings are normalized before anything measures the text.
+    inputs:
+      - {name: raw, semantic_types: [youtube_comment_threads], required: true}
+    outputs: {semantic_type: comment_corpus, data_category: tabular}
+    params:
+      case_id: {type: string, required: false}
+      drop_empty_text: {type: boolean, required: false}
+      min_chars: {type: integer, required: false}
+
+  window_comments:
+    path: validate/window_comments.py
+    version: 1.0.0
+    description: >
+      Assigns each comment a timeline window within its case. Windows are
+      equal in time, not in volume, so the quiet periods between events stay
+      addressable instead of being swallowed by the spikes.
+    inputs:
+      - {name: corpus, semantic_types: [comment_corpus], required: true}
+    outputs: {semantic_type: comment_corpus, data_category: tabular}
+    params:
+      n_windows: {type: integer, required: false}
+      start: {type: string, required: false}
+      end: {type: string, required: false}
+      drop_undated: {type: boolean, required: false}
+
+  stratify_comments:
+    path: validate/stratify_comments.py
+    version: 1.0.0
+    description: >
+      A stratified draw across windows, every drawn row carrying its
+      inclusion probability and weight, so prevalence downstream can be
+      weighted back. A window that cannot fill its quota reports its
+      shortfall; it is never topped up from busier windows.
+    inputs:
+      - {name: corpus, semantic_types: [comment_corpus], required: true}
+    outputs: {semantic_type: comment_sample, data_category: tabular}
+    params:
+      n_target: {type: integer, required: false}
+      stratum_field: {type: string, required: false}
+      allocation: {type: string, required: false}
+      stratum_label: {type: string, required: false}
+      seed: {type: integer, required: false}
+      min_chars: {type: integer, required: false}
+
+  mask_comments:
+    path: validate/mask_comments.py
+    version: 1.0.0
+    description: >
+      What the annotator reads: people's names replaced by role tokens from a
+      declared crosswalk, whole-word and longest first, a statute protected,
+      under a shuffled row key, each reply carrying its parent's row or
+      absent. The keymap back to comment ids is written beside the output and
+      is excluded. Institutions are never masked (CB-D13, CB-D23).
+    inputs:
+      - {name: comments, semantic_types: [comment_sample, comment_corpus], required: true}
+    outputs: {semantic_type: masked_comments, data_category: tabular}
+    params:
+      masking: {type: object, required: true}
+      seed: {type: integer, required: false}
+      n: {type: integer, required: false}

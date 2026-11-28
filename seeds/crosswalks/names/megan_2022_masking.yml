@@ -1,0 +1,74 @@
+# seeds/crosswalks/names/megan_2022_masking.yml
+#
+# who is masked in the megan_2022 comments, and as what (CB-D13, CB-D23).
+# read by soil/validate/mask_comments.py as $crosswalks.megan_2022_masking,
+# so every run's receipt records this declaration, and an edit to it is a
+# changed param that freshness sees.
+#
+# matching is whole-word and case-insensitive, and keeps a possessive as
+# written ("Kelsey's" -> "[OTHER_1]'s", "toreys" -> "[ACCUSED]s"). the
+# longest variant is tried first across every token, so "Tory Lanez" is
+# replaced before "Tory". protected phrases are set aside first.
+#
+# people are masked; institutions are not. "Roc Nation" carries the claims
+# the counter-record lists, so it stays.
+#
+# variants found in the development set (discourse Sprint 01): MTS, Meaghan,
+# toreys (the possessive rule), Kelcy, Kylie, Peterson, and the trial
+# witnesses named in a timestamp comment. variants from the pilot's own list:
+# Megan The Stallion, Hot Girl Meg, Tina Snow, Torey Lanez. ~
+
+case_id: megan_2022
+
+protected: ["Megan's Law"]
+
+handles:
+  pattern: "@[\\w.\\-]+"
+  token: "[USER]"
+
+tokens:
+  - token: "[VICTIM]"
+    role: the person harmed
+    variants: ["Megan Thee Stallion", "Megan The Stallion", "Megan Pete", "Thee Stallion",
+               "Hot Girl Meg", "Tina Snow", "Meaghan", "Megan", "Meg", "MTS"]
+  - token: "[ACCUSED]"
+    role: the person convicted of harming her
+    variants: ["Daystar Peterson", "Tory Lanez", "Torey Lanez", "Daystar", "Peterson",
+               "Lanez", "Tory", "Torey"]
+  - token: "[OTHER_1]"
+    role: the friend in the car, named by the defense as the shooter
+    variants: ["Kelsey Nicole", "Kelsey Harris", "Kelsey", "Kelcy"]
+  - token: "[OTHER_2]"
+    role: the host of the gathering
+    variants: ["Kylie Jenner", "Kylie"]
+  - token: "[OTHER_3]"
+    role: a witness at trial
+    variants: ["Sean Kelly"]
+  - token: "[OTHER_4]"
+    role: the driver, a witness at trial
+    variants: ["Jauquan Smith", "Jauquan"]
+  - token: "[OTHER_5]"
+    role: her bodyguard, a witness at trial
+    variants: ["Justin Edison", "Edison"]
+  - token: "[OTHER_6]"
+    role: a witness at trial
+    variants: ["EJ King"]
+  - token: "[OTHER_7]"
+    role: the accused's father
+    variants: ["Sonstar Peterson", "Sonstar"]
+
+# people named who are NOT masked, each kept for a reason. Kalli rules on
+# each before the codebook is frozen (discourse Sprint 02).
+kept:
+  - name: Jay-Z
+    reason: >
+      Founder of Roc Nation, named as the company in conspiracy claims
+      ("Jay-Z/Roc Nation"). Masking him would erase the claim the
+      counter-record lists. Kept like an institution.
+  - name: Desiree Perez
+    spelled_in_data: ["Deserrii Perwz"]
+    reason: Roc Nation's chief executive, named in the same claims. Kept like an institution.
+  - name: OJ
+    reason: >
+      A reference to another case ("this ain't the OJ case"), not a person in
+      this one.

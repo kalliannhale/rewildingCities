@@ -1,0 +1,85 @@
+# ============================================================================
+# plots/maine/preparations/maine_cii_published_values.yml
+# ============================================================================
+# the Civic Information Index's 27 measures as CII published them, for every
+# U.S. county, passed through unchanged (seeds/indicators/cii_2026_published.yml).
+# CII's file carries no counts and no margins, so these values say nothing of
+# what they rest on or how sure they are; each row says CII published it.
+#
+# VALUES, NOT STANDINGS. a lens draws values only (D-365), and CII's own
+# percentiles are a different claim this run does not make.
+#
+# a preparation (D-98): it readies the published values for the county level
+# of every lens (D-409) and answers no question, so it names no curiosity.
+# the file leaves under Kalli's reading of CII's openly published data
+# (D-408); CII's own terms are still asked for (CII-19).
+#
+# the file's FIPS lost its leading zeros (CII-6); unit_pad gives them back, as
+# the manifest's source block declares.
+# ============================================================================
+
+id: maine_cii_published_values
+name: "The Civic Information Index's published measures, for every county"
+description: >
+  Passes CII 2026's 27 published measures through unchanged for all 3,144
+  counties, keyed by GEOID, so every pillar has values at the county level.
+
+kind: preparation
+
+method:
+  ref: $methods/information/indicator_values
+
+city: maine
+manifest: ../manifest.yml
+
+choices:
+  aggregation_unit_level: county
+
+parameters: {}
+
+steps:
+  - id: cii_published_derive
+    primitive: soil/derive_indicator
+    description: "CII's 27 published measures, passed through, for every county"
+    inputs:
+      source: $manifest.cii_2026_published
+    outputs:
+      values: indicator_values
+    params:
+      indicators:
+        - $indicators.cii_pub_news_outlets
+        - $indicators.cii_pub_journalist_equivalents
+        - $indicators.cii_pub_broadband
+        - $indicators.cii_pub_library_visits
+        - $indicators.cii_pub_public_good_facebook_pages
+        - $indicators.cii_pub_language_other_than_english
+        - $indicators.cii_pub_literacy
+        - $indicators.cii_pub_voter_turnout
+        - $indicators.cii_pub_active_voters
+        - $indicators.cii_pub_social_associations
+        - $indicators.cii_pub_volunteer_rate
+        - $indicators.cii_pub_charitable_agi
+        - $indicators.cii_pub_census_response
+        - $indicators.cii_pub_life_expectancy
+        - $indicators.cii_pub_medical_debt
+        - $indicators.cii_pub_disconnected_youth
+        - $indicators.cii_pub_high_poverty_neighborhoods
+        - $indicators.cii_pub_unemployment
+        - $indicators.cii_pub_uninsured
+        - $indicators.cii_pub_mental_health_providers
+        - $indicators.cii_pub_bachelors_or_higher
+        - $indicators.cii_pub_rent_burden
+        - $indicators.cii_pub_food_access
+        - $indicators.cii_pub_no_vehicle
+        - $indicators.cii_pub_energy_burden
+        - $indicators.cii_pub_disaster_damages
+        - $indicators.cii_pub_heat_wave_days
+      spatial_unit: $choices.aggregation_unit_level
+      time: CII 2026 edition
+      published_by: civic_information_index
+      # whose codes name the units (D-131), as the manifest's source declares
+      unit_authority: us_census_geoid
+      unit_column: FIPS
+      unit_pad: 5
+      name_column: Name
+      joins_to: governance_unit

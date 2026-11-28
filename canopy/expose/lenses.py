@@ -21,6 +21,9 @@ publishes it.
   read_lens(plot, lane, ...)   every layer a lens draws, read through CloudFront
                                and checked as the door checks any copy; what is
                                not yet drawn is named with the command that draws it
+  member_status(lens)          each member of the lane: the levels it is drawn
+                               at, or why it is not drawn (D-406), read by the
+                               description and the dry run alike
 
 a lens reads, for each table, the copy holding its lane's columns alone
 (D-396), sent compressed (D-397); the table's full copy is read only as the
@@ -286,11 +289,58 @@ def lens_key(lane: str) -> str:
     return f"lens/{lane}"
 
 
+NOT_DRAWN_COUNT = "a count, kept in the place profiles (D-385)"
+NOT_DRAWN_UNHELD = "no table this plot's lens plan names holds it yet"
+
+
+def member_status(lens: dict) -> dict:
+    """{indicator: {"drawn": [level labels], "reason": None or why not}} for every
+    member of the lens's lane, in the lane's order (D-406). a lane lists every
+    measure placed in it, drawn or not, so a reader must be told which is which.
+
+    for a lens the door writes, a member not drawn is one of two things: a
+    count, which a lens never draws (D-385), or a measure no table in the plan
+    holds. every other gap (a table not written, a copy not drawn) stops the
+    write (LENS-1), so these two reasons are the whole list. both are worked
+    out from what was read, never typed, so they cannot fall out of date."""
+    counts = set(lens.get("counts") or [])
+    out = {}
+    for ind in lens["members"]:
+        drawn = [lv["label"] for lv in lens["levels"]
+                 if any(c["indicator"] == ind for c in lv["layers"])]
+        if drawn:
+            reason = None
+        elif ind in counts:
+            reason = NOT_DRAWN_COUNT
+        else:
+            reason = NOT_DRAWN_UNHELD
+        out[ind] = {"drawn": drawn, "reason": reason}
+    return out
+
+
+def sentence(text: str) -> str:
+    """text as one sentence, ending in its own stop: a lane of ours writes its
+    reasons as sentences, a pillar's reason is a phrase, and both are followed
+    by a member's status."""
+    t = " ".join(str(text or "").split())
+    return t if not t or t[-1] in ".!?" else f"{t}."
+
+
+def status_words(status: dict) -> str:
+    """one member's status in the words the description and the dry run share,
+    as a sentence: "Drawn for Towns, Counties" or "Not drawn: <why>"."""
+    if status["drawn"]:
+        return "Drawn for " + ", ".join(status["drawn"])
+    return f"Not drawn: {status['reason']}"
+
+
 def describe_members(lens: dict) -> list[str]:
-    """each member in plain words: how it was placed and why."""
+    """each member in plain words: how it was placed, why, and whether this lens
+    draws it (D-406)."""
+    status = member_status(lens)
     out = []
     for ind, m in lens["members"].items():
         who = ("placed by CII's own file" if m["placed_by"] == "replicates"
                else "placed by rewildingCities")
-        out.append(f"{ind}: {who}. {m['reason']}")
+        out.append(f"{ind}: {who}. {sentence(m['reason'])} {status_words(status[ind])}")
     return out

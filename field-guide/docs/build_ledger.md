@@ -2385,3 +2385,88 @@ Kalli named it, and the build went ahead here.
 - Wrong hypotheses: that a dot for orientation would not read as data; that
   equal steps serve every value (they fail on a rate with tiny denominators).
 - Predicted: 1,551 passed (1,548 plus 3 in test_lenses.py).
+
+## Discourse Sprint 01 (2026-11-20): the comment chain enters the system
+
+Commits: f271ced (codebook: her account is the control, CB-D31), cc46fac (this sprint). Tests: 1,593 passed. Codebook decisions run separately as CB-D01 to CB-D32, in seeds/codebooks/codebook_v1_1_decisions.md.
+
+- D-401: The discourse domain's types and tiers, in seeds/schemas/domains/discourse.yml. Anything carrying an author id or linking a masked row to a comment is excluded (youtube_comment_threads, comment_corpus, comment_sample, comment_keymap). Masked text and labels are aggregate-only (masked_comments, comment_labels). section_profile is public and declares aggregates: true (Contract 1, rule 5). From Report 1's commitments: sections are measured, commenters never are. Kalli approved.
+- D-402: normalize_yt_comments, window_comments, stratify_comments and mask_comments are registered in soil/_registry.yml, over declared types. Closes COM-1: the comment scripts committed in 5ab2875 are the discourse project's comment chain, and r_rev_codebook_v1.yml was its pilot codebook.
+- D-403: Masking is a primitive, soil/validate/mask_comments.py, reading seeds/crosswalks/names/megan_2022_masking.yml as $crosswalks.megan_2022_masking, so every receipt records the declaration (D-206). Whole-word, longest variant first, possessives kept, Megan's Law protected, numbered [OTHER_n] tokens, each reply's parent_row, the keymap written beside the output. Institutions are never masked. CB-D32.
+- D-404: plots/internet/megan_2022/manifest.yml declares the case in the city block with a nominal crs, by Kalli's choice that the code run as it is. Opens PLOT-1.
+- D-405: v1.0 moved to seeds/codebooks/power_inversion_v1_0.yml as a 100% rename; a test holds its prompt hash, 46dac0fa8227. tests/llm_pilot.py refuses repeated column names (CB-D15), gains disagree and leftover, and its prepare reads v1.1; annotate speaks v1.0 only until the prompt builder.
+
+Opened: PLOT-1 (crs optional for case plots; rename city to plot across the repo). O11 (Kalli rules on the names kept unmasked: Jay-Z, Desiree Perez, OJ). MASK-1 (the pilot's masked sheet stays as produced; new sheets come from prepare and the crosswalk).
+
+Wrong hypotheses, corrected the same day:
+- field-guide/docs/guides/explorer_by_hand.md was assumed to be an HPC guide; it is the Maine Experience Builder guide.
+- The professor's "experimental evaluation" was read as checking labels; it means LLM experiments, prompt and context ablations as in the DS 5500 LLM Experiments lecture.
+- Near-misses were written for sentences read alone; in a comment section a general claim is a claim about the case (CB-D26).
+- Item stances and a Beta prior were invented as a reference layer; withdrawn (CB-D31). Her account is the control.
+- Report 1's uncertainty kappa of 0.27 was stage 2's column; stage 1's is 0.32 (CB-D15).
+
+Hand-off: the next chat opens discourse Sprint 02, codebook v1.1 rulings and freeze (field-guide/docs/progress/discourse/sprint-02.md). It needs Kalli's rulings on O2, O3, O5, O6, O8 (seven proposed items and r0023, r0081), O9 (one anchor per item), O10 (the base-rate card's to-source rows) and O11, then a codebook schema, the paraphrased twin, the record card refreshed, and the freeze with its hash. The plan: master_plan.md; Thanksgiving Nov 26 to 29 is rest; the scope of theta is decided Dec 3; due Dec 11. Claude's zips land in ~/Documents.
+
+### Sprint 09, the lenses say what they draw (D-406, D-407)
+
+- Found reading the News and Information lens as a reader (Kalli: "fewer
+  datasets than promised"): the description listed all eight members under
+  "Its measures, and why each is here" and drew one, cii_broadband, at towns,
+  House and Senate only. The dry run already said "not drawn: X is a count";
+  the item did not.
+- Read: county broadband was missing because the county tables in lenses.yml
+  are county_derive_values (the basic-needs experiment's derive step, rent
+  burden and no vehicle) and county_language_derive_values. County broadband
+  lives in broadband_derive_values, the broadband experiment's own derive
+  step, beside broadband_standardize_standings.
+
+| ID | Decision |
+| --- | --- |
+| D-406 | A lens lists every member of its lane with its status: the levels it is drawn at, or why it is not drawn. A member not drawn is a count (D-385) or held by no table the plan names; every other gap stops the write (LENS-1), so the two reasons are the whole list. lenses.member_status() works them out from what was read, and the description and the dry run read it alike. The description adds a tally, n of m drawn |
+| D-407 | Maine's county level reads broadband_derive_values, the broadband experiment's own derive step, as it reads county_derive_values from the basic-needs experiment. A county table may be an experiment's derive step, never its standings (D-365). Set aside: adding cii_broadband to maine_county_barrier_values, which would derive the same county values in a second receipt |
+
+- Kept out: canopy/expose/publish.py. Opened LENSAY-1: the dry run says a
+  count twice, once in the member's status and once in its own "not drawn"
+  line; drop the second when publish.py is next opened.
+- Every lens owes its description (owed_places: describe); News and
+  Information also owes a move for its new county layer.
+- Wrong hypotheses: that the county broadband values needed a new run; that
+  maine_county_barrier_values was broadband's county home (it derives
+  households without broadband, a count, and the language family).
+- Predicted: 1,598 passed (1,593 at the last count plus 5 in test_lenses.py).
+
+- Wrong hypothesis (D-406's own test): that the demo garden's levels come in
+  the order its plan was built in. yaml.safe_dump sorts keys, so counties come
+  before towns; the test now reads the order from the lens, as the code does.
+
+### Sprint 09, CII's published measures fill every pillar (D-408, D-409)
+
+- Found publishing D-406 and D-407 to test: every test lens and the test
+  places map are gone from ArcGIS (the record says they were made; who
+  deleted them is not recorded). The live lenses are in explorer, where
+  carriers, our_barriers and news_information carry Kalli's own titles,
+  descriptions and map edits, and environmental_resilience and
+  equity_justice are gone. Nothing was written; --check read 4 of 21 items as
+  recorded.
+- Kalli read the empty Civic Participation lens as broken. Three of five
+  pillars held only CII's published measures, and no receipt held those
+  (CIIPUB-1): the manifest's cache path, .data/cii_2026_published.csv, was
+  empty, while the file sat in garden/reference/cii_2026.csv (MANIFEST-2's
+  cause).
+- Kalli's call: publish the data on hand rather than wait on CII-19.
+
+| ID | Decision |
+| --- | --- |
+| D-408 | CII's published file leaves under openly_published_research_data: research data its makers publish openly for download with no stated restriction, attribution required. Kalli's reading, not a lawyer's. CII-19 stays open; if CII's terms restrict reuse, the dataset returns to terms_unknown and the gate refuses its next write |
+| D-409 | maine_cii_published_values passes all 27 of CII's published measures through for every county (FIPS padded to 5, CII-6). Its table, cii_published_derive_values, joins the county level of lenses.yml, so every pillar draws what it holds there; CII's count of news outlets stays named, never drawn (D-385). Values only, never CII's percentiles |
+
+- Closes CIIPUB-1 and MANIFEST-2 for cii_2026_published once the run lands:
+  the file is copied to its cache path, unchanged (the manifest's note says
+  the two are the same file).
+- Opened WORDS-1: Kalli's titles and descriptions live only in ArcGIS, and
+  --restore writes the door's back over them. After delivery, the door reads
+  a title and a reader's guide per item from the repo and writes them as its
+  own, so --check reads them as recorded and --restore puts hers back.
+- Opened TESTGONE-1: retire the test target's eight gone entries in the
+  record rather than remake them.
+- Predicted: 1,612 passed (1,610 plus 2 in test_lenses.py).
