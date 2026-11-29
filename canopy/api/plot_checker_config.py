@@ -1,5 +1,5 @@
 """
-canopy/cache/config.py
+canopy/api/plot_checker_config.py
 
 settings for the plot checker: which server to ask, which routes every plot
 has, and which answers mean "missing data on this machine" rather than "broken".
