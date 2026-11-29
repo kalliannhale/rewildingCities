@@ -140,7 +140,7 @@ def test_a_source_in_the_retired_word_cannot_be_read_by_a_run(tmp_path):
 # ── the real plot: every Maine run that derives agrees with its source ────
 MAINE_DERIVING = sorted(p for sub in ("preparations", "experiments")
                         for p in (MAINE / sub).glob("*.yml")
-                        if "soil/derive_indicator" in p.read_text())
+                        if "soil/derive_indicator" in p.read_text(encoding="utf-8"))
 
 
 def test_maine_has_runs_that_derive():

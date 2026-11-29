@@ -26,7 +26,7 @@ NOTE_STATUSES = ("reviewed", "draft")      # a note marked draft shows as one (T
 
 def load_licenses(licenses_dir: str | Path) -> dict[str, dict]:
     path = Path(licenses_dir) / "licenses.yml"
-    doc = yaml.safe_load(path.read_text()) or {}
+    doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     terms = doc.get("terms") or {}
     for tid, t in terms.items():
         bad = [lv for lv in t.get("permits") or [] if lv not in SHARING_LEVELS]
@@ -90,7 +90,7 @@ def load_notes(notes_dir: str | Path) -> dict[str, dict]:
     a draft is shown as a draft wherever it is told (Sprint 09)."""
     path = Path(notes_dir) / "notes.yml"
     try:
-        doc = yaml.load(path.read_text(), Loader=_UniqueKeyLoader) or {}
+        doc = yaml.load(path.read_text(encoding="utf-8"), Loader=_UniqueKeyLoader) or {}
     except ValueError as e:
         raise ValueError(f"{path.name}: {e}") from None
     notes = doc.get("notes") or {}

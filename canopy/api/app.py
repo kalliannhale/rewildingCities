@@ -42,6 +42,7 @@ from matplotlib.pyplot import plot
 from ..paths import project_root
 from ..wonder.reading import read_plot
 from ..wonder.session import PlotNotFound, open_plot, plot_display_name, plot_names
+from .plot_names import validate_plot_name
 
 app = FastAPI(
     title="rewildingCities",
@@ -74,7 +75,6 @@ def plot_lock(plot: str):
         lock = _plot_locks[plot]
     with lock:
         yield
-
 
 def _reading(plot: str):
     try:
@@ -112,6 +112,7 @@ def plot_reading(plot: str) -> dict:
     the whole account: what this ground holds, and every question it could
     ask of that. the single measurement the CLI also renders.
     """
+    validate_plot_name(plot)
     with plot_lock(plot):
         reading, _loam, report = _reading(plot)
         return {"reading": reading.to_dict(), "opened": report}
@@ -120,7 +121,7 @@ def plot_reading(plot: str) -> dict:
 @app.get("/plots/{plot}/holdings", tags=["read"])
 def plot_holdings(plot: str) -> dict:
     """what this ground holds, by canonical type, with coverage ranges."""
-    
+    validate_plot_name(plot)
     with plot_lock(plot):
         reading, _loam, _report = _reading(plot)
         d = reading.to_dict()
@@ -133,8 +134,8 @@ def plot_curiosities(plot: str,
                      verdict: str | None = Query(
                          None, description="runnable | runnable_with_uncertainty | blocked")
                      ) -> dict:
+    validate_plot_name(plot)
     """what this plot could ask, readiest first."""
-    
     with plot_lock(plot):
         reading, _loam, _report = _reading(plot)
         curiosities = reading.to_dict()["curiosities"]
@@ -198,7 +199,7 @@ def sense_acquisition(plot: str,
     the ring, read forward: readiness names what is missing, the resolution
     engine says what it would take to get each one on this machine.
     """
-    
+    validate_plot_name(plot)
     with plot_lock(plot):
         reading, loam, _report = _reading(plot)
         from ..loam.readiness import acquisition_gap
@@ -224,6 +225,7 @@ def sense_acquisition(plot: str,
 
 @app.get("/plots/{plot}/receipts", tags=["read"])
 def plot_receipts(plot: str) -> dict:
+    validate_plot_name(plot)
     """
     every receipt this plot holds, with what each step reported about itself.
 
@@ -313,7 +315,7 @@ def plot_trace(plot: str,
     with it a number is an account. Omit `clump` to see what this ground
     holds and which of those can be traced.
     """
-    
+    validate_plot_name(plot)
     with plot_lock(plot):
         try:
             _vocab, loam, _report = open_plot(plot)
@@ -369,6 +371,7 @@ def compose_experiment(plot: str, curiosity: str, method: str,
     the door does not lock: this composes whatever was chosen and lets
     provenance teach through honest limitation.
     """
+    validate_plot_name(plot)
     with plot_lock(plot):
         _reading_obj, loam, _report = _reading(plot)
         from ..wonder.wondering import compose
@@ -418,6 +421,7 @@ def _execute_run(run_id: str, experiment: str, profile: str) -> None:
 @app.post("/plots/{plot}/runs", tags=["act"], status_code=202)
 def start_run(plot: str, experiment: str, background: BackgroundTasks,
               profile: str = "dev") -> dict:
+    validate_plot_name(plot)
     """
     run an experiment ~ a background job, since a full pass is minutes.
 
@@ -439,10 +443,12 @@ def start_run(plot: str, experiment: str, background: BackgroundTasks,
 
 @app.get("/plots/{plot}/runs/{run_id}", tags=["read"])
 def run_status(plot: str, run_id: str) -> dict:
-    record = _RUNS.get(run_id)
-    if record is None:
-        raise HTTPException(status_code=404, detail=f"no run {run_id}")
-    return record
+    validate_plot_name(plot)
+    with plot_lock(plot):
+        record = _RUNS.get(run_id)
+        if record is None:
+            raise HTTPException(status_code=404, detail=f"no run {run_id}")
+        return record
 
 
 # ─────────────────────────────────────────────────────────────────────────────

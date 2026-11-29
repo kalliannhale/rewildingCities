@@ -115,7 +115,7 @@ class Vocabulary:
     @staticmethod
     def _ingest(path: Path, *, domain: str, label: str,
                 types: dict, alias_map: dict, source: dict) -> None:
-        doc = yaml.safe_load(path.read_text()) or {}
+        doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
 
         for name, spec in (doc.get("types") or {}).items():
             spec = spec or {}

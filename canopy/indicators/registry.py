@@ -255,7 +255,7 @@ class IndicatorRegistry:
 
         indicators: dict[str, Indicator] = {}
         for f in files:
-            doc = yaml.safe_load(f.read_text()) or {}
+            doc = yaml.safe_load(f.read_text(encoding="utf-8")) or {}
             for ind_id, spec in (doc.get("indicators") or {}).items():
                 label = f"{root.name}/{f.name}"
                 if ind_id in indicators:

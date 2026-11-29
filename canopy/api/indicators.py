@@ -46,6 +46,8 @@ from fastapi import APIRouter, HTTPException, Query
 
 from ..indicators import preview as ip
 
+from .plot_names import validate_plot_name
+
 router = APIRouter(tags=["read"])
 
 HTTP_STATUS = {
@@ -88,6 +90,7 @@ def get_indicator(indicator_id: str):
 
 @router.get("/plots/{plot}/indicators")
 def plot_indicators(plot: str):
+    validate_plot_name(plot)
     try:
         return ip.plot_summary(plot, ip.load_registry())
     except ip.PreviewError as e:
@@ -98,6 +101,7 @@ def plot_indicators(plot: str):
 def plot_indicator_values(plot: str, indicator_id: str,
                           unit_authority: str = Query(...),
                           dataset: str | None = Query(None)):
+    validate_plot_name(plot)
     try:
         return ip.preview(plot, indicator_id, dataset, unit_authority=unit_authority)
     except ip.PreviewError as e:
