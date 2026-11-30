@@ -37,6 +37,16 @@ Options: `rebuild_env.sh --yes` (no questions), `--keep` (redo only the R steps
 and the checks on the existing env). `check_env.py --skip-dry-run` skips the
 slowest check.
 
+## Automatic check (GitHub Actions)
+
+`.github/workflows/environment.yml` rebuilds the environment from scratch on
+macOS (Apple Silicon), Linux and Windows and runs `scripts/check_env.py`. It
+runs when `environment.yml`, `scripts/`, `canopy/`, `rewildr` or
+`pyproject.toml` change, every Monday (to catch drift), and on demand from the
+repository's **Actions** tab ("environment" → "Run workflow"). A red result
+names the platform and the failing check; the job's logs and version snapshot
+are attached to the run under "Artifacts".
+
 ## How to change the environment
 
 1. Make a branch: `git checkout -b env-<what-you-change>`.
