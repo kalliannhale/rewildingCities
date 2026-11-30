@@ -138,7 +138,7 @@ def main():
             paths += glob.glob(os.path.join(images_dir, f"*.{e.upper()}"))
         paths = sorted(set(paths))
         if not paths:
-            from primitive_io import primitive_failure
+            from canopy.pr_io import primitive_failure
             primitive_failure("No images", f"No frames in {images_dir}")
 
         # --- detect
@@ -162,7 +162,7 @@ def main():
             used.append(os.path.basename(path))
 
         if len(used) < min_frames:
-            from primitive_io import primitive_failure
+            from canopy.pr_io import primitive_failure
             primitive_failure(
                 "Too few detections",
                 f"Detected board in {len(used)}/{len(paths)} frames at {board}; "

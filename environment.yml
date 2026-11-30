@@ -18,7 +18,7 @@ dependencies:
   - h5netcdf             # writes a fit's full DataTree to netCDF, when one is saved by hand
   - h5py                 # the HDF5 engine h5netcdf needs (it no longer brings its own)
   - pyarrow              # every to_parquet / read_parquet needs an engine
-  - openpyxl             # reads the PIAAC Skills Map workbook (D-265)
+  - openpyxl             # reads the PIAAC Skills Map workbook (D-265); also canopy/pr_io.read_table (.xlsx)
 
   # --- geospatial (conda-forge pulls the shared GDAL / GEOS / PROJ) ---
   - rasterio
@@ -63,6 +63,8 @@ dependencies:
   - r-lmtest
   - r-dplyr
   - r-jsonlite
+  - r-arrow # rewildr/R/utils.R reads/writes parquet
+  - r-yaml # roots/metrics/land_cover_proportions.R
 
 # rewildr (the local R package) is installed on top of this env, not from conda:
 #   R CMD INSTALL seeds/packages/rewildr      # or: bash seeds/packages/rewildr/rebuild.sh

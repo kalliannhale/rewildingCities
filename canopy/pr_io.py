@@ -166,3 +166,42 @@ def primitive_error_handling(warnings=None):
         raise  # primitive_success/failure already handled it
     except Exception as e:
         primitive_failure("Execution error", str(e), warnings=warnings)
+
+
+# ---- table reading -------------------------------------------------------
+
+_TABLE_EXTS = (".csv", ".parquet", ".xlsx", ".xlsm")
+
+
+def read_table(path, sheet=0, warnings=None):
+    """Read a tabular input into a pandas DataFrame, chosen by file extension.
+    Supports .csv, .parquet and Excel (.xlsx/.xlsm, via openpyxl).
+    `sheet` picks the Excel sheet by index or name (default: first sheet).
+    Any problem becomes a clean failure blob, never a traceback."""
+    import pandas as pd  # imported here so pr_io stays light for non-table primitives
+
+    ext = os.path.splitext(str(path))[1].lower()
+    if ext not in _TABLE_EXTS:
+        primitive_failure(
+            "Unsupported table format",
+            f"Path: {path}\nExpected one of: {', '.join(_TABLE_EXTS)} "
+            f"(got '{ext or 'no extension'}')",
+            warnings=warnings)
+    if not os.path.exists(path):
+        primitive_failure("Input file not found", f"Path: {path}", warnings=warnings)
+
+    try:
+        if ext == ".csv":
+            return pd.read_csv(path)
+        if ext == ".parquet":
+            return pd.read_parquet(path)
+        return pd.read_excel(path, sheet_name=sheet, engine="openpyxl")
+    except ImportError as e:
+        primitive_failure(
+            "Missing reader package",
+            f"Path: {path}\nReading '{ext}' needs a package that is not installed: {e}. "
+            "Excel needs openpyxl (mamba install -c conda-forge openpyxl); "
+            "parquet needs pyarrow.",
+            warnings=warnings)
+    except Exception as e:
+        primitive_failure("Failed to read table", f"Path: {path}\n{e}", warnings=warnings)
