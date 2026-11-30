@@ -56,7 +56,8 @@ dependencies:
   - r-terra
   - r-spdep
   - r-exactextractr
-  - r-landscapemetrics
+  # r-landscapemetrics: removed (C-29). No Apple Silicon build on conda-forge.
+  # Installed from CRAN instead by scripts/rebuild_env.sh (see field-guide/docs/ENVIRONMENT.md).
   - r-mass
   - r-car
   - r-lmtest
