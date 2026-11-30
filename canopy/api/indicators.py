@@ -28,7 +28,7 @@ a plain-string detail like every other route on the read face:
   malformed    422   a plot name that is not a name, a source missing columns
   registry     500   the registry itself did not load
 
-mounted at the end of canopy/api/app.py.
+mounted at the end of canopy/api/local_routes.py.
 
 NOT A PROJECTION OF PlotReading, and saying so. the rest of the read face
 projects one PlotReading so the CLI and the API cannot tell different stories.
