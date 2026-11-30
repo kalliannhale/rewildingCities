@@ -1,6 +1,7 @@
 name: rewilding
 channels:
   - conda-forge
+  - nodefaults           # never use Anaconda's 'defaults' channel, even if the user's conda settings include it
 dependencies:
   - python=3.13
 
