@@ -31,13 +31,10 @@ PY_TO_CONDA = {
 
 # Used by the code but deliberately NOT in environment.yml. Keep a reason.
 ALLOWED_PY = {
-    "fastapi": "optional: canopy/api web service only",
     "arcgis": "optional: canopy/visuals.py only",
     "pillow_heif": "optional: iPhone HEIC photos, imported lazily on purpose",
-    "geopandas": "optional: demo/render_choropleth.py only",
-    "matplotlib": "optional: demo/render_choropleth.py only",
-    "boto3": "optional: garden/experiments/in-the-cloud (packages its own deps)",
-    "pytest": "dev only: tests/",
+    "detoxify": "optional backend of soil/classify/score_toxicity.py, imported lazily",
+    "transformers": "optional backend of soil/classify/score_toxicity.py, imported lazily",
 }
 ALLOWED_R = {
     "landscapemetrics": "installed from CRAN by the setup steps (C-29: no "

@@ -16,6 +16,7 @@ dependencies:
   - pandas
   - scipy                # used in a metrics primitive
   - pymc                 # the discourse measurement model (D-427); brings pytensor, numba and arviz
+  - pytensor             # made explicit: roots/statistics/fit_measurement_model.py imports it (came only via pymc)
   - h5netcdf             # writes a fit's full DataTree to netCDF, when one is saved by hand
   - h5py                 # the HDF5 engine h5netcdf needs (it no longer brings its own)
   - pyarrow              # every to_parquet / read_parquet needs an engine
@@ -25,6 +26,8 @@ dependencies:
   - rasterio
   - shapely
   - geopandas
+  - pyogrio              # made explicit: canopy/aws/ imports it (came only via geopandas)
+  - pyproj               # made explicit: canopy/aws/ imports it (came only via geopandas)
   - matplotlib
 
   # --- computer vision ---
