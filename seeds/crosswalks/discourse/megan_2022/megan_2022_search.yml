@@ -1,0 +1,47 @@
+# seeds/crosswalks/discourse/megan_2022/megan_2022_search.yml
+# how the case's video frame is searched (D-447), declared before any search
+# runs. the search proposes candidates and never decides: every video it finds
+# enters the frame as a candidate, and the decision stays Kalli's.
+#
+# a search is a snapshot: the same query returns different videos next week.
+# so the search runs once per declaration. changing anything here (a query,
+# a window, the order) makes the log stale, and the next run ADDS a new dated
+# snapshot to the log; earlier rows are never rewritten.
+#
+# windows are cut at event days from megan_2022_events, read at search time,
+# so the frame and the gamma contrast are cut at the same moment. a window
+# runs from the START of its from_event's day (local time, inclusive) to the
+# START of its until_event's day (exclusive), so the verdict's own day falls
+# in since_verdict: the verdict was announced that day.
+#
+# order is viewCount: a criterion that can be stated, the sections the public
+# actually met, and sections big enough to carry a theta. its bias toward reach
+# is named in the limitations. region and language are declared because the
+# codebook reads English and the case is a US case.
+
+id: megan_2022_search
+scope: case
+case_id: megan_2022
+events: megan_2022_events
+
+order: viewCount
+region_code: US
+relevance_language: en
+max_results: 50
+pages: 1
+per_channel_cap: 2
+
+queries:
+  - megan thee stallion tory lanez
+  - tory lanez trial
+  - tory lanez verdict
+  - tory lanez sentencing
+  - megan thee stallion shooting
+  - megan thee stallion testimony
+
+windows:
+  - id: before_verdict
+    from_event: shooting
+    until_event: verdict
+  - id: since_verdict
+    from_event: verdict

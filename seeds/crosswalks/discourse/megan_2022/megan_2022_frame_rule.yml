@@ -1,0 +1,27 @@
+# seeds/crosswalks/discourse/megan_2022/megan_2022_frame_rule.yml
+# the mechanical rule every candidate in the video frame meets before a person
+# screens it for relevance (D-451). declared before the facts were read: the
+# commit that adds this file precedes the facts read, and its time is the
+# evidence that the threshold was chosen blind to the comment counts.
+#
+# min_comments is the floor a section needs to carry a theta. the model reads
+# about 60 comments per section (the middle of the recovery runs at 30, 60 and
+# 100), and the floor sits above that because:
+#   - YouTube's commentCount includes replies and comments the API will not
+#     return (held, removed, filtered), so a section delivers fewer;
+#   - the draw splits each section across windows and eras;
+#   - the 100-comment recovery run has not been read yet, and a floor of 60
+#     would close the door on reading 100 per section.
+# no formula gives 100; it is a judgment, recorded here with its reasons.
+#
+# the rule only ever excludes. a candidate that passes stays a candidate, and
+# whether it is about the case is a person's screen, not this file's.
+
+id: megan_2022_frame_rule
+scope: case
+case_id: megan_2022
+declared: "2026-12-02"
+
+min_comments: 100
+exclude_not_found: true
+exclude_count_hidden: true

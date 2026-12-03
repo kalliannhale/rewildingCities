@@ -271,7 +271,10 @@ $defs:
             description: Path for local type
           provider:
             type: string
-            enum: [socrata, arcgis_rest, ckan, earthengine, custom]
+            # every provider a registered provider answers to (D-439)
+            enum: [socrata, arcgis_rest, ckan, earthengine, census_acs, maine_legislature,
+                   planetary_computer, youtube_comments, youtube_video_facts,
+                   youtube_search, custom]
             description: API provider (determines fetch logic)
           endpoint:
             type: string

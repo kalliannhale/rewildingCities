@@ -21,6 +21,8 @@ from .s3 import S3Provider
 from .earthengine import EarthEngineProvider
 from .census_acs import CensusACSProvider
 from .maine_legislature import MaineLegislatureProvider
+from .youtube import YouTubeCommentsProvider, YouTubeVideoFactsProvider
+from .youtube_search import YouTubeSearchProvider
 
 
 def create_default_registry() -> ProviderRegistry:
@@ -36,6 +38,9 @@ def create_default_registry() -> ProviderRegistry:
     registry.register(EarthEngineProvider())
     registry.register(CensusACSProvider())
     registry.register(MaineLegislatureProvider())
+    registry.register(YouTubeCommentsProvider())
+    registry.register(YouTubeVideoFactsProvider())
+    registry.register(YouTubeSearchProvider())
     return registry
 
 
@@ -54,5 +59,8 @@ __all__ = [
     "EarthEngineProvider",
     "CensusACSProvider",
     "MaineLegislatureProvider",
+    "YouTubeCommentsProvider",
+    "YouTubeVideoFactsProvider",
+    "YouTubeSearchProvider",
     "create_default_registry",
 ]

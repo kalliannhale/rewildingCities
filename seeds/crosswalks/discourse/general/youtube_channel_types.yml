@@ -1,0 +1,49 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# seeds/crosswalks/discourse/general/youtube_channel_types.yml
+# What kind of channel a comment section lives on (D-441).
+#
+# A video frame records the FINE type, a judgment made once while choosing each
+# video. The measurement model fits the COARSE type: with 40 to 60 sections, a
+# coefficient per fine type would be mostly prior. The mapping is declared
+# here, before any theta is read, so no one chooses the split that tells the
+# nicest story. The fine types stay for section profiles, which are
+# descriptive and need no coefficient.
+#
+# Not a type: whether a channel is verified. A licensed doctor's channel can
+# also be commentary, so `verified` is its own column in the frame (yes, no,
+# or blank for not yet checked). As far as we know the YouTube Data API does
+# not expose verification badges, so it is coded by hand.
+#
+# General, not case-specific: these describe YouTube, so every case uses them.
+# A change here changes every fit that reads it, so it is logged with its
+# reason, like any codebook seed.
+# ═══════════════════════════════════════════════════════════════════════════════
+
+types:
+  news:
+    coarse: news
+    means: journalistic outlets, on TV, in print or online
+  music_media:
+    coarse: music_media
+    means: music and culture outlets, radio and interview shows
+  legal_commentary:
+    coarse: commentary
+    means: lawyers and legal analysts
+  commentary:
+    coarse: commentary
+    means: independent commentators, podcasts and reaction channels
+  gossip:
+    coarse: commentary
+    means: celebrity news and blog channels
+  party_own:
+    coarse: party_own
+    means: a channel belonging to a person in the case, or to their label
+  other:
+    coarse: other
+    means: anything else; the frame's reason must say what it is
+
+verified:
+  values: ["yes", "no", ""]
+  means: >
+    whether the channel carries a platform verification, such as a licensed
+    health professional's source label; blank means not yet checked

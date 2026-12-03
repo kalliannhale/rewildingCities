@@ -8,6 +8,12 @@ comments exist before the vocabulary and manifest are written (Route A).
 Pilot videos are looked at and pilot-coded; they do NOT enter the final
 sample unless the selection protocol would have chosen them anyway.
 
+PILOT ONLY (D-439). The corpus is acquired through the orchestrator from the
+plot's video frame, so the manifest records it and the changelog keeps its
+receipt:
+    python -m canopy.cli acquire internet/megan_2022 --type youtube_comment_threads --fetch
+This file stays for the record of how the pilot was pulled.
+
 Usage, from the repo root:
     export YOUTUBE_API_KEY="..."
     python3 tests/pilot_pull.py VIDEO_ID [VIDEO_ID ...]

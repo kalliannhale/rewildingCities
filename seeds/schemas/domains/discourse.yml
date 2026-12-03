@@ -23,6 +23,36 @@ types:
       The YouTube provider's raw payload: every comment thread of the videos
       a pull names, with author channel ids, before any field is dropped.
 
+  # the sampling frame (D-440, D-444): published videos, never commenters, so
+  # public. the plan names the video registry as a deliverable.
+
+  video_frame:
+    category: tabular
+    format: csv
+    resolution_tier: public
+    description: >
+      The videos considered for a case, kept by hand: each with its channel
+      type, whether the channel is verified, a decision (candidate, include,
+      exclude) and the reason for it. Choosing videos is a sampling stage.
+
+  youtube_video_facts:
+    category: tabular
+    format: csv
+    resolution_tier: public
+    description: >
+      What YouTube says of every video in a frame: title, channel, publish
+      date, comment count and whether that count is shown. Generated, never
+      typed by hand; the sections' covariates and the quota plan come from it.
+
+  youtube_search_results:
+    category: tabular
+    format: csv
+    resolution_tier: public
+    description: >
+      Every result of a case's declared YouTube searches, with the window,
+      query and rank that found it and the declaration's hash. Only grows: a
+      changed declaration adds a new dated snapshot (D-448).
+
   # ----- preparation -----
 
   comment_corpus:

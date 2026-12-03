@@ -33,6 +33,9 @@ COMMENT_STEPS = ["normalize_yt_comments", "window_comments", "mark_events", "str
                  "annotate_comments", "derive_judgments", "parse_audit", "knowledge_read", "score_toxicity"]
 TIERS = {
     "youtube_comment_threads": "excluded",
+    "video_frame": "public",
+    "youtube_video_facts": "public",
+    "youtube_search_results": "public",
     "comment_corpus": "excluded",
     "comment_sample": "excluded",
     "comment_keymap": "excluded",

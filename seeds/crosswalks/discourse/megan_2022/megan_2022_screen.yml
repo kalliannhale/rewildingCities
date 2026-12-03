@@ -1,0 +1,33 @@
+# seeds/crosswalks/discourse/megan_2022/megan_2022_screen.yml
+# the relevance screen a person applies to every candidate that passed the
+# frame rule (D-452), declared before the screen began, so 200 judgments made
+# across several sittings are the same judgment.
+#
+# the unit is the comment section: a video is screened for what its section
+# is about, never for what its comments say.
+
+id: megan_2022_screen
+scope: case
+case_id: megan_2022
+declared: "2026-12-02"
+
+include: >
+  A video whose subject is the shooting, the investigation, the trial, the
+  verdict, the sentence, the appeal, the defamation case, or a party's public
+  statements about any of these, as shown by its title, its description, or
+  its first minute. A song or music video that responds to the case counts.
+  Shorts count, and their format is visible in the facts (duration_seconds).
+
+exclude_reasons:
+  not_about_the_case: the case appears only in passing (a roundup, an interview mostly about other topics, a song or video that does not respond to the case)
+  not_in_english: the title and description are not in English, since the codebook reads English
+
+never_a_reason: >
+  The video's stance, its claims about the case, or whether they are accurate.
+  Inclusion is about subject, never side: a section built on the counter-record
+  belongs in the corpus on exactly the terms a news report does, because those
+  sections are the discourse the study measures.
+
+assist: >
+  An assistant may list candidate exclusions as a draft; every decision is the
+  author's, made row by row, and the paper says so.
