@@ -1,0 +1,81 @@
+# .github/workflows/environment.yml
+# rewildingCities | environment maintenance
+#
+# Rebuilds the 'rewilding' conda environment FROM SCRATCH on macOS (Apple
+# Silicon), Linux and Windows, then runs scripts/check_env.py.
+# Same steps as scripts/rebuild_env.sh; see field-guide/docs/ENVIRONMENT.md.
+#
+# Runs when the environment or the code it checks changes, every Monday (to
+# catch version drift from conda-forge even when nothing here changed), and
+# on demand from the Actions tab.
+
+name: environment
+
+on:
+  push:
+    paths:
+      - "environment.yml"
+      - "scripts/**"
+      - "seeds/packages/rewildr/**"
+      - "canopy/**"
+      - "pyproject.toml"
+      - ".github/workflows/environment.yml"
+  pull_request:
+    paths:
+      - "environment.yml"
+      - "scripts/**"
+      - "seeds/packages/rewildr/**"
+      - "canopy/**"
+      - "pyproject.toml"
+      - ".github/workflows/environment.yml"
+  schedule:
+    - cron: "17 6 * * 1"   # Mondays 06:17 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: environment-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false          # one platform failing must not hide the others
+      matrix:
+        os: [macos-14, ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash -el {0}     # login shell so the conda env is active (Git Bash on Windows)
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create the environment from environment.yml (Miniforge, conda-forge only)
+        uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          environment-file: environment.yml
+          activate-environment: rewilding
+          conda-remove-defaults: "true"
+          auto-activate-base: false
+
+      - name: Install landscapemetrics from CRAN (C-29)
+        run: |
+          Rscript -e "if (!requireNamespace('landscapemetrics', quietly=TRUE)) install.packages('landscapemetrics', repos='https://cloud.r-project.org')"
+
+      - name: Install the project's R package (rewildr)
+        run: R CMD INSTALL seeds/packages/rewildr
+
+      - name: Health check
+        run: python scripts/check_env.py
+
+      - name: Save logs and version snapshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: env-${{ matrix.os }}
+          path: |
+            compost/logs/
+          if-no-files-found: ignore
