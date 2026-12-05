@@ -1,6 +1,7 @@
 name: rewilding
 channels:
   - conda-forge
+  - nodefaults           # never use Anaconda's 'defaults' channel, even if the user's conda settings include it
 dependencies:
   - python=3.13
 
@@ -15,15 +16,18 @@ dependencies:
   - pandas
   - scipy                # used in a metrics primitive
   - pymc                 # the discourse measurement model (D-427); brings pytensor, numba and arviz
+  - pytensor             # made explicit: roots/statistics/fit_measurement_model.py imports it (came only via pymc)
   - h5netcdf             # writes a fit's full DataTree to netCDF, when one is saved by hand
   - h5py                 # the HDF5 engine h5netcdf needs (it no longer brings its own)
   - pyarrow              # every to_parquet / read_parquet needs an engine
-  - openpyxl             # reads the PIAAC Skills Map workbook (D-265)
+  - openpyxl             # reads the PIAAC Skills Map workbook (D-265); also canopy/pr_io.read_table (.xlsx)
 
   # --- geospatial (conda-forge pulls the shared GDAL / GEOS / PROJ) ---
   - rasterio
   - shapely
   - geopandas
+  - pyogrio              # made explicit: canopy/aws/ imports it (came only via geopandas)
+  - pyproj               # made explicit: canopy/aws/ imports it (came only via geopandas)
   - matplotlib
 
   # --- computer vision ---
@@ -56,12 +60,15 @@ dependencies:
   - r-terra
   - r-spdep
   - r-exactextractr
-  - r-landscapemetrics
+  # r-landscapemetrics: removed (C-29). No Apple Silicon build on conda-forge.
+  # Installed from CRAN instead by scripts/rebuild_env.sh (see field-guide/docs/ENVIRONMENT.md).
   - r-mass
   - r-car
   - r-lmtest
   - r-dplyr
   - r-jsonlite
+  - r-arrow # rewildr/R/utils.R reads/writes parquet
+  - r-yaml # roots/metrics/land_cover_proportions.R
 
 # rewildr (the local R package) is installed on top of this env, not from conda:
 #   R CMD INSTALL seeds/packages/rewildr      # or: bash seeds/packages/rewildr/rebuild.sh
