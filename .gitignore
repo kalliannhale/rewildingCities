@@ -84,3 +84,4 @@ plots/**/harvest/
 
 # --- reference files (third-party publications; redistribution terms unsettled, D-31) ---
 garden/reference/
+pytest-output.txt
