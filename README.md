@@ -4,11 +4,7 @@
 
 Authors of science fiction interpret our realities to imagine and project our shared histories, futures, global maps, and economies. Together, we want to explore speculative realities of climate resilience on Earth.
 
-rewildingCities is an open-source platform for collective imagination through *actual* science—where research on urban ecosystems meets world-building, and data becomes a lens for innovating our climate-resilient futures. We create accessible, rigorous analytical tools for communities who are ready to ask: *What flourishes when we make room for the wild? What transformations must take place for us to enjoy a safe, healthy future? Are we ready to redesign ourselves, through infrastructure and institution, to embrace the flow of our natural environment: to be collaborative, adaptive, and regenerative?*
-
-**Our first investigation: surviving rising temperatures.** We're going to need to understand how heat travels throughout our cities. Nature did it best with green infrastructure, and we want to look at how we can design a *literal* rewilding of the city to combat our deadliest, most frequent natural disasters: heat waves. We've built an accessible pipeline for citizens to conduct their own geospatial analyses with community-specific datasets.
-
-Currently, our platform supports thermal analysis of urban green infrastructure — measuring how parks cool their surroundings using satellite imagery and spatial statistics. We invite researchers, organizers, and learners to build with us—creating pipelines using this infrastructure to investigate the questions that matter to your community, and contribute to the development of economies of resilience.
+rewildingCities is our flagship initiative developing a platform for collective imagination through *actual* science: where social epidemiological research meets abolitionist world-building. We are working to create accessible, rigorous analytical tools for communities ready to ask: What flourishes when we make room for the wild? What are we willing to transform to get there? And what would it take for our infrastructure and institutions to become as collaborative, adaptive, and regenerative as the ecosystems they depend on?
 
 ---
 
